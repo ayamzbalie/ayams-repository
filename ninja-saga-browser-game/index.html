@@ -8,7 +8,7 @@
 <title>Ninja Saga — Browser Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Shojumaru&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Shojumaru&family=Alegreya+Sans:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
   --ink:#22304a; --ink2:#54637d; --panel:#fff8ea; --panel2:#ffefcf; --line:#e3cfa3;
@@ -20,12 +20,12 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{
-  font-family:"Nunito",system-ui,sans-serif; color:var(--ink);
+  font-family:"Alegreya Sans",system-ui,sans-serif; color:var(--ink);
   background:linear-gradient(180deg,var(--page),#e8f7ff 55%,#cdeecf);
   min-height:100vh; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
 }
 @media (prefers-color-scheme: dark){ body{background:linear-gradient(180deg,#101a33,#1a2a52 55%,#17351f)} }
-h1,h2,h3,.font-display{font-family:"Baloo 2","Nunito",sans-serif}
+h1,h2,h3,.font-display{font-family:"Cinzel","Alegreya Sans",sans-serif}
 button{font-family:inherit;cursor:pointer;min-height:40px}
 button:disabled{cursor:not-allowed;opacity:.45}
 input,textarea,select{font-family:inherit}
@@ -67,7 +67,7 @@ input,textarea,select{font-family:inherit}
 #hud .avatar{width:52px;height:52px;border-radius:14px;background:linear-gradient(180deg,#bfe9ff,#7cc7f2);border:3px solid #0f1830;overflow:hidden;flex:none}
 #hud .avatar svg{width:100%;height:100%}
 #hud .who{min-width:130px}
-#hud .who .nm{font-family:"Baloo 2";font-size:19px;line-height:1.05}
+#hud .who .nm{font-family:"Cinzel";font-size:19px;line-height:1.05}
 #hud .who .lv{font-size:12px;font-weight:900;color:#ffd34d;letter-spacing:.06em}
 #hud .bars{flex:1;min-width:190px;display:grid;gap:4px}
 #hud .hud-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -82,7 +82,7 @@ input,textarea,select{font-family:inherit}
 .create-stage .preview{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:min(54%,260px);filter:drop-shadow(0 10px 8px rgba(0,0,0,.3));animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
 .create-title{position:absolute;top:14px;left:0;right:0;text-align:center;z-index:2}
-.create-title .big{font-family:"Baloo 2";font-weight:800;font-size:clamp(34px,6vw,52px);color:#fff;line-height:1;text-shadow:0 3px 0 var(--red2),0 6px 14px rgba(0,0,0,.35);letter-spacing:.01em}
+.create-title .big{font-family:"Cinzel";font-weight:800;font-size:clamp(34px,6vw,52px);color:#fff;line-height:1;text-shadow:0 3px 0 var(--red2),0 6px 14px rgba(0,0,0,.35);letter-spacing:.01em}
 .create-title .sub{font-weight:900;color:#123;background:rgba(255,255,255,.85);display:inline-block;padding:2px 14px;border-radius:99px;margin-top:6px;font-size:13px}
 .create-form{padding:18px 20px}
 .create-form h2{margin:0 0 4px;font-size:24px}
@@ -115,7 +115,7 @@ input,textarea,select{font-family:inherit}
 .building .tag{
   position:absolute;left:50%;bottom:-4px;transform:translateX(-50%);white-space:nowrap;
   background:linear-gradient(180deg,#fff,#ffeec9);border:2.5px solid var(--navy);border-radius:99px;
-  font-family:"Baloo 2";font-weight:800;font-size:clamp(11px,2.2vw,15px);color:var(--navy);
+  font-family:"Cinzel";font-weight:800;font-size:clamp(11px,2.2vw,15px);color:var(--navy);
   padding:3px 12px;box-shadow:0 3px 0 rgba(29,43,79,.55);transition:transform .12s;
 }
 .building:hover .tag,.building:focus-visible .tag{transform:translateX(-50%) translateY(-4px) scale(1.06);background:linear-gradient(180deg,#ffd34d,#ffb92e)}
@@ -145,13 +145,13 @@ input,textarea,select{font-family:inherit}
 .meta-line{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .meta{font-size:11.5px;font-weight:900;background:#f3ead2;border-radius:7px;padding:2px 8px;color:#7a5c14}
 .meta.blue{background:#dff1ff;color:#1668a8}.meta.red{background:#ffe1de;color:#b92e26}.meta.green{background:#dcf5e8;color:#1d7a4c}
-.grade{font-family:"Baloo 2";font-weight:800;font-size:13px;color:#fff;border-radius:8px;padding:2px 9px}
+.grade{font-family:"Cinzel";font-weight:800;font-size:13px;color:#fff;border-radius:8px;padding:2px 9px}
 .tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
 .tabs button{border:2.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 16px;font-weight:900;color:var(--ink2)}
 .tabs button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px}
 .stat-box{background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:12px;text-align:center}
-.stat-box .sv{font-family:"Baloo 2";font-size:26px;font-weight:800;line-height:1}
+.stat-box .sv{font-family:"Cinzel";font-size:26px;font-weight:800;line-height:1}
 .stat-box .sl{font-size:11.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
 .attr-row{display:flex;align-items:center;gap:12px;background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:11px 14px}
 .attr-row .ic{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;border:2.5px solid var(--navy);flex:none}
@@ -159,7 +159,7 @@ input,textarea,select{font-family:inherit}
 .attr-row .grow{flex:1;min-width:0}
 .attr-row h3{margin:0;font-size:16.5px}
 .attr-row p{margin:2px 0 0;font-size:12.5px;font-weight:700;color:var(--ink2);line-height:1.35}
-.attr-pts{font-family:"Baloo 2";font-size:24px;font-weight:800;min-width:38px;text-align:center}
+.attr-pts{font-family:"Cinzel";font-size:24px;font-weight:800;min-width:38px;text-align:center}
 .plus-btn{width:44px;height:44px;border-radius:13px;border:3px solid var(--navy);background:linear-gradient(180deg,#5ccb97,#35a06c);color:#fff;font-size:22px;font-weight:900;box-shadow:0 3px 0 var(--navy);flex:none}
 .plus-btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--navy)}
 .profile-top{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:15px}
@@ -213,7 +213,7 @@ textarea.save-box{width:100%;min-height:84px;border:3px solid var(--line);border
 .st{font-size:9.5px;font-weight:900;color:#fff;border-radius:6px;padding:1px 6px;border:1.5px solid rgba(255,255,255,.8);white-space:nowrap}
 .st.burn{background:#e2483d}.st.bleed{background:#9d1c4e}.st.stun{background:#7c5cd6}.st.regen{background:#35a06c}.st.shield{background:#2f8fe0}.st.combust{background:#f07d1c}
 .float-num{
-  position:absolute;z-index:30;transform:translate(-50%,-50%);font-family:"Baloo 2";font-weight:800;
+  position:absolute;z-index:30;transform:translate(-50%,-50%);font-family:"Cinzel";font-weight:800;
   font-size:clamp(19px,3.6vw,30px);color:#fff;text-shadow:0 2px 0 #7a1d16,0 4px 10px rgba(0,0,0,.45);
   animation:floatup 1.05s ease-out forwards;pointer-events:none;white-space:nowrap;
 }
@@ -225,16 +225,16 @@ textarea.save-box{width:100%;min-height:84px;border:3px solid var(--line);border
 .fx{position:absolute;z-index:25;pointer-events:none;transform:translate(-50%,-50%)}
 .fx svg{display:block;overflow:visible}
 #battle-ui{margin-top:12px;padding:13px 15px}
-#turn-banner{font-family:"Baloo 2";font-weight:800;font-size:18px;margin-bottom:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#turn-banner{font-family:"Cinzel";font-weight:800;font-size:18px;margin-bottom:10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 #turn-banner .dot{width:13px;height:13px;border-radius:50%;background:var(--atb);border:2.5px solid var(--navy);flex:none}
 #turn-banner.waiting .dot{background:#b9c4d8}
 .action-row{display:flex;gap:9px;flex-wrap:wrap}
 .action-btn{
   flex:1;min-width:104px;border:3px solid var(--navy);border-radius:15px;padding:10px 8px;color:#fff;
-  font-family:"Baloo 2";font-weight:800;font-size:16.5px;box-shadow:0 4px 0 var(--navy);
+  font-family:"Cinzel";font-weight:800;font-size:16.5px;box-shadow:0 4px 0 var(--navy);
   display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;
 }
-.action-btn small{font-family:"Nunito";font-size:11px;font-weight:900;opacity:.92}
+.action-btn small{font-family:"Alegreya Sans";font-size:11px;font-weight:900;opacity:.92}
 .action-btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--navy)}
 .ab-attack{background:linear-gradient(180deg,#f0685e,#d93a30)}
 .ab-jutsu{background:linear-gradient(180deg,#a678f5,#7c4ddb)}
@@ -249,12 +249,12 @@ textarea.save-box{width:100%;min-height:84px;border:3px solid var(--line);border
 .jutsu-btn b{font-size:14.5px;display:block;line-height:1.15}
 .jutsu-btn span{font-size:11.5px;font-weight:800;color:var(--ink2);display:block;line-height:1.3}
 .result-hero{text-align:center;padding:8px 6px 2px}
-.result-hero .rt{font-family:"Baloo 2";font-weight:800;font-size:clamp(32px,6vw,46px);line-height:1.05}
+.result-hero .rt{font-family:"Cinzel";font-weight:800;font-size:clamp(32px,6vw,46px);line-height:1.05}
 .result-hero .rt.win{color:#2f9e68}.result-hero .rt.lose{color:var(--red)}
 .reward-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
 .levelup-banner{
   text-align:center;background:linear-gradient(180deg,#ffd34d,#f5a921);border:3px solid var(--navy);border-radius:16px;
-  font-family:"Baloo 2";font-weight:800;font-size:21px;padding:10px;margin:12px 0;color:#5a3b00;
+  font-family:"Cinzel";font-weight:800;font-size:21px;padding:10px;margin:12px 0;color:#5a3b00;
   animation:pop .45s ease;
 }
 @keyframes pop{0%{scale:.7;opacity:0}60%{scale:1.06}100%{scale:1;opacity:1}}
@@ -274,11 +274,11 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 #hud{background:linear-gradient(180deg,#5d3a20,#3a2415);border:3px solid #241407;box-shadow:0 10px 24px rgba(36,20,7,.4),inset 0 0 0 2px rgba(217,164,65,.6)}
 #hud .avatar{border:3px solid var(--goldline);background:linear-gradient(180deg,#bfe9ff,#f7e8c3)}
 .sheet-head{background:linear-gradient(180deg,#5d3a20,#3a2415);box-shadow:inset 0 -2px 0 var(--goldline)}
-.sheet-head h2{font-family:"Shojumaru","Baloo 2",sans-serif;font-weight:400;letter-spacing:.02em}
+.sheet-head h2{font-family:"Shojumaru","Cinzel",sans-serif;font-weight:400;letter-spacing:.02em}
 .row-card{background:linear-gradient(180deg,#fff6df,#f3dfae);border:2.5px solid #b98d4f;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
 .tabs button{background:#fff6df;border-color:#b98d4f;color:#6b4a1f}.tabs button.on{background:linear-gradient(180deg,#5d3a20,#3a2415);border-color:var(--wood);color:#ffe9b8}
 .create-stage,#village-wrap{border:4px solid var(--wood);box-shadow:0 14px 34px rgba(58,36,21,.4),inset 0 0 0 2px rgba(217,164,65,.6)}
-.create-title .big{font-family:"Shojumaru","Baloo 2",sans-serif;font-weight:400;color:#ffe9b8;text-shadow:0 3px 0 #a92c1e,0 6px 0 rgba(58,36,21,.85),0 10px 22px rgba(0,0,0,.45)}
+.create-title .big{font-family:"Shojumaru","Cinzel",sans-serif;font-weight:400;color:#ffe9b8;text-shadow:0 3px 0 #a92c1e,0 6px 0 rgba(58,36,21,.85),0 10px 22px rgba(0,0,0,.45)}
 .building .tag{background:linear-gradient(180deg,#fff6df,#ecd3a0);border:2.5px solid var(--wood);color:var(--wood);box-shadow:0 3px 0 rgba(58,36,21,.7)}
 .building:hover .tag,.building:focus-visible .tag{background:linear-gradient(180deg,#ffd34d,#e8a83c)}
 .stat-box,.attr-row{background:linear-gradient(180deg,#fff6df,#f3dfae);border-color:#b98d4f}
@@ -289,7 +289,7 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 .equip-slot .slot-n{position:absolute;top:-7px;left:-7px;background:#a92c1e;color:#fff;font-size:10px;font-weight:900;border-radius:99px;padding:1px 6px;border:2px solid #fff6df}
 
 /* ===== battle arena ===== */
-#battle-head h2{font-family:"Shojumaru","Baloo 2",sans-serif;font-weight:400;color:#fff6df;text-shadow:0 2px 0 #a92c1e,0 4px 10px rgba(58,36,21,.6)}
+#battle-head h2{font-family:"Shojumaru","Cinzel",sans-serif;font-weight:400;color:#fff6df;text-shadow:0 2px 0 #a92c1e,0 4px 10px rgba(58,36,21,.6)}
 @media(prefers-color-scheme:light){#battle-head h2{color:#4a2c17;text-shadow:0 2px 0 rgba(255,246,223,.8)}}
 #arena{border:5px solid var(--wood);border-radius:18px;box-shadow:0 16px 38px rgba(58,36,21,.45),inset 0 0 0 3px rgba(217,164,65,.75),inset 0 0 90px rgba(58,36,21,.28);aspect-ratio:16/8.7;background:#9fdcf7}
 #arena.shake{animation:shake2 .34s}
@@ -301,7 +301,7 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 @keyframes petalfall{0%{transform:translate(0,-10px) rotate(0deg)}25%{transform:translate(26px,26vh) rotate(140deg)}55%{transform:translate(-14px,52vh) rotate(260deg)}80%{transform:translate(30px,78vh) rotate(400deg)}100%{transform:translate(4px,104%) rotate(520deg);top:104%}}
 #battle-announce{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:28;max-width:36%;text-align:center;pointer-events:none;
   background:linear-gradient(180deg,#fff6df,#ecd3a0);border:3px solid var(--wood);border-radius:12px;box-shadow:0 6px 18px rgba(58,36,21,.4),inset 0 0 0 2px rgba(217,164,65,.7);
-  color:#4a2c17;font-family:"Baloo 2";font-weight:800;font-size:clamp(12px,1.9vw,17px);padding:6px 16px;opacity:0;transition:opacity .25s}
+  color:#4a2c17;font-family:"Cinzel";font-weight:800;font-size:clamp(12px,1.9vw,17px);padding:6px 16px;opacity:0;transition:opacity .25s}
 #battle-announce.show{opacity:1;animation:announcepop .3s ease}
 @keyframes announcepop{0%{scale:.82}60%{scale:1.06}100%{scale:1}}
 @media(max-width:760px){#battle-announce{max-width:88%;top:auto;bottom:8px}}
@@ -316,7 +316,7 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 .pp-avatar{width:62px;height:62px;flex:none;border-radius:11px;overflow:hidden;border:3px solid var(--wood);box-shadow:inset 0 0 0 2px var(--goldline);background:linear-gradient(180deg,#bfe9ff,#f7e8c3)}
 .pp-avatar svg{width:100%;height:100%;display:block}
 .pp-info{flex:1;min-width:0}
-.pp-name{display:flex;align-items:center;gap:7px;font-family:"Baloo 2";font-weight:800;font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden}
+.pp-name{display:flex;align-items:center;gap:7px;font-family:"Cinzel";font-weight:800;font-size:17px;line-height:1.1;white-space:nowrap;overflow:hidden}
 .pp-name .nm{overflow:hidden;text-overflow:ellipsis}
 .pp-lv{background:#a92c1e;color:#ffe9b8;font-size:11px;font-weight:900;border-radius:7px;padding:2px 7px;border:2px solid #7c1d12;flex:none}
 .pp-el{flex:none;display:inline-grid;place-items:center}.pp-el svg{width:19px;height:19px}
@@ -338,7 +338,7 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 #atb-strip{margin-top:9px;position:relative;height:58px;border-radius:14px;border:4px solid var(--wood);
   background:linear-gradient(180deg,#6b4226,#4a2c17);box-shadow:inset 0 0 0 2px rgba(217,164,65,.65),0 8px 20px rgba(58,36,21,.35);overflow:visible}
 #atb-strip .atb-label{position:absolute;left:10px;top:50%;transform:translateY(-50%);z-index:3;background:#a92c1e;color:#ffe9b8;
-  font-family:"Shojumaru","Baloo 2";font-size:13px;padding:4px 10px;border-radius:9px;border:2px solid #7c1d12;box-shadow:inset 0 0 0 1px rgba(255,233,184,.6)}
+  font-family:"Shojumaru","Cinzel";font-size:13px;padding:4px 10px;border-radius:9px;border:2px solid #7c1d12;box-shadow:inset 0 0 0 1px rgba(255,233,184,.6)}
 #atb-track{position:absolute;left:74px;right:34px;top:50%;height:10px;transform:translateY(-50%);border-radius:99px;
   background:linear-gradient(180deg,#2c1a0d,#54341d);border:2px solid rgba(217,164,65,.8);box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}
 #atb-track::after{content:"▶";position:absolute;right:-24px;top:50%;transform:translateY(-50%);color:#ffd34d;font-size:17px;text-shadow:0 2px 3px rgba(0,0,0,.6)}
@@ -378,7 +378,7 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 @keyframes flutter{from{transform:rotate(-3deg)}to{transform:rotate(6deg)}}
 
 /* floating combat text */
-.float-num{font-family:"Shojumaru","Baloo 2",sans-serif;font-weight:400;z-index:34;
+.float-num{font-family:"Shojumaru","Cinzel",sans-serif;font-weight:400;z-index:34;
   text-shadow:2px 0 0 #3a1410,-2px 0 0 #3a1410,0 2px 0 #3a1410,0 -2px 0 #3a1410,0 5px 12px rgba(0,0,0,.5);
   animation:floatup2 1.15s ease-out forwards}
 @keyframes floatup2{0%{opacity:0;margin-top:10px;scale:.55;rotate:-4deg}16%{opacity:1;scale:1.22;rotate:2deg}34%{scale:1;rotate:0deg}100%{opacity:0;margin-top:-64px;scale:1.02}}
@@ -399,7 +399,7 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 #turn-banner{margin:0 0 10px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
   background:linear-gradient(180deg,#fff6df,#ecd3a0);border:2.5px solid var(--wood);border-radius:11px;
   box-shadow:inset 0 0 0 2px rgba(217,164,65,.6);padding:6px 13px;color:#4a2c17;
-  font-family:"Baloo 2";font-weight:800;font-size:16.5px}
+  font-family:"Cinzel";font-weight:800;font-size:16.5px}
 #turn-banner .dot{background:#e2483d;border-color:#7c1d12}
 #turn-banner.waiting .dot{background:#b98d4f}
 .dock-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:0 14px}
@@ -407,7 +407,7 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 .round-btn{width:66px;height:66px;min-height:66px;border-radius:50%;border:3.5px solid #2c1a0d;color:#fff6df;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.05;padding:0;
   box-shadow:0 5px 0 #2c1a0d,inset 0 0 0 2.5px rgba(255,233,184,.55),inset 0 -10px 16px rgba(0,0,0,.3);
-  font-family:"Baloo 2";font-weight:800;transition:transform .1s,box-shadow .1s,filter .15s}
+  font-family:"Cinzel";font-weight:800;transition:transform .1s,box-shadow .1s,filter .15s}
 .round-btn .ric{font-size:23px;line-height:1;text-shadow:0 2px 3px rgba(0,0,0,.55)}
 .round-btn .rlb{font-size:10.5px;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .round-btn:hover:not(:disabled){transform:translateY(-3px) scale(1.05)}
@@ -431,11 +431,11 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 .jutsu-slot .js-cp{position:absolute;bottom:-7px;right:-6px;background:#1668a8;color:#eaf6ff;font-size:10px;font-weight:900;
   border-radius:99px;padding:1.5px 7px;border:2px solid #fff6df;box-shadow:0 2px 6px rgba(0,0,0,.4)}
 .jutsu-slot .js-cd{position:absolute;inset:0;border-radius:9px;background:rgba(28,16,8,.68);color:#ffd34d;
-  display:grid;place-items:center;font-family:"Shojumaru","Baloo 2";font-size:24px;text-shadow:0 2px 4px #000}
+  display:grid;place-items:center;font-family:"Shojumaru","Cinzel";font-size:24px;text-shadow:0 2px 4px #000}
 .jutsu-slot::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 13px);left:50%;transform:translateX(-50%) translateY(4px);
   width:196px;background:linear-gradient(180deg,#fff6df,#ecd3a0);color:#4a2c17;border:3px solid var(--wood);border-radius:12px;
   box-shadow:0 12px 26px rgba(36,20,7,.5),inset 0 0 0 2px rgba(217,164,65,.65);padding:9px 12px;
-  font-family:"Nunito";font-size:12px;font-weight:800;line-height:1.45;text-align:left;white-space:pre-line;
+  font-family:"Alegreya Sans";font-size:12px;font-weight:800;line-height:1.45;text-align:left;white-space:pre-line;
   opacity:0;pointer-events:none;transition:.16s;z-index:60}
 .jutsu-slot:hover::after,.jutsu-slot:focus-visible::after{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(max-width:640px){.round-btn{width:56px;height:56px;min-height:56px}.round-btn .ric{font-size:19px}
@@ -449,14 +449,14 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 #village-pet{position:absolute;width:8.5%;min-width:44px;transform:translate(-50%,-100%);filter:drop-shadow(0 5px 4px rgba(0,0,0,.3));pointer-events:none;animation:idle 2s ease-in-out infinite;z-index:3}
 #village-tip .tip-actions{display:flex;gap:8px;flex-wrap:wrap}
 #battle-head .spacer{flex:1}
-#btn-speed{border:3px solid var(--wood);border-radius:99px;padding:7px 16px;font-family:"Baloo 2";font-weight:800;font-size:15px;
+#btn-speed{border:3px solid var(--wood);border-radius:99px;padding:7px 16px;font-family:"Cinzel";font-weight:800;font-size:15px;
   background:linear-gradient(180deg,#fff6df,#ecd3a0);color:#4a2c17;box-shadow:0 4px 0 var(--wood),inset 0 0 0 2px rgba(217,164,65,.65)}
 #btn-speed.on{background:linear-gradient(180deg,#ffd34d,#e8a83c);color:#5a3b00}
 #btn-speed:active{transform:translateY(3px);box-shadow:0 1px 0 var(--wood)}
 .fighter.pet{width:11.5%;min-width:58px}
 @media(max-width:640px){.fighter.pet{width:15%;min-width:50px}}
 .exam-pips{display:flex;gap:7px;align-items:center}
-.exam-pip{width:30px;height:30px;border-radius:50%;border:3px solid var(--wood);display:grid;place-items:center;font-family:"Baloo 2";font-weight:800;background:#fff6df;color:#8a6a35}
+.exam-pip{width:30px;height:30px;border-radius:50%;border:3px solid var(--wood);display:grid;place-items:center;font-family:"Cinzel";font-weight:800;background:#fff6df;color:#8a6a35}
 .exam-pip.done{background:linear-gradient(180deg,#5ccb97,#2f9e68);color:#fff}
 .exam-pip.next{background:linear-gradient(180deg,#ffd34d,#e8a83c);color:#5a3b00;box-shadow:0 0 0 3px rgba(255,211,77,.55)}
 .talent-branch{margin:16px 0 8px;font-size:18px}
@@ -468,6 +468,207 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
 .exp-mini{height:9px;background:#3a1f16;border:2px solid #241407;border-radius:99px;overflow:hidden;margin-top:5px}
 .exp-mini>i{display:block;height:100%;background:linear-gradient(180deg,#b8f79a,#57b83e)}
 @media(max-width:640px){.pet-preview{width:66px;height:60px}.row-card:has(.pet-preview){flex-wrap:wrap}.row-card:has(.pet-preview) .grow{min-width:170px}}
+
+/* ===== TAHAP 4: visual realistis — kayu bertekstur, trim emas, ornamen awan ===== */
+:root{--wood:#3d2412;--wood2:#5d3a20;--goldline:#c99b3f;--parch:#efe0ba;--parch2:#e2c98f;--ink:#33241a;--ink2:#6e5638}
+body{background:
+  radial-gradient(120% 60% at 50% -10%,rgba(255,190,110,.35),transparent 60%),
+  linear-gradient(180deg,#26355c 0%,#4a4a72 34%,#a06a58 62%,#4c3a26 100%)}
+@media (prefers-color-scheme: dark){body{background:radial-gradient(120% 60% at 50% -10%,rgba(255,170,90,.18),transparent 60%),linear-gradient(180deg,#101831,#232a4a 45%,#3a2c1c)}}
+#app{max-width:1120px}
+.panel{
+  background:
+    radial-gradient(90px 46px at 12% 8%,rgba(160,110,50,.20),transparent 70%),
+    radial-gradient(120px 60px at 88% 92%,rgba(160,110,50,.18),transparent 70%),
+    repeating-linear-gradient(0deg,rgba(120,84,40,.045) 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,#f3e5c0,#e6cf9c 70%,#dcbf86);
+  border:3px solid var(--wood);border-radius:10px;
+  box-shadow:0 14px 34px rgba(16,8,2,.5),inset 0 0 0 2px rgba(201,155,63,.65),inset 0 0 34px rgba(146,102,46,.35)}
+.btn{border:2.5px solid #2c1a0d;border-radius:8px;letter-spacing:.05em;text-transform:uppercase;font-size:14px;
+  background:linear-gradient(180deg,#c94a38,#8c211a 60%,#6e1811);
+  box-shadow:0 4px 0 #2c1a0d,inset 0 0 0 1.5px rgba(255,220,150,.5),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.blue{background:linear-gradient(180deg,#3d6f96,#234a68 60%,#183650)}
+.btn.green{background:linear-gradient(180deg,#4d8f5a,#2c5c38 60%,#1f4529)}
+.btn.gold{background:linear-gradient(180deg,#eec25e,#c98a1e 60%,#9a660f);color:#3d2703}
+.btn.ghost{background:linear-gradient(180deg,#f7ecc9,#e2c98f);color:var(--wood)}
+.btn.small{border-radius:7px;font-size:12.5px}
+.chip{background:linear-gradient(180deg,#fbf2d8,#ecd9ab);border:1.8px solid #a07c3c;border-radius:6px;color:#4a3220;box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.bar{border-radius:4px;border:2px solid #241407;background:linear-gradient(180deg,#241407,#3d2412)}
+.bar>i{border-radius:2px}
+.bar.hp>i{background:linear-gradient(180deg,#ff9a86,#d93a30 45%,#8c211a)}
+.bar.cp>i{background:linear-gradient(180deg,#9fdcff,#2f8fe0 45%,#155a8c)}
+.bar.exp>i{background:linear-gradient(180deg,#c9f2a4,#57b83e 45%,#35702a)}
+#hud{background:
+    repeating-linear-gradient(93deg,rgba(0,0,0,.22) 0 2px,transparent 2px 30px),
+    repeating-linear-gradient(0deg,rgba(255,220,150,.05) 0 1px,transparent 1px 7px),
+    linear-gradient(180deg,#6b4226,#3d2412 70%,#2c1a0d);
+  border:3px solid #1c0f06;border-radius:10px;
+  box-shadow:0 12px 28px rgba(16,8,2,.55),inset 0 0 0 2px rgba(201,155,63,.7)}
+#hud .avatar{border:2.5px solid var(--goldline);border-radius:8px;background:#2b3d6b}
+#hud .who .nm{letter-spacing:.03em;color:#ffe9b8;text-shadow:0 2px 3px rgba(0,0,0,.6)}
+#hud .chip{background:rgba(28,15,6,.55);border-color:rgba(201,155,63,.8);color:#ffe9b8}
+.icon-btn{border-radius:7px;border-color:rgba(201,155,63,.85);background:rgba(28,15,6,.5);color:#ffe9b8}
+.create-stage,#village-wrap{border:4px solid #2c1a0d;border-radius:12px;
+  box-shadow:0 18px 40px rgba(16,8,2,.55),inset 0 0 0 2px rgba(201,155,63,.75)}
+.create-stage .bg,#village-bg,#arena .bg{filter:saturate(.6) contrast(1.15) brightness(.87) sepia(.24)}
+.create-stage::after,#village-wrap::after,#arena::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(115% 90% at 50% 42%,transparent 55%,rgba(24,12,4,.42) 100%),
+             linear-gradient(180deg,rgba(38,53,92,.16),transparent 34%,transparent 72%,rgba(44,26,13,.34))}
+.create-stage .preview{z-index:3;width:min(50%,252px);bottom:3%;filter:drop-shadow(0 14px 10px rgba(16,8,2,.5))}
+.create-title{z-index:4}
+.create-title .big{color:#ffe9b8;text-shadow:0 3px 0 #8c211a,0 6px 0 rgba(44,26,13,.9),0 12px 26px rgba(0,0,0,.55)}
+.create-title .sub{background:linear-gradient(180deg,#f7ecc9,#e2c98f);border:2px solid var(--wood);border-radius:6px;color:#4a3220;letter-spacing:.04em}
+.create-form h2{letter-spacing:.04em;color:#4a2c17}
+.field>label{color:#7a5c2e}
+.field input[type=text]{border:2.5px solid #a07c3c;border-radius:8px;background:linear-gradient(180deg,#fffaf0,#f3e5c0)}
+.seg button,.el-card{border:2.5px solid #a07c3c;border-radius:8px;background:linear-gradient(180deg,#fbf2d8,#ecd9ab);color:#6e5638}
+.seg button.on{border-color:#2c1a0d;background:linear-gradient(180deg,#6b4226,#3d2412);color:#ffe9b8}
+.el-card.on{border-color:#2c1a0d;box-shadow:0 4px 0 #2c1a0d,inset 0 0 0 1.5px rgba(201,155,63,.8)}
+#el-desc{background:rgba(255,250,240,.65);border:2px dashed #a07c3c;border-radius:8px}
+.building{z-index:5}
+.building .tag{background:linear-gradient(180deg,#7a4e2c,#4a2c17);border:2.5px solid #2c1a0d;border-radius:7px;color:#ffe9b8;
+  letter-spacing:.05em;text-transform:uppercase;box-shadow:0 4px 0 rgba(28,15,6,.8),inset 0 0 0 1.5px rgba(201,155,63,.75)}
+.building:hover .tag,.building:focus-visible .tag{background:linear-gradient(180deg,#a92c1e,#7c1d12);color:#fff3d6}
+#village-player{width:13%;min-width:64px;z-index:3;filter:drop-shadow(0 10px 7px rgba(16,8,2,.5))}
+#village-pet{z-index:3;filter:saturate(.88) contrast(1.06) drop-shadow(0 7px 5px rgba(16,8,2,.45))}
+.sheet{border-radius:12px 12px 0 0}
+@media(min-width:700px){.sheet{border-radius:12px}}
+.sheet-head{background:
+    radial-gradient(46px 20px at 26px 50%,rgba(217,164,65,.5),transparent 70%),
+    radial-gradient(46px 20px at calc(100% - 70px) 50%,rgba(217,164,65,.4),transparent 70%),
+    repeating-linear-gradient(93deg,rgba(0,0,0,.22) 0 2px,transparent 2px 30px),
+    linear-gradient(180deg,#6b4226,#3d2412 72%,#2c1a0d);
+  box-shadow:inset 0 -2.5px 0 var(--goldline)}
+.sheet-head h2{color:#ffe9b8;letter-spacing:.05em;text-shadow:0 2px 3px rgba(0,0,0,.65)}
+.sheet-head .sub{color:#e8cf98}
+.close-x{border-radius:7px;border-color:rgba(201,155,63,.85);background:rgba(28,15,6,.5);color:#ffe9b8}
+.row-card{background:linear-gradient(180deg,#fbf2d8,#eedcae);border:2.2px solid #a07c3c;border-radius:9px;
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),0 3px 8px rgba(74,44,23,.18)}
+.row-card .ic{border:2.2px solid var(--wood);border-radius:8px}
+.meta{background:#e8d5a4;border-radius:4px;color:#6e4f1c}
+.tabs button{background:linear-gradient(180deg,#fbf2d8,#ecd9ab);border:2.2px solid #a07c3c;border-radius:7px;color:#6e5638;letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+.tabs button.on{background:linear-gradient(180deg,#6b4226,#3d2412);border-color:#2c1a0d;color:#ffe9b8}
+.stat-box,.attr-row{background:linear-gradient(180deg,#fbf2d8,#eedcae);border:2.2px solid #a07c3c;border-radius:9px}
+.stat-box .sv{color:#4a2c17}
+.equip-slot{border-radius:8px;border-color:var(--wood)}
+.plus-btn{border-radius:8px;border-color:#2c1a0d;background:linear-gradient(180deg,#5da96e,#2c5c38);box-shadow:0 3px 0 #2c1a0d}
+textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf0}
+.toast{background:linear-gradient(180deg,#6b4226,#3d2412);border:2.5px solid var(--goldline);border-radius:8px;color:#ffe9b8}
+#battle-head h2{color:#ffe9b8;text-shadow:0 2px 0 #8c211a,0 5px 12px rgba(0,0,0,.6);letter-spacing:.04em}
+#arena{border:5px solid #2c1a0d;border-radius:12px;background:#4a4a72;
+  box-shadow:0 18px 42px rgba(16,8,2,.55),inset 0 0 0 2.5px rgba(201,155,63,.8)}
+.fighter{width:13.6%;min-width:72px}
+.fighter.boss{width:17.5%}
+@media(max-width:640px){.fighter{width:17%;min-width:62px}.fighter.boss{width:22%}}
+.fighter .body{filter:drop-shadow(0 9px 6px rgba(16,8,2,.45))}
+.band-tail{transform-origin:84px 40px}
+.portrait-panel{background:
+    repeating-linear-gradient(93deg,rgba(0,0,0,.16) 0 2px,transparent 2px 26px),
+    linear-gradient(180deg,#7a4e2c,#4a2c17 72%,#38200f);
+  border:3.5px solid #1c0f06;border-radius:10px;color:#ffe9b8;
+  box-shadow:0 12px 26px rgba(16,8,2,.55),inset 0 0 0 2px rgba(201,155,63,.8)}
+.pp-avatar{border:2.5px solid var(--goldline);border-radius:7px;background:#2b3d6b}
+.pp-name{color:#ffe9b8;text-shadow:0 2px 3px rgba(0,0,0,.6);letter-spacing:.02em}
+.pp-status{color:#ffb02e}
+#atb-strip{border:3.5px solid #1c0f06;border-radius:10px;background:
+    repeating-linear-gradient(93deg,rgba(0,0,0,.22) 0 2px,transparent 2px 30px),
+    linear-gradient(180deg,#6b4226,#3d2412)}
+#battle-dock{border:3.5px solid #1c0f06;border-radius:12px;background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.16) 0 2px,transparent 2px 92px),
+    repeating-linear-gradient(0deg,rgba(255,220,150,.04) 0 1px,transparent 1px 7px),
+    linear-gradient(180deg,#7a4e2c,#4a2c17 58%,#38200f)}
+#turn-banner{background:linear-gradient(180deg,#f7ecc9,#e2c98f);border:2.2px solid #2c1a0d;border-radius:8px;color:#4a2c17}
+.jutsu-slot{border-radius:8px;background:linear-gradient(180deg,#fbf2d8,#e6cf9c);border-color:#2c1a0d}
+.jutsu-slot::after{border-radius:8px;background:linear-gradient(180deg,#fbf2d8,#e6cf9c)}
+#battle-announce{border-radius:8px;background:linear-gradient(180deg,#f7ecc9,#e2c98f);border-color:#2c1a0d;color:#4a2c17}
+.float-num{font-weight:900;letter-spacing:.02em}
+.pet-preview{border-color:var(--wood);border-radius:9px;background:#2b3d6b}
+.pet-preview svg{filter:saturate(.88) contrast(1.06)}
+#btn-speed{border-radius:8px;border-color:#2c1a0d;background:linear-gradient(180deg,#f7ecc9,#e2c98f);letter-spacing:.04em;text-transform:uppercase;font-size:13px}
+
+/* ---- panel Profile ala klasik: kayu cokelat + trim emas + ornamen awan ---- */
+.ns-profile{display:grid;grid-template-columns:292px 1fr;gap:14px;align-items:start}
+@media(max-width:760px){.ns-profile{grid-template-columns:1fr}}
+.ns-card,.ns-attrs{border:3.5px solid #1c0f06;border-radius:10px;padding:12px;
+  background:
+    radial-gradient(70px 30px at 14% 4%,rgba(217,164,65,.28),transparent 70%),
+    radial-gradient(70px 30px at 86% 96%,rgba(217,164,65,.22),transparent 70%),
+    repeating-linear-gradient(93deg,rgba(0,0,0,.2) 0 2px,transparent 2px 28px),
+    repeating-linear-gradient(0deg,rgba(255,220,150,.045) 0 1px,transparent 1px 7px),
+    linear-gradient(180deg,#7a4e2c,#4a2c17 62%,#38200f);
+  box-shadow:0 12px 28px rgba(16,8,2,.5),inset 0 0 0 2px rgba(201,155,63,.8)}
+.ns-card-head,.ns-mastery-head{display:flex;align-items:center;gap:8px;color:#ffe9b8;
+  font-family:"Cinzel",serif;font-weight:900;font-size:17px;letter-spacing:.06em;text-transform:uppercase;
+  text-shadow:0 2px 3px rgba(0,0,0,.7);margin:2px 2px 10px}
+.ns-cloud{width:34px;height:14px;flex:none;opacity:.95;
+  background:
+    radial-gradient(11px 8px at 8px 10px,#d9a441 62%,transparent 64%),
+    radial-gradient(14px 10px at 19px 7px,#eec25e 62%,transparent 64%),
+    radial-gradient(10px 7px at 29px 10px,#d9a441 62%,transparent 64%)}
+.ns-cloud.flip{transform:scaleX(-1)}
+.ns-id{margin-left:auto;font-family:"Alegreya Sans",sans-serif;font-size:12.5px;font-weight:800;letter-spacing:.08em;color:#e8cf98;
+  background:rgba(28,15,6,.55);border:1.8px solid rgba(201,155,63,.8);border-radius:5px;padding:2px 8px}
+.ns-nameplate{display:flex;align-items:center;gap:9px;background:linear-gradient(180deg,#f3e5c0,#e0c68c);
+  border:2.5px solid #2c1a0d;border-radius:7px;padding:6px 11px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
+.ns-lv{background:linear-gradient(180deg,#c94a38,#8c211a);color:#ffe9b8;font-weight:900;font-size:12.5px;
+  border:2px solid #5d140d;border-radius:5px;padding:2px 8px;letter-spacing:.05em;flex:none}
+.ns-nm{font-family:"Cinzel",serif;font-weight:900;font-size:19px;color:#4a2c17;letter-spacing:.03em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ns-rank{margin:7px 2px 9px;color:#e8cf98;font-weight:800;font-size:13px;letter-spacing:.09em;text-transform:uppercase}
+.ns-stage{position:relative;border:2.5px solid #2c1a0d;border-radius:8px;overflow:hidden;
+  background:
+    radial-gradient(90% 62% at 50% 30%,rgba(255,214,140,.34),transparent 62%),
+    linear-gradient(180deg,#2b3d6b 0%,#5a4a6e 52%,#3a2c1c 100%);
+  box-shadow:inset 0 0 0 2px rgba(201,155,63,.65),inset 0 -26px 34px rgba(16,8,2,.55)}
+.ns-stage::after{content:"";position:absolute;left:12%;right:12%;bottom:9px;height:20px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.5),transparent 70%)}
+.ns-stage svg{display:block;width:min(78%,216px);margin:8px auto 2px;position:relative;z-index:1;
+  filter:drop-shadow(0 12px 9px rgba(0,0,0,.5))}
+.ns-gear{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.ns-inset{background:linear-gradient(180deg,#f3e5c0,#e6cf9c);border:2.5px solid #2c1a0d;border-radius:8px;
+  padding:13px 14px 11px;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5),inset 0 0 26px rgba(146,102,46,.35)}
+.ns-bar-row{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.ns-bar-label{width:30px;flex:none;font-family:"Cinzel",serif;font-weight:900;font-size:14px;letter-spacing:.05em}
+.ns-bar-label.hp{color:#a92c1e}.ns-bar-label.cp{color:#155a8c}.ns-bar-label.xp{color:#35702a}
+.ns-bar{flex:1;height:17px;border:2.2px solid #2c1a0d;border-radius:4px;overflow:hidden;position:relative;
+  background:linear-gradient(180deg,#241407,#3d2412);box-shadow:inset 0 2px 5px rgba(0,0,0,.7)}
+.ns-bar::after{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(0,0,0,.28) 22px 24px),
+             linear-gradient(180deg,rgba(255,255,255,.34),transparent 46%)}
+.ns-bar>i{display:block;height:100%;transition:width .45s ease}
+.ns-bar.hp>i{background:linear-gradient(180deg,#ff9a86,#d93a30 45%,#8c211a)}
+.ns-bar.cp>i{background:linear-gradient(180deg,#9fdcff,#2f8fe0 45%,#155a8c)}
+.ns-bar.xp>i{background:linear-gradient(180deg,#ffe89a,#e8a83c 45%,#9a660f)}
+.ns-bar-val{flex:none;min-width:104px;text-align:center;font-weight:900;font-size:13px;color:#4a2c17;
+  background:linear-gradient(180deg,#fffaf0,#ecd9ab);border:2px solid #a07c3c;border-radius:5px;padding:2.5px 8px;
+  font-variant-numeric:tabular-nums}
+@media(max-width:520px){.ns-bar-val{min-width:88px;font-size:12px}.ns-bar-label{width:25px}}
+.ns-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin-top:12px}
+@media(max-width:560px){.ns-cols{grid-template-columns:1fr}}
+.ns-stat-row,.ns-el-row{display:flex;align-items:center;gap:8px;padding:4.5px 0;border-bottom:1.6px solid rgba(160,124,60,.45)}
+.ns-stat-row span{flex:1;font-weight:800;color:#4a3220;font-size:14.5px}
+.ns-stat-row b,.ns-el-val{min-width:72px;text-align:center;font-weight:900;font-size:14px;color:#33241a;
+  background:linear-gradient(180deg,#fffaf0,#ecd9ab);border:2px solid #a07c3c;border-radius:5px;padding:2.5px 8px;
+  font-variant-numeric:tabular-nums}
+.ns-el-ic{width:27px;height:27px;flex:none;display:grid;place-items:center;border:2px solid #8a6a35;border-radius:6px}
+.ns-el-ic svg{width:19px;height:19px}
+.ns-el-name{flex:1;font-weight:900;font-size:14.5px}
+.ns-el-val{min-width:46px}
+.ns-plus{width:32px;height:32px;min-height:32px;font-size:18px;border-radius:7px;flex:none}
+.ns-points{margin:11px 0 2px;font-weight:800;color:#6e4f1c;font-size:13.5px}
+.ns-points b{color:#a92c1e}
+.ns-mastery-head{margin-top:14px}
+.ns-mastery-count{margin-left:auto;font-family:"Alegreya Sans",sans-serif;font-size:12px;font-weight:800;letter-spacing:.05em;color:#e8cf98;text-transform:none}
+.ns-mastery{display:grid;grid-template-columns:repeat(8,1fr);gap:7px}
+@media(max-width:760px){.ns-mastery{grid-template-columns:repeat(4,1fr)}}
+.ns-mastery-slot{position:relative;border:2.5px solid #2c1a0d;border-radius:8px;padding:7px 3px 6px;text-align:center;
+  background:linear-gradient(180deg,#fbf2d8,#e6cf9c);box-shadow:inset 0 0 0 1.5px rgba(201,155,63,.75),0 3px 7px rgba(16,8,2,.4)}
+.ns-mastery-slot.empty{opacity:.5;border-style:dashed}
+.ns-ms-ic{display:grid;place-items:center;width:38px;height:38px;margin:0 auto;border:2px solid #8a6a35;border-radius:7px;font-weight:900;color:#a07c3c}
+.ns-ms-ic svg{width:27px;height:27px}
+.ns-ms-nm{display:block;margin-top:5px;font-size:9.5px;font-weight:900;line-height:1.15;color:#4a3220;overflow-wrap:break-word}
+.ns-ms-secret{position:absolute;top:-8px;left:-5px;background:#a92c1e;color:#ffe9b8;font-size:8px;font-weight:900;
+  border-radius:99px;padding:1.5px 6px;border:2px solid #f3e5c0}
+
 </style>
 </head>
 <body>
@@ -500,7 +701,7 @@ body{background:linear-gradient(180deg,#8fd0ee 0%,#cdeffd 42%,#f6e3b8 78%,#b7d99
       <svg class="bg" viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="skyC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc3ee"/><stop offset=".6" stop-color="#bfe9ff"/><stop offset="1" stop-color="#ffe9c4"/></linearGradient></defs><rect width="600" height="520" fill="url(#skyC)"/><circle cx="506" cy="72" r="46" fill="#ffe89a" opacity=".35"/><circle cx="506" cy="72" r="31" fill="#ffedb0" stroke="#f5c95c" stroke-width="3"/><g fill="#fff" opacity=".94"><ellipse cx="112" cy="74" rx="62" ry="19"/><ellipse cx="150" cy="60" rx="40" ry="16"/><ellipse cx="392" cy="118" rx="48" ry="15"/></g><path d="M0 352 Q60 234 156 272 Q240 204 336 258 Q432 212 516 266 Q570 240 600 278 L600 352 Z" fill="#8fb4d4" opacity=".82"/><circle cx="123" cy="308" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="116" cy="312" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="199" cy="310" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="195" cy="314" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="48" cy="310" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="41" cy="314" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="8" cy="259" r="13" fill="#6d9bb8" opacity=".55"/><circle cx="2" cy="263" r="9" fill="#7fa8c9" opacity=".6"/><circle cx="52" cy="282" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="48" cy="286" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="285" cy="312" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="281" cy="316" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="479" cy="310" r="13" fill="#6d9bb8" opacity=".55"/><circle cx="473" cy="314" r="9" fill="#7fa8c9" opacity=".6"/><circle cx="276" cy="252" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="269" cy="256" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="79" cy="314" r="11" fill="#6d9bb8" opacity=".55"/><circle cx="74" cy="318" r="7" fill="#7fa8c9" opacity=".6"/><circle cx="448" cy="303" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="444" cy="307" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="427" cy="279" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="421" cy="283" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="56" cy="285" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="52" cy="289" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="341" cy="292" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="337" cy="296" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="46" cy="295" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="39" cy="299" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="343" cy="277" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="337" cy="281" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="521" cy="277" r="7" fill="#6d9bb8" opacity=".55"/><circle cx="518" cy="281" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="464" cy="272" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="460" cy="276" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="98" cy="297" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="92" cy="301" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="47" cy="276" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="40" cy="280" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="417" cy="248" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="412" cy="252" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="404" cy="301" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="400" cy="305" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="109" cy="292" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="102" cy="296" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="547" cy="292" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="543" cy="296" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="238" cy="264" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="233" cy="268" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="368" cy="267" r="11" fill="#6d9bb8" opacity=".55"/><circle cx="363" cy="271" r="7" fill="#7fa8c9" opacity=".6"/><circle cx="371" cy="256" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="365" cy="260" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="471" cy="302" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="467" cy="306" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="62" cy="288" r="15" fill="#6d9bb8" opacity=".55"/><circle cx="55" cy="292" r="11" fill="#7fa8c9" opacity=".6"/><circle cx="471" cy="303" r="15" fill="#6d9bb8" opacity=".55"/><circle cx="464" cy="307" r="11" fill="#7fa8c9" opacity=".6"/><circle cx="25" cy="259" r="13" fill="#6d9bb8" opacity=".55"/><circle cx="19" cy="263" r="9" fill="#7fa8c9" opacity=".6"/><circle cx="329" cy="259" r="11" fill="#6d9bb8" opacity=".55"/><circle cx="324" cy="263" r="7" fill="#7fa8c9" opacity=".6"/><circle cx="58" cy="269" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="51" cy="273" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="376" cy="289" r="15" fill="#6d9bb8" opacity=".55"/><circle cx="369" cy="293" r="11" fill="#7fa8c9" opacity=".6"/><circle cx="228" cy="314" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="224" cy="318" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="7" cy="305" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="2" cy="309" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="514" cy="262" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="510" cy="266" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="309" cy="277" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="302" cy="281" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="565" cy="308" r="7" fill="#6d9bb8" opacity=".55"/><circle cx="562" cy="312" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="122" cy="287" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="117" cy="291" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="432" cy="267" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="426" cy="271" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="293" cy="256" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="288" cy="260" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="185" cy="313" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="181" cy="317" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="167" cy="269" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="162" cy="273" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="473" cy="304" r="7" fill="#6d9bb8" opacity=".55"/><circle cx="470" cy="308" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="344" cy="286" r="11" fill="#6d9bb8" opacity=".55"/><circle cx="339" cy="290" r="7" fill="#7fa8c9" opacity=".6"/><circle cx="592" cy="306" r="15" fill="#6d9bb8" opacity=".55"/><circle cx="585" cy="310" r="11" fill="#7fa8c9" opacity=".6"/><ellipse cx="300" cy="294" rx="300" ry="17" fill="#ffffff" opacity=".34"/><ellipse cx="200" cy="256" rx="200" ry="12" fill="#ffffff" opacity=".26"/><path d="M0 360 Q84 286 180 322 Q276 264 372 310 Q468 272 540 314 Q582 296 600 308 L600 360 Z" fill="#63936f" opacity=".95"/><circle cx="50" cy="322" r="16" fill="#578c66" opacity=".8"/><circle cx="45" cy="317" r="8" fill="#74a87e" opacity=".75"/><circle cx="541" cy="307" r="9" fill="#3f7355" opacity=".8"/><circle cx="538" cy="304" r="5" fill="#74a87e" opacity=".75"/><circle cx="498" cy="320" r="8" fill="#578c66" opacity=".8"/><circle cx="496" cy="318" r="5" fill="#74a87e" opacity=".75"/><circle cx="232" cy="301" r="14" fill="#4d8260" opacity=".8"/><circle cx="228" cy="297" r="7" fill="#74a87e" opacity=".75"/><circle cx="329" cy="340" r="15" fill="#4d8260" opacity=".8"/><circle cx="324" cy="335" r="7" fill="#74a87e" opacity=".75"/><circle cx="39" cy="329" r="11" fill="#578c66" opacity=".8"/><circle cx="36" cy="326" r="5" fill="#74a87e" opacity=".75"/><circle cx="243" cy="332" r="12" fill="#3f7355" opacity=".8"/><circle cx="239" cy="328" r="6" fill="#74a87e" opacity=".75"/><circle cx="449" cy="331" r="9" fill="#4d8260" opacity=".8"/><circle cx="446" cy="328" r="5" fill="#74a87e" opacity=".75"/><circle cx="272" cy="304" r="15" fill="#578c66" opacity=".8"/><circle cx="267" cy="299" r="7" fill="#74a87e" opacity=".75"/><circle cx="147" cy="335" r="14" fill="#578c66" opacity=".8"/><circle cx="143" cy="331" r="7" fill="#74a87e" opacity=".75"/><circle cx="372" cy="338" r="10" fill="#3f7355" opacity=".8"/><circle cx="369" cy="335" r="5" fill="#74a87e" opacity=".75"/><circle cx="479" cy="339" r="12" fill="#578c66" opacity=".8"/><circle cx="475" cy="335" r="6" fill="#74a87e" opacity=".75"/><circle cx="126" cy="335" r="9" fill="#578c66" opacity=".8"/><circle cx="123" cy="332" r="5" fill="#74a87e" opacity=".75"/><circle cx="238" cy="305" r="14" fill="#3f7355" opacity=".8"/><circle cx="234" cy="301" r="7" fill="#74a87e" opacity=".75"/><circle cx="544" cy="314" r="10" fill="#3f7355" opacity=".8"/><circle cx="541" cy="311" r="5" fill="#74a87e" opacity=".75"/><circle cx="323" cy="304" r="8" fill="#3f7355" opacity=".8"/><circle cx="321" cy="302" r="5" fill="#74a87e" opacity=".75"/><circle cx="122" cy="342" r="9" fill="#4d8260" opacity=".8"/><circle cx="119" cy="339" r="5" fill="#74a87e" opacity=".75"/><circle cx="195" cy="311" r="9" fill="#578c66" opacity=".8"/><circle cx="192" cy="308" r="5" fill="#74a87e" opacity=".75"/><circle cx="304" cy="330" r="8" fill="#4d8260" opacity=".8"/><circle cx="302" cy="328" r="5" fill="#74a87e" opacity=".75"/><circle cx="413" cy="334" r="8" fill="#4d8260" opacity=".8"/><circle cx="411" cy="332" r="5" fill="#74a87e" opacity=".75"/><circle cx="301" cy="336" r="13" fill="#3f7355" opacity=".8"/><circle cx="297" cy="332" r="6" fill="#74a87e" opacity=".75"/><circle cx="360" cy="330" r="10" fill="#4d8260" opacity=".8"/><circle cx="357" cy="327" r="5" fill="#74a87e" opacity=".75"/><circle cx="10" cy="321" r="8" fill="#578c66" opacity=".8"/><circle cx="8" cy="319" r="5" fill="#74a87e" opacity=".75"/><circle cx="124" cy="322" r="15" fill="#4d8260" opacity=".8"/><circle cx="119" cy="317" r="7" fill="#74a87e" opacity=".75"/><circle cx="308" cy="338" r="14" fill="#3f7355" opacity=".8"/><circle cx="304" cy="334" r="7" fill="#74a87e" opacity=".75"/><circle cx="377" cy="316" r="11" fill="#578c66" opacity=".8"/><circle cx="374" cy="313" r="5" fill="#74a87e" opacity=".75"/><circle cx="97" cy="345" r="16" fill="#3f7355" opacity=".8"/><circle cx="92" cy="340" r="8" fill="#74a87e" opacity=".75"/><circle cx="169" cy="343" r="9" fill="#3f7355" opacity=".8"/><circle cx="166" cy="340" r="5" fill="#74a87e" opacity=".75"/><circle cx="332" cy="308" r="17" fill="#578c66" opacity=".8"/><circle cx="327" cy="303" r="8" fill="#74a87e" opacity=".75"/><circle cx="171" cy="310" r="16" fill="#3f7355" opacity=".8"/><circle cx="166" cy="305" r="8" fill="#74a87e" opacity=".75"/><circle cx="240" cy="304" r="12" fill="#578c66" opacity=".8"/><circle cx="236" cy="300" r="6" fill="#74a87e" opacity=".75"/><circle cx="293" cy="343" r="16" fill="#3f7355" opacity=".8"/><circle cx="288" cy="338" r="8" fill="#74a87e" opacity=".75"/><circle cx="408" cy="346" r="12" fill="#3f7355" opacity=".8"/><circle cx="404" cy="342" r="6" fill="#74a87e" opacity=".75"/><circle cx="50" cy="325" r="9" fill="#3f7355" opacity=".8"/><circle cx="47" cy="322" r="5" fill="#74a87e" opacity=".75"/><circle cx="361" cy="306" r="10" fill="#3f7355" opacity=".8"/><circle cx="358" cy="303" r="5" fill="#74a87e" opacity=".75"/><circle cx="380" cy="321" r="15" fill="#4d8260" opacity=".8"/><circle cx="375" cy="316" r="7" fill="#74a87e" opacity=".75"/><circle cx="144" cy="308" r="9" fill="#578c66" opacity=".8"/><circle cx="141" cy="305" r="5" fill="#74a87e" opacity=".75"/><circle cx="88" cy="334" r="9" fill="#4d8260" opacity=".8"/><circle cx="85" cy="331" r="5" fill="#74a87e" opacity=".75"/><circle cx="383" cy="318" r="15" fill="#4d8260" opacity=".8"/><circle cx="378" cy="313" r="7" fill="#74a87e" opacity=".75"/><circle cx="528" cy="338" r="12" fill="#4d8260" opacity=".8"/><circle cx="524" cy="334" r="6" fill="#74a87e" opacity=".75"/><g transform="translate(300,366) scale(0.92)"><rect x="-46" y="-58" width="92" height="58" fill="#e8d9b8" stroke="#5d3a20" stroke-width="3"/><path d="M-66 -56 Q0 -84 66 -56 Q52 -50 44 -58 L-44 -58 Q-52 -50 -66 -56Z" fill="#3d4c68" stroke="#241407" stroke-width="3"/><rect x="-34" y="-104" width="68" height="42" fill="#e8d9b8" stroke="#5d3a20" stroke-width="3"/><path d="M-54 -102 Q0 -128 54 -102 Q42 -96 34 -104 L-34 -104 Q-42 -96 -54 -102Z" fill="#3d4c68" stroke="#241407" stroke-width="3"/><rect x="-22" y="-140" width="44" height="34" fill="#e8d9b8" stroke="#5d3a20" stroke-width="3"/><path d="M-40 -138 Q0 -162 40 -138 Q30 -132 22 -140 L-22 -140 Q-30 -132 -40 -138Z" fill="#a92c1e" stroke="#5d140d" stroke-width="3"/><rect x="-3" y="-176" width="6" height="22" fill="#5d3a20"/><circle cx="0" cy="-182" r="7" fill="#f5b921" stroke="#a87408" stroke-width="2.5"/><rect x="-13" y="-42" width="26" height="42" rx="4" fill="#5d3a20"/><rect x="-36" y="-46" width="16" height="20" fill="#ffe89a" stroke="#5d3a20" stroke-width="2.5"/><rect x="20" y="-46" width="16" height="20" fill="#ffe89a" stroke="#5d3a20" stroke-width="2.5"/><rect x="-9" y="-94" width="18" height="20" fill="#bfe9ff" stroke="#5d3a20" stroke-width="2.5"/></g><rect y="352" width="600" height="168" fill="#8fbf74"/><path d="M0 352 Q300 326 600 352 L600 520 L0 520Z" fill="#a5d18a"/><ellipse cx="300" cy="468" rx="196" ry="40" fill="#ecd9a8" stroke="#b98d4f" stroke-width="4"/><ellipse cx="124" cy="403" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="260" cy="428" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="114" cy="486" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="442" cy="404" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="105" cy="427" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="527" cy="477" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="584" cy="425" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="235" cy="457" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="16" cy="497" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="442" cy="443" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="169" cy="427" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="114" cy="411" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="109" cy="445" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="280" cy="405" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="559" cy="415" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="90" cy="470" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="380" cy="473" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="81" cy="405" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="306" cy="410" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="113" cy="448" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="474" cy="481" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="176" cy="447" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="224" cy="485" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="83" cy="477" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="556" cy="493" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="177" cy="459" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="286" cy="481" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="342" cy="498" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="244" cy="404" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="420" cy="434" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="226" cy="472" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="227" cy="483" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="415" cy="482" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="156" cy="433" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="262" cy="495" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="448" cy="474" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="380" cy="428" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="531" cy="463" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="58" cy="414" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="173" cy="501" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="75" cy="449" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="489" cy="467" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="576" cy="401" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="559" cy="496" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="358" cy="414" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="455" cy="420" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="13" cy="492" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="522" cy="497" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="529" cy="413" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="529" cy="477" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="166" cy="447" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="562" cy="499" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="341" cy="462" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="124" cy="446" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="255" cy="407" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="590" cy="410" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="507" cy="408" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="141" cy="484" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="572" cy="421" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="550" cy="477" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="226" cy="469" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="329" cy="451" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="458" cy="466" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="133" cy="431" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="75" cy="443" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="577" cy="429" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="17" cy="409" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="244" cy="408" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="348" cy="409" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="295" cy="485" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="229" cy="469" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="494" cy="431" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="426" cy="424" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="109" cy="484" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="372" cy="454" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="488" cy="493" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="110" cy="407" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="357" cy="502" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="264" cy="424" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="559" cy="457" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="442" cy="423" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="483" cy="431" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="463" cy="470" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="61" cy="483" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="105" cy="496" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="180" cy="452" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="502" cy="427" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="70" cy="421" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="12" cy="449" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="475" cy="436" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><path d="M577 490 q-2 -12 -7 -16 M581 490 q0 -14 3 -19 M585 490 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M506 425 q-2 -12 -7 -16 M510 425 q0 -14 3 -19 M514 425 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M202 443 q-2 -12 -7 -16 M206 443 q0 -14 3 -19 M210 443 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M230 413 q-2 -12 -7 -16 M234 413 q0 -14 3 -19 M238 413 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M563 413 q-2 -12 -7 -16 M567 413 q0 -14 3 -19 M571 413 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M329 413 q-2 -12 -7 -16 M333 413 q0 -14 3 -19 M337 413 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M59 480 q-2 -12 -7 -16 M63 480 q0 -14 3 -19 M67 480 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M496 470 q-2 -12 -7 -16 M500 470 q0 -14 3 -19 M504 470 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M551 426 q-2 -12 -7 -16 M555 426 q0 -14 3 -19 M559 426 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M66 471 q-2 -12 -7 -16 M70 471 q0 -14 3 -19 M74 471 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M90 429 q-2 -12 -7 -16 M94 429 q0 -14 3 -19 M98 429 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M78 482 q-2 -12 -7 -16 M82 482 q0 -14 3 -19 M86 482 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M77 492 q-2 -12 -7 -16 M81 492 q0 -14 3 -19 M85 492 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M248 457 q-2 -12 -7 -16 M252 457 q0 -14 3 -19 M256 457 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M130 478 q-2 -12 -7 -16 M134 478 q0 -14 3 -19 M138 478 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M260 480 q-2 -12 -7 -16 M264 480 q0 -14 3 -19 M268 480 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M48 485 q-2 -12 -7 -16 M52 485 q0 -14 3 -19 M56 485 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M91 459 q-2 -12 -7 -16 M95 459 q0 -14 3 -19 M99 459 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M586 472 q-2 -12 -7 -16 M590 472 q0 -14 3 -19 M594 472 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M331 439 q-2 -12 -7 -16 M335 439 q0 -14 3 -19 M339 439 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M217 491 q-2 -12 -7 -16 M221 491 q0 -14 3 -19 M225 491 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M329 436 q-2 -12 -7 -16 M333 436 q0 -14 3 -19 M337 436 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M279 456 q-2 -12 -7 -16 M283 456 q0 -14 3 -19 M287 456 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M142 491 q-2 -12 -7 -16 M146 491 q0 -14 3 -19 M150 491 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M315 464 q-2 -12 -7 -16 M319 464 q0 -14 3 -19 M323 464 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M331 502 q-2 -12 -7 -16 M335 502 q0 -14 3 -19 M339 502 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M82 407 q-2 -12 -7 -16 M86 407 q0 -14 3 -19 M90 407 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M477 485 q-2 -12 -7 -16 M481 485 q0 -14 3 -19 M485 485 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M584 418 q-2 -12 -7 -16 M588 418 q0 -14 3 -19 M592 418 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M83 474 q-2 -12 -7 -16 M87 474 q0 -14 3 -19 M91 474 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M226 470 q-2 -12 -7 -16 M230 470 q0 -14 3 -19 M234 470 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M279 422 q-2 -12 -7 -16 M283 422 q0 -14 3 -19 M287 422 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M365 414 q-2 -12 -7 -16 M369 414 q0 -14 3 -19 M373 414 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M258 453 q-2 -12 -7 -16 M262 453 q0 -14 3 -19 M266 453 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M299 426 q-2 -12 -7 -16 M303 426 q0 -14 3 -19 M307 426 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M456 475 q-2 -12 -7 -16 M460 475 q0 -14 3 -19 M464 475 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="319" cy="480" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(135 319 480)"/><ellipse cx="18" cy="487" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(141 18 487)"/><ellipse cx="316" cy="486" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(26 316 486)"/><ellipse cx="147" cy="435" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(29 147 435)"/><ellipse cx="119" cy="497" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(141 119 497)"/><ellipse cx="169" cy="436" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(72 169 436)"/><ellipse cx="225" cy="493" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(87 225 493)"/><ellipse cx="218" cy="489" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(67 218 489)"/><ellipse cx="527" cy="464" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(64 527 464)"/><ellipse cx="62" cy="413" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(108 62 413)"/><ellipse cx="293" cy="407" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(0 293 407)"/><ellipse cx="351" cy="500" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(33 351 500)"/><ellipse cx="278" cy="422" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(113 278 422)"/><ellipse cx="574" cy="492" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(109 574 492)"/><ellipse cx="584" cy="403" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(28 584 403)"/><ellipse cx="87" cy="490" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(38 87 490)"/><ellipse cx="568" cy="406" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(94 568 406)"/><ellipse cx="575" cy="420" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(110 575 420)"/><ellipse cx="140" cy="407" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(78 140 407)"/><ellipse cx="383" cy="503" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(10 383 503)"/><ellipse cx="376" cy="428" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(63 376 428)"/><ellipse cx="115" cy="447" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(143 115 447)"/><ellipse cx="426" cy="481" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(39 426 481)"/><ellipse cx="252" cy="422" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(45 252 422)"/><ellipse cx="432" cy="405" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(45 432 405)"/><ellipse cx="350" cy="502" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(105 350 502)"/><ellipse cx="264" cy="436" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(40 264 436)"/><ellipse cx="120" cy="450" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(9 120 450)"/><ellipse cx="491" cy="430" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(51 491 430)"/><ellipse cx="481" cy="446" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(78 481 446)"/><g transform="translate(54,404) scale(0.95,0.95)"><path d="M-7 0 Q-4 -52 -16 -88 Q-2 -66 4 -92 Q10 -58 9 0 Z" fill="#5d3a20" stroke="#3a2415" stroke-width="3"/><path d="M-8 -72 Q-44 -92 -62 -116 M2 -84 Q34 -104 58 -112 M-2 -64 Q-30 -76 -52 -80 M6 -70 Q36 -82 62 -80" fill="none" stroke="#5d3a20" stroke-width="8" stroke-linecap="round"/><circle cx="-52" cy="-118" r="30" fill="#f7bcd2"/><circle cx="-62" cy="-128" r="10" fill="#ffe3ee" opacity=".8"/><circle cx="-18" cy="-140" r="36" fill="#f2a7c3"/><circle cx="-30" cy="-152" r="12" fill="#ffe3ee" opacity=".8"/><circle cx="24" cy="-132" r="34" fill="#ffd3e4"/><circle cx="13" cy="-143" r="11" fill="#ffe3ee" opacity=".8"/><circle cx="58" cy="-104" r="28" fill="#ec93b4"/><circle cx="49" cy="-113" r="9" fill="#ffe3ee" opacity=".8"/><circle cx="-66" cy="-84" r="24" fill="#f7bcd2"/><circle cx="-74" cy="-92" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="66" cy="-72" r="24" fill="#f2a7c3"/><circle cx="58" cy="-80" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="0" cy="-104" r="38" fill="#ffd3e4"/><circle cx="-12" cy="-116" r="12" fill="#ffe3ee" opacity=".8"/><circle cx="-34" cy="-92" r="26" fill="#ec93b4"/><circle cx="-42" cy="-100" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="38" cy="-88" r="26" fill="#f7bcd2"/><circle cx="30" cy="-96" r="8" fill="#ffe3ee" opacity=".8"/></g><g transform="translate(548,404) scale(-0.95,0.95)"><path d="M-7 0 Q-4 -52 -16 -88 Q-2 -66 4 -92 Q10 -58 9 0 Z" fill="#5d3a20" stroke="#3a2415" stroke-width="3"/><path d="M-8 -72 Q-44 -92 -62 -116 M2 -84 Q34 -104 58 -112 M-2 -64 Q-30 -76 -52 -80 M6 -70 Q36 -82 62 -80" fill="none" stroke="#5d3a20" stroke-width="8" stroke-linecap="round"/><circle cx="-52" cy="-118" r="30" fill="#f7bcd2"/><circle cx="-62" cy="-128" r="10" fill="#ffe3ee" opacity=".8"/><circle cx="-18" cy="-140" r="36" fill="#f2a7c3"/><circle cx="-30" cy="-152" r="12" fill="#ffe3ee" opacity=".8"/><circle cx="24" cy="-132" r="34" fill="#ffd3e4"/><circle cx="13" cy="-143" r="11" fill="#ffe3ee" opacity=".8"/><circle cx="58" cy="-104" r="28" fill="#ec93b4"/><circle cx="49" cy="-113" r="9" fill="#ffe3ee" opacity=".8"/><circle cx="-66" cy="-84" r="24" fill="#f7bcd2"/><circle cx="-74" cy="-92" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="66" cy="-72" r="24" fill="#f2a7c3"/><circle cx="58" cy="-80" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="0" cy="-104" r="38" fill="#ffd3e4"/><circle cx="-12" cy="-116" r="12" fill="#ffe3ee" opacity=".8"/><circle cx="-34" cy="-92" r="26" fill="#ec93b4"/><circle cx="-42" cy="-100" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="38" cy="-88" r="26" fill="#f7bcd2"/><circle cx="30" cy="-96" r="8" fill="#ffe3ee" opacity=".8"/></g><g fill="#b23a2e" stroke="#6e1a12" stroke-width="3"><rect x="196" y="386" width="13" height="84" rx="4"/><rect x="391" y="386" width="13" height="84" rx="4"/><path d="M168 384 Q300 362 432 384 L424 400 Q300 380 176 400Z"/><rect x="206" y="414" width="188" height="11" rx="5"/></g></svg>
       <div class="create-title">
         <div class="big">NINJA SAGA</div>
-        <span class="sub">Browser Edition · Tahap 3 — Chunin Exam, Pet & Talent</span>
+        <span class="sub">Browser Edition · Tahap 4 — Visual Realistis, Armor & Sayap Bilah</span>
       </div>
       <div class="preview" id="create-preview"></div>
     </div>
@@ -942,7 +1143,8 @@ function derived(s){
     critDmg: 1.5 + a.lightning*.008,
     dmgBonus: a.fire*.004 + talentRank(s,"power")*.04,
     weaponDmg: w.dmg + (s.level-1)*2,
-    def: Math.min(.45, o.def + talentRank(s,"guard")*.03)
+    def: Math.min(.45, o.def + talentRank(s,"guard")*.03),
+    accuracy: Math.min(.99, .94 + a.wind*.0015 + talentRank(s,"swift")*.005)
   };
 }
 
@@ -1000,7 +1202,7 @@ function sfx(kind){
 }
 
 
-/* ---------------- CHARACTER SVG (chibi 3/4 cel-shaded, orisinal) ---------------- */
+/* ---------------- CHARACTER SVG (proporsi dewasa, armor berlapis, orisinal) ---------------- */
 function shade(hex, amt){
   var n = parseInt(String(hex).replace("#",""), 16);
   if(isNaN(n)) return hex;
@@ -1008,233 +1210,360 @@ function shade(hex, amt){
   var r = c(n >> 16), g = c((n >> 8) & 255), b = c(n & 255);
   return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
 }
-var OUTLINE = "#1d1522";
+var OUTLINE = "#241a12";
+function mute(hex){ /* campur warna baju dengan abu baja agar tidak kartun ngejreng */
+  var n = parseInt(String(hex).replace("#",""),16); if(isNaN(n)) return hex;
+  function mix(v,g){ return Math.round(v*.58 + g*.42); }
+  var r=mix(n>>16,86), g=mix((n>>8)&255,94), b=mix(n&255,104);
+  return "#" + ((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
 function outfitPalette(c){
   var base = c.outfit || "#2f8fe0";
   if(c.outfitId === "vest")      return {main:"#5d6e4c", dark:"#43523a", light:"#7d9168", trim:"#2f382a", pants:"#3a4234", armor:true};
   if(c.outfitId === "jonin")     return {main:"#2e4a6b", dark:"#1f3550", light:"#4a6b8f", trim:"#c94f43", pants:"#2b3550", armor:true, plates:true};
   if(c.outfitId === "kage_robe") return {main:"#f3ead8", dark:"#d9c9a3", light:"#fffaf0", trim:"#c94f43", pants:"#8c2f26", coat:true};
-  return {main:base, dark:shade(base,-42), light:shade(base,38), trim:"#22304a", pants:"#33415e"};
+  var muted = mute(base);
+  return {main:muted, dark:shade(muted,-40), light:shade(muted,34), trim:"#22304a", pants:"#333d4d"};
 }
-function weaponGroup(id, x, y, rot){
-  var g = '<g transform="translate(' + x + ',' + y + ') rotate(' + (rot == null ? -34 : rot) + ')">';
+var SVG_UID = 0;
+function gradDef(u, name, stops, horiz){
+  var s = '<linearGradient id="' + u + name + '" x1="0" y1="0" x2="' + (horiz ? "1" : "0.35") + '" y2="' + (horiz ? "0.25" : "1") + '">';
+  stops.forEach(function(st){ s += '<stop offset="' + st[0] + '" stop-color="' + st[1] + '"' + (st[2] != null ? ' stop-opacity="' + st[2] + '"' : '') + '/>'; });
+  return s + '</linearGradient>';
+}
+function weaponGroup(id, x, y, rot, glowEl){
+  id = {chakra_blade:"chakra", dragon_fang:"dragon"}[id] || id || "kunai";
+  var u = "w" + (++SVG_UID) + "_";
+  var g = '<g transform="translate(' + x + ',' + y + ') rotate(' + (rot == null ? -38 : rot) + ')">';
   if(id === "katana" || id === "chakra" || id === "dragon"){
-    var blade = id === "chakra" ? "#7fd4ff" : id === "dragon" ? "#e2483d" : "#e6eef8";
-    var edge  = id === "chakra" ? "#eaf9ff" : id === "dragon" ? "#ffb02e" : "#ffffff";
-    if(id === "chakra") g += '<path d="M-2 -84 Q10 -44 6 2 L-5 2 Q-6 -44 -2 -84Z" fill="#2f9df4" opacity=".45"/>';
+    var glow = id === "chakra" ? "#38b6ff" : id === "dragon" ? "#ff5a2e" : null;
+    var bladeStops = id === "chakra" ? [[0,"#eaf9ff"],[.45,"#8fd8ff"],[1,"#1d7fd6"]]
+                   : id === "dragon" ? [[0,"#ffd9a0"],[.4,"#f0642e"],[1,"#8c1d10"]]
+                   : [[0,"#ffffff"],[.38,"#d7e4f2"],[.72,"#93a9c4"],[1,"#e8f1fa"]];
+    g += '<defs>' + gradDef(u, "blade", bladeStops, true)
+       + '<filter id="' + u + 'blur" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>';
+    if(!glow && glowEl) g += '<path d="M0 -130 Q19 -66 13 6 L-13 6 Q-14 -68 0 -130Z" fill="' + glowEl + '" opacity=".34" filter="url(#' + u + 'blur)"/>';
+    if(glow) g += '<path d="M0 -128 Q18 -66 12 4 L-12 4 Q-13 -68 0 -128Z" fill="' + glow + '" opacity=".5" filter="url(#' + u + 'blur)"/>';
     if(id === "dragon")
-      g += '<path d="M0 -86 L9 -62 L3 -58 L11 -38 L4 -34 L9 -16 L5 2 L-5 2 L-4 -60Z" fill="' + blade + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-         + '<path d="M1 -78 L5 -40 L2 -8" fill="none" stroke="' + edge + '" stroke-width="3" stroke-linecap="round"/>';
+      g += '<path d="M0 -124 L11 -96 L4 -90 L14 -64 L6 -57 L13 -34 L7 -27 L9 0 L-7 0 L-6 -84 Q-4 -108 0 -124Z" fill="url(#' + u + 'blade)" stroke="' + OUTLINE + '" stroke-width="2.4" stroke-linejoin="round"/>'
+         + '<path d="M0 -112 Q3 -60 1 -8" fill="none" stroke="#ffe9a8" stroke-width="2.6" stroke-linecap="round"/>'
+         + '<circle cx="1" cy="-86" r="2.4" fill="#ffd34d"/><circle cx="2" cy="-58" r="2.4" fill="#ffd34d"/><circle cx="2" cy="-30" r="2.4" fill="#ffd34d"/>';
     else
-      g += '<path d="M0 -88 Q11 -46 7 2 L-5 2 Q-5 -48 0 -88Z" fill="' + blade + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-         + '<path d="M2 -80 Q8 -44 5 -4" fill="none" stroke="' + edge + '" stroke-width="3.4" stroke-linecap="round"/>'
-         + (id === "chakra" ? '<path d="M-9 -58 l-7 -6 M11 -34 l8 -5 M-8 -20 l-8 -2" stroke="#7fd4ff" stroke-width="3" stroke-linecap="round"/>' : '');
-    g += '<ellipse cx="1" cy="5" rx="11" ry="5" fill="' + (id === "dragon" ? "#f5b921" : "#8a5a33") + '" stroke="' + OUTLINE + '" stroke-width="2.6"/>'
-       + '<rect x="-4.5" y="8" width="10" height="24" rx="4" fill="' + (id === "dragon" ? "#5d140d" : "#22304a") + '" stroke="' + OUTLINE + '" stroke-width="2.6"/>'
-       + '<path d="M-4 14 l9 6 M5 14 l-9 6 M-4 24 l9 6 M5 24 l-9 6" stroke="#f5b921" stroke-width="2"/>';
+      g += '<path d="M0 -126 Q14 -66 9 0 L-7 0 Q-8 -68 0 -126Z" fill="url(#' + u + 'blade)" stroke="' + OUTLINE + '" stroke-width="2.4" stroke-linejoin="round"/>'
+         + '<path d="M1 -114 Q7 -62 5 -10" fill="none" stroke="' + (id === "chakra" ? "#ffffff" : "#7d94b4") + '" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>'
+         + '<path d="M-4 -100 Q-5 -52 -4 -8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".85"/>';
+    if(id === "chakra") g += '<path d="M-13 -92 l-9 -8 M14 -66 l10 -6 M-12 -38 l-10 -3 M13 -20 l9 -8" stroke="#8fd8ff" stroke-width="3" stroke-linecap="round"/>';
+    if(id === "dragon") g += '<path d="M-12 -96 q-8 -12 -2 -24 M14 -60 q10 -10 6 -24" fill="none" stroke="#ff8a3d" stroke-width="3.4" stroke-linecap="round" opacity=".9"/>';
+    g += '<ellipse cx="1" cy="4" rx="13" ry="5.6" fill="' + (id === "dragon" ? "#c98a1e" : "#6e4a26") + '" stroke="' + OUTLINE + '" stroke-width="2.4"/>'
+       + '<ellipse cx="1" cy="4" rx="7" ry="2.8" fill="none" stroke="#ffd98a" stroke-width="1.6"/>'
+       + '<rect x="-5" y="8" width="11" height="30" rx="4.5" fill="' + (id === "dragon" ? "#4a120c" : "#1f2a44") + '" stroke="' + OUTLINE + '" stroke-width="2.4"/>'
+       + '<path d="M-5 14 l11 7 M6 14 l-11 7 M-5 25 l11 7 M6 25 l-11 7" stroke="#d9a441" stroke-width="2"/>'
+       + '<rect x="-6" y="37" width="13" height="6" rx="2.6" fill="#c98a1e" stroke="' + OUTLINE + '" stroke-width="2.2"/>';
   } else if(id === "tanto"){
-    g += '<path d="M0 -52 Q9 -26 6 2 L-5 2 Q-5 -28 0 -52Z" fill="#e6eef8" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + '<path d="M2 -45 Q6 -24 4 -4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
-       + '<ellipse cx="0" cy="5" rx="9" ry="4.4" fill="#c94f43" stroke="' + OUTLINE + '" stroke-width="2.4"/>'
-       + '<rect x="-4" y="8" width="9" height="19" rx="4" fill="#3a3f4a" stroke="' + OUTLINE + '" stroke-width="2.4"/>'
-       + '<path d="M-4 14 h9 M-4 20 h9" stroke="#f5b921" stroke-width="2"/>';
+    g += '<defs>' + gradDef(u, "blade", [[0,"#ffffff"],[.5,"#c9d9ec"],[1,"#e8f1fa"]], true)
+       + '<filter id="' + u + 'blur" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>'
+       + (glowEl ? '<path d="M0 -80 Q16 -38 12 4 L-12 4 Q-13 -40 0 -80Z" fill="' + glowEl + '" opacity=".34" filter="url(#' + u + 'blur)"/>' : '')
+       + '<path d="M0 -74 Q12 -38 8 0 L-7 0 Q-8 -40 0 -74Z" fill="url(#' + u + 'blade)" stroke="' + OUTLINE + '" stroke-width="2.4" stroke-linejoin="round"/>'
+       + '<path d="M1 -64 Q6 -34 4 -8" fill="none" stroke="#7d94b4" stroke-width="2" stroke-linecap="round"/>'
+       + '<ellipse cx="0" cy="4" rx="11" ry="4.8" fill="#8c2f26" stroke="' + OUTLINE + '" stroke-width="2.3"/>'
+       + '<rect x="-5" y="8" width="10" height="24" rx="4" fill="#23232c" stroke="' + OUTLINE + '" stroke-width="2.3"/>'
+       + '<path d="M-5 15 l10 6 M5 15 l-10 6 M-5 24 h10" stroke="#d9a441" stroke-width="1.9"/>';
   } else if(id === "fan"){
-    g += '<path d="M0 0 L-30 -38 A44 44 0 0 1 30 -38 Z" fill="#f7bcd2" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + '<path d="M0 0 L-18 -40 M0 0 L0 -45 M0 0 L18 -40" stroke="#d97ba6" stroke-width="3"/></g>';
+    g += '<path d="M0 2 L-38 -46 A56 56 0 0 1 38 -46 Z" fill="#e8c9a8" stroke="' + OUTLINE + '" stroke-width="2.4" stroke-linejoin="round"/>'
+       + '<path d="M0 2 L-24 -50 M0 2 L0 -56 M0 2 L24 -50" stroke="#8a5a33" stroke-width="2.6"/>'
+       + '<circle cx="-16" cy="-34" r="5" fill="#c94f6d" opacity=".8"/><circle cx="14" cy="-40" r="4" fill="#c94f6d" opacity=".8"/><circle cx="2" cy="-24" r="3.4" fill="#c94f6d" opacity=".8"/></g>';
     return g;
   } else if(id === "staff"){
-    g += '<rect x="-3.4" y="-78" width="7" height="104" rx="3.4" fill="#7a4e2c" stroke="' + OUTLINE + '" stroke-width="2.6"/>'
-       + '<circle cx="0" cy="-84" r="11" fill="#f5b921" stroke="' + OUTLINE + '" stroke-width="2.8"/>'
-       + '<circle cx="-3.4" cy="-88" r="3.6" fill="#ffe89a"/></g>';
+    g += '<defs><radialGradient id="' + u + 'orb" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#fff3c4"/><stop offset=".55" stop-color="#f5b921"/><stop offset="1" stop-color="#a87408"/></radialGradient></defs>'
+       + '<rect x="-3.6" y="-96" width="7.4" height="132" rx="3.6" fill="#5d3a20" stroke="' + OUTLINE + '" stroke-width="2.3"/>'
+       + '<path d="M-3 -60 h7 M-3 -6 h7 M-3 24 h7" stroke="#d9a441" stroke-width="3.4"/>'
+       + '<circle cx="0" cy="-106" r="14" fill="url(#' + u + 'orb)" stroke="' + OUTLINE + '" stroke-width="2.4"/>'
+       + '<path d="M-12 -96 Q0 -84 12 -96" fill="none" stroke="#c98a1e" stroke-width="3.4"/></g>';
     return g;
   } else { /* kunai */
-    g += '<path d="M0 -46 L10 -12 L0 -2 L-10 -12Z" fill="#e6eef8" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + '<path d="M0 -40 L5 -14 L0 -7Z" fill="#ffffff"/>'
-       + '<rect x="-3.4" y="-2" width="7" height="17" rx="3" fill="#3a3f4a" stroke="' + OUTLINE + '" stroke-width="2.4"/>'
-       + '<path d="M-3 3 h7 M-3 8 h7" stroke="#c94f43" stroke-width="2.2"/>'
-       + '<circle cx="0" cy="22" r="6" fill="none" stroke="#8fa3c4" stroke-width="3.4"/>';
+    g += '<defs>' + gradDef(u, "blade", [[0,"#ffffff"],[.5,"#c9d9ec"],[1,"#8fa6c2"]], true)
+       + '<filter id="' + u + 'blur" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>'
+       + (glowEl ? '<path d="M0 -84 L20 -20 L0 -2 L-20 -20Z" fill="' + glowEl + '" opacity=".36" filter="url(#' + u + 'blur)"/>' : '')
+       + '<path d="M0 -78 L15 -20 L0 -6 L-15 -20Z" fill="url(#' + u + 'blade)" stroke="' + OUTLINE + '" stroke-width="2.4" stroke-linejoin="round"/>'
+       + '<path d="M0 -68 L7 -22 L0 -12Z" fill="#ffffff" opacity=".9"/>'
+       + '<rect x="-4" y="-6" width="8" height="24" rx="3.4" fill="#23232c" stroke="' + OUTLINE + '" stroke-width="2.3"/>'
+       + '<path d="M-4 0 h8 M-4 7 h8 M-4 14 h8" stroke="#c94f43" stroke-width="2.4"/>'
+       + '<circle cx="0" cy="26" r="7.4" fill="none" stroke="#aebfd6" stroke-width="3.6"/>';
   }
   return g + '</g>';
 }
-function weaponSVG(kind, x, y){ return weaponGroup(kind, x, y, -24); }
+function weaponSVG(kind, x, y){ return weaponGroup(kind, x, y, -30); }
 
 function ninjaSVG(c){
-  /* c: {gender,hair,outfit,outfitId,element,weapon,kind,shadow} — pose tempur 3/4 menghadap kanan */
+  /* c: {gender,hair,outfit,outfitId,element,weapon,kind,shadow,back}
+     Proporsi dewasa ~6,5 kepala: armor berlapis, back item, gradasi kaya. */
   var el = ELEMENTS[c.element] ? ELEMENTS[c.element].color : "#e2483d";
-  var elDark = shade(el, -46);
-  var skin = c.kind === "puppet" ? "#dcb98a" : "#ffd9b3";
-  var skinDark = c.kind === "puppet" ? "#b98d5a" : "#f0b98c";
-  var hair = c.hair || "#2b2b33", hairDark = shade(hair, -38), hairLight = shade(hair, 52);
+  var elDark = shade(el, -52), elLight = shade(el, 46);
+  var puppet = c.kind === "puppet";
+  var skin = puppet ? "#c9a06a" : "#eec39e", skinDark = puppet ? "#9a7443" : "#c98f63", skinLight = puppet ? "#e3c491" : "#f7cba4";
+  var hair = c.hair || "#23232c", hairDark = shade(hair, -34), hairLight = shade(hair, 58);
   var pal = outfitPalette(c);
   var female = c.gender === "female";
-  var s = '<svg viewBox="0 0 168 184" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ninja chibi">';
-  if(c.shadow !== false) s += '<ellipse cx="84" cy="174" rx="50" ry="9" fill="rgba(30,18,8,.28)"/>';
-  /* jubah / rambut panjang / cape belakang */
-  if(pal.coat || c.kind === "boss")
-    s += '<path d="M58 74 Q30 104 34 168 L66 168 Q56 118 66 84Z" fill="' + (c.kind === "boss" ? "#14141a" : pal.main) + '" stroke="' + OUTLINE + '" stroke-width="3.4" stroke-linejoin="round"/>'
-       + '<path d="M40 160 Q50 118 58 92" fill="none" stroke="' + (c.kind === "boss" ? "#2b2b33" : pal.trim) + '" stroke-width="5" stroke-linecap="round"/>';
-  if(female)
-    s += '<path d="M58 22 Q34 44 40 96 Q42 128 34 146 Q54 140 60 116 Q66 72 68 40Z" fill="' + hair + '" stroke="' + OUTLINE + '" stroke-width="3.4" stroke-linejoin="round"/>'
-       + '<path d="M50 44 Q44 92 48 128" fill="none" stroke="' + hairLight + '" stroke-width="4" stroke-linecap="round" opacity=".8"/>';
-  /* gulungan di punggung */
-  s += '<g transform="translate(52,86) rotate(24)"><rect x="-8" y="-26" width="16" height="52" rx="7" fill="#f7e8c3" stroke="' + OUTLINE + '" stroke-width="3"/>'
-     + '<path d="M-8 -10 h16 M-8 8 h16" stroke="' + el + '" stroke-width="5"/></g>';
-  /* kaki belakang + depan (celana, perban, sandal) */
-  s += '<path d="M74 116 L56 140 L46 164" fill="none" stroke="' + OUTLINE + '" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>'
-     + '<path d="M74 116 L56 140 L46 164" fill="none" stroke="' + shade(pal.pants,-24) + '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'
-     + '<path d="M92 118 L108 140 L116 164" fill="none" stroke="' + OUTLINE + '" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>'
-     + '<path d="M92 118 L108 140 L116 164" fill="none" stroke="' + pal.pants + '" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>'
-     + '<path d="M100 148 l14 5 M98 156 l14 5" stroke="#f3ead2" stroke-width="4.4" stroke-linecap="round"/>'
-     + '<path d="M30 168 Q46 160 60 166 L60 173 L30 173Z" fill="#22304a" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-     + '<path d="M102 168 Q120 160 134 166 L134 173 L102 173Z" fill="#22304a" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-     + '<path d="M44 164 l8 -7 M116 164 l8 -7" stroke="' + skin + '" stroke-width="5" stroke-linecap="round"/>';
-  /* lengan belakang */
-  s += '<path d="M66 88 L48 108 L54 126" fill="none" stroke="' + OUTLINE + '" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>'
-     + '<path d="M66 88 L48 108 L54 126" fill="none" stroke="' + pal.dark + '" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
-     + '<circle cx="55" cy="128" r="8" fill="' + skin + '" stroke="' + OUTLINE + '" stroke-width="3"/>';
-  /* torso berlapis */
-  s += '<path d="M60 76 Q84 64 104 78 L110 122 Q84 136 60 126 Q52 98 60 76Z" fill="' + pal.main + '" stroke="' + OUTLINE + '" stroke-width="3.6" stroke-linejoin="round"/>'
-     + '<path d="M60 76 Q70 70 80 68 L78 130 Q66 128 60 126 Q52 98 60 76Z" fill="' + pal.dark + '" opacity=".55"/>'
-     + '<path d="M76 70 L94 96 L104 78 Q90 66 76 70Z" fill="#22304a" stroke="' + OUTLINE + '" stroke-width="2.8" stroke-linejoin="round"/>'
-     + '<path d="M80 72 L94 92 L100 79 Q90 70 80 72Z" fill="#f3ead2"/>'
-     + '<path d="M62 82 Q84 72 106 84" fill="none" stroke="' + pal.light + '" stroke-width="5" stroke-linecap="round" opacity=".8"/>';
-  if(pal.armor)
-    s += '<path d="M64 84 Q86 74 104 86 L106 112 Q84 122 64 114Z" fill="' + pal.dark + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round" opacity=".92"/>'
-       + '<rect x="70" y="94" width="15" height="13" rx="3" fill="' + pal.main + '" stroke="' + OUTLINE + '" stroke-width="2.4"/>'
-       + '<rect x="90" y="94" width="15" height="13" rx="3" fill="' + pal.main + '" stroke="' + OUTLINE + '" stroke-width="2.4"/>'
-       + '<path d="M58 78 Q48 66 62 60 Q74 66 70 80Z" fill="' + pal.dark + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + '<path d="M100 76 Q112 62 122 72 Q120 86 106 88Z" fill="' + pal.dark + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + (pal.plates ? '<path d="M68 88 h34 M68 100 h36" stroke="' + pal.light + '" stroke-width="3.4" stroke-linecap="round"/>' : '');
-  if(pal.coat)
-    s += '<path d="M62 84 Q84 74 106 86 L104 104 Q84 94 64 102Z" fill="' + pal.trim + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + '<path d="M84 104 L82 146 L96 146 L98 108Z" fill="' + pal.main + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + '<path d="M88 112 q6 8 0 16 q-6 -8 0 -16" fill="' + pal.trim + '"/>';
-  /* ikat pinggang + kantong kunai */
-  s += '<path d="M58 118 Q84 130 110 120 L110 132 Q84 142 58 130Z" fill="#22304a" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-     + '<rect x="80" y="122" width="15" height="13" rx="3" fill="' + el + '" stroke="' + OUTLINE + '" stroke-width="2.6"/>'
-     + '<rect x="96" y="128" width="17" height="19" rx="4" fill="#5d3a20" stroke="' + OUTLINE + '" stroke-width="2.8"/>'
-     + '<path d="M99 128 l4 -9 l4 9" fill="#e6eef8" stroke="' + OUTLINE + '" stroke-width="2"/>';
-  /* syal elemen */
-  s += '<path d="M64 70 Q86 82 106 72 L104 84 Q84 94 66 82Z" fill="' + el + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-     + '<path d="M66 78 Q50 84 44 100 L58 102 Q62 90 70 84Z" fill="' + elDark + '" stroke="' + OUTLINE + '" stroke-width="2.8" stroke-linejoin="round"/>';
-  /* senjata + lengan depan */
-  s += weaponGroup(c.weapon || "kunai", 128, 98);
-  s += '<path d="M100 88 L116 104 L126 98" fill="none" stroke="' + OUTLINE + '" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>'
-     + '<path d="M100 88 L116 104 L126 98" fill="none" stroke="' + pal.main + '" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
-     + '<path d="M112 100 l10 7" stroke="' + pal.trim + '" stroke-width="6" stroke-linecap="round"/>'
-     + '<circle cx="128" cy="98" r="8.6" fill="' + skin + '" stroke="' + OUTLINE + '" stroke-width="3"/>'
-     + '<path d="M122 94 q6 5 12 1 M123 101 q5 4 11 0" fill="none" stroke="' + skinDark + '" stroke-width="2.2" stroke-linecap="round"/>';
-  /* kepala 3/4 profile */
-  s += '<path d="M62 20 Q92 6 108 26 Q114 36 112 46 L120 56 Q113 60 112 64 Q116 70 108 76 Q96 88 78 84 Q58 78 54 54 Q52 32 62 20Z" fill="' + skin + '" stroke="' + OUTLINE + '" stroke-width="3.6" stroke-linejoin="round"/>'
-     + '<path d="M62 20 Q54 40 58 62 Q64 80 80 84 Q66 76 62 54 Q58 34 62 20Z" fill="' + skinDark + '" opacity=".5"/>'
-     + '<path d="M67 49 Q76 48 76 57 Q75 65 68 64" fill="' + skinDark + '" opacity=".55"/>'
-     + '<path d="M69 53 q4 3 1 7" fill="none" stroke="' + skinDark + '" stroke-width="2.2" stroke-linecap="round"/>'
-     + '<path d="M57 34 Q69 38 68 56 L61 68 Q53 52 57 34Z" fill="' + hair + '" stroke="' + OUTLINE + '" stroke-width="2.8" stroke-linejoin="round"/>';
-  if(c.kind === "rogue" || c.kind === "boss")
-    s += '<path d="M64 62 Q92 74 112 64 Q114 78 100 86 Q78 90 66 78Z" fill="#2b3550" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + '<path d="M72 70 h34" stroke="#46587c" stroke-width="3" stroke-linecap="round"/>';
-  if(c.kind === "puppet"){
-    s += '<circle cx="96" cy="50" r="5" fill="#5a3b1e"/><circle cx="97.6" cy="48.4" r="1.7" fill="#fff"/>'
-       + '<path d="M88 70 h22 M94 65 v10 M104 65 v10" stroke="#5a3b1e" stroke-width="2.6" stroke-linecap="round"/>'
-       + '<path d="M58 34 Q84 12 112 32 L108 18 Q84 2 62 18Z" fill="#8a6a45" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + '<circle cx="66" cy="88" r="5" fill="#8a6a45" stroke="' + OUTLINE + '" stroke-width="2.4"/><circle cx="104" cy="92" r="5" fill="#8a6a45" stroke="' + OUTLINE + '" stroke-width="2.4"/>';
-  } else {
-    /* mata anime tajam */
-    s += '<path d="M84 52 Q96 42 108 50 Q100 60 88 58 Q83 56 84 52Z" fill="#ffffff" stroke="' + OUTLINE + '" stroke-width="2.8" stroke-linejoin="round"/>'
-       + '<circle cx="97" cy="51" r="6" fill="' + el + '"/><circle cx="97" cy="51" r="3" fill="#14141a"/><circle cx="99.2" cy="48.6" r="1.9" fill="#fff"/>'
-       + '<path d="M82 50 Q96 38 110 48" fill="none" stroke="' + OUTLINE + '" stroke-width="4.4" stroke-linecap="round"/>'
-       + (female ? '<path d="M108 48 l7 -4 M104 44 l5 -6" stroke="' + OUTLINE + '" stroke-width="3" stroke-linecap="round"/>' : '')
-       + '<path d="M84 40 Q98 34 109 39" fill="none" stroke="' + hairDark + '" stroke-width="4.6" stroke-linecap="round"/>'
-       + '<path d="M110 60 q4 3 0 6" fill="none" stroke="' + skinDark + '" stroke-width="2.4" stroke-linecap="round"/>';
-    if(c.kind !== "rogue" && c.kind !== "boss")
-      s += '<path d="M96 72 Q104 76 110 71" fill="none" stroke="#b96a4a" stroke-width="3" stroke-linecap="round"/>';
-    if(female) s += '<ellipse cx="88" cy="66" rx="7" ry="4" fill="#f7a8b8" opacity=".85"/>';
-    if(c.kind === "brute") s += '<path d="M86 58 l10 12" stroke="#d98a7a" stroke-width="3.2" stroke-linecap="round"/>';
-    /* rambut runcing berlapis + highlight */
-    s += '<path d="M54 44 L42 16 L60 26 L58 2 L74 20 L84 0 L90 18 L106 4 L104 22 L122 14 L112 32 Q118 22 112 40 '
-       + 'Q104 26 92 28 L98 40 Q86 28 74 34 L78 46 Q64 34 54 44Z" fill="' + hair + '" stroke="' + OUTLINE + '" stroke-width="3.6" stroke-linejoin="round"/>'
-       + '<path d="M62 22 L70 34 M84 14 L88 28 M100 18 L100 30" stroke="' + hairLight + '" stroke-width="4" stroke-linecap="round" opacity=".9"/>'
-       + '<path d="M56 40 Q66 30 78 32" fill="none" stroke="' + hairDark + '" stroke-width="4" stroke-linecap="round" opacity=".7"/>';
+  var boss = c.kind === "boss", rogue = c.kind === "rogue", brute = c.kind === "brute";
+  var u = "n" + (++SVG_UID) + "_";
+  var O = OUTLINE;
+  var s = '<svg viewBox="0 0 210 272" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ninja">';
+  s += '<defs>'
+    + gradDef(u,"skin",[[0,skinLight],[.55,skin],[1,skinDark]],true)
+    + gradDef(u,"hair",[[0,hairLight],[.45,hair],[1,hairDark]])
+    + gradDef(u,"main",[[0,pal.light],[.5,pal.main],[1,pal.dark]])
+    + gradDef(u,"dark",[[0,shade(pal.dark,26)],[.55,pal.dark],[1,shade(pal.dark,-30)]])
+    + gradDef(u,"pants",[[0,shade(pal.pants,30)],[.55,pal.pants],[1,shade(pal.pants,-34)]])
+    + gradDef(u,"metal",[[0,"#f2f6fb"],[.38,"#aebfd6"],[.68,"#64769c"],[1,"#cfd9ea"]],true)
+    + gradDef(u,"gold",[[0,"#ffe9a8"],[.5,"#d9a441"],[1,"#8a5f14"]],true)
+    + gradDef(u,"el",[[0,elLight],[.55,el],[1,elDark]])
+    + gradDef(u,"wing",[[0,"#e6eef8"],[.38,shade(el,-4)],[.74,elDark],[1,shade(el,-78)]],true)
+    + '</defs>';
+  if(c.shadow !== false) s += '<ellipse cx="104" cy="260" rx="58" ry="9" fill="rgba(24,14,6,.34)"/><ellipse cx="104" cy="258" rx="38" ry="6" fill="rgba(24,14,6,.3)"/>';
+
+  /* ---- back item: sayap bilah berlapis (player/boss) ---- */
+  if(c.back === "wings" || boss){
+    var wingFill = boss ? "url(#" + u + "dark)" : "url(#" + u + "wing)";
+    [-26,-6,16].forEach(function(r, i){
+      s += '<g transform="rotate(' + r + ' 86 96)"><path d="M86 96 Q44 66 12 ' + (34 + i * 8) + ' Q30 84 62 108 Q76 106 86 96Z" fill="' + wingFill + '" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+         + '<path d="M82 96 Q48 74 24 ' + (46 + i * 8) + '" fill="none" stroke="' + (boss ? "#d9a441" : "#ffffff") + '" stroke-width="2" opacity=".75"/></g>';
+    });
+    [18, 38].forEach(function(r){
+      s += '<g transform="rotate(' + r + ' 128 96)"><path d="M128 96 Q158 66 186 52 Q172 92 140 108 Q132 104 128 96Z" fill="' + wingFill + '" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round" opacity=".92"/></g>';
+    });
+    s += '<circle cx="104" cy="98" r="9" fill="url(#' + u + 'gold)" stroke="' + O + '" stroke-width="2.3"/><circle cx="104" cy="98" r="4" fill="' + el + '"/>';
   }
-  if(c.kind === "boss")
-    s += '<path d="M64 16 Q48 0 34 4 Q50 10 54 26Z" fill="#3a3f4a" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-       + '<path d="M104 12 Q116 -4 130 0 Q116 8 112 22Z" fill="#3a3f4a" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>';
-  /* ikat kepala + ekor berkibar */
-  s += '<g class="band-tail"><path d="M58 34 Q34 36 22 54 Q38 54 46 46 Q36 58 30 72 Q48 62 58 48Z" fill="' + el + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/></g>'
-     + '<path d="M56 30 Q86 18 112 30 L110 44 Q84 32 58 44Z" fill="' + el + '" stroke="' + OUTLINE + '" stroke-width="3.2" stroke-linejoin="round"/>'
-     + '<path d="M58 36 Q84 26 110 36" fill="none" stroke="' + shade(el,44) + '" stroke-width="3.4" stroke-linecap="round"/>'
-     + '<g transform="translate(94,29) rotate(6)"><rect x="-15" y="-8" width="30" height="16" rx="4" fill="#dfe9f5" stroke="' + OUTLINE + '" stroke-width="2.8"/>'
-     + '<path d="M5 0 a5 5 0 1 1 -5 -5 a3.4 3.4 0 1 0 3.4 3.4" fill="none" stroke="#54637d" stroke-width="2.2" stroke-linecap="round"/>'
-     + '<circle cx="-11" cy="0" r="1.8" fill="#8fa3c4"/><circle cx="11" cy="0" r="1.8" fill="#8fa3c4"/></g>';
-  s += '</svg>';
+  /* ---- jubah / rambut panjang / gulungan punggung ---- */
+  if(pal.coat || boss)
+    s += '<path d="M72 84 Q38 120 40 196 L34 252 L78 252 Q64 176 76 108Z" fill="' + (boss ? "#17171f" : "url(#" + u + "main)") + '" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+       + '<path d="M52 238 Q50 168 64 116" fill="none" stroke="' + (boss ? "#3a3f4a" : pal.trim) + '" stroke-width="4.4" stroke-linecap="round"/>'
+       + '<path d="M66 244 Q62 180 72 128" fill="none" stroke="rgba(0,0,0,.28)" stroke-width="5" stroke-linecap="round"/>';
+  if(female)
+    s += '<path d="M84 26 Q58 52 62 112 Q64 152 52 178 Q76 172 84 138 Q90 84 92 44Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+       + '<path d="M74 52 Q68 112 72 156 M82 44 Q78 96 80 132" fill="none" stroke="' + hairLight + '" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>';
+  if(c.back !== "wings" && !boss)
+    s += '<g transform="translate(66,104) rotate(28)"><rect x="-9" y="-34" width="18" height="68" rx="8" fill="#e8d9b8" stroke="' + O + '" stroke-width="2.4"/>'
+       + '<path d="M-9 -16 h18 M-9 12 h18" stroke="' + el + '" stroke-width="6"/>'
+       + '<path d="M-5 -30 v60" stroke="#c9b183" stroke-width="2.4"/></g>';
+  if(rogue)
+    s += '<path d="M78 30 Q104 8 130 30 Q138 52 130 74 L118 62 Q124 36 104 28 Q84 36 88 64 L76 74 Q70 50 78 30Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>';
+
+  /* ---- kaki belakang ---- */
+  s += '<path d="M86 144 L64 190 L54 238 L74 242 L86 198 L104 156Z" fill="url(#' + u + 'pants)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M78 162 L66 192" stroke="rgba(255,255,255,.28)" stroke-width="4" stroke-linecap="round"/>'
+     + '<path d="M58 206 L76 210 L74 240 L54 238Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M57 218 h18 M56 230 h18" stroke="' + O + '" stroke-width="1.8" opacity=".55"/>'
+     + '<path d="M46 242 L78 240 L86 252 L42 254 Q40 246 46 242Z" fill="#2c2118" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M52 244 l8 -6 M64 243 l7 -6" stroke="' + skin + '" stroke-width="3.4" stroke-linecap="round"/>';
+  /* ---- kaki depan ---- */
+  s += '<path d="M110 146 L132 192 L140 240 L160 238 L150 188 L132 148Z" fill="url(#' + u + 'pants)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M122 164 L136 194" stroke="rgba(255,255,255,.3)" stroke-width="4.4" stroke-linecap="round"/>'
+     + '<path d="M136 202 L154 198 L160 238 L140 240Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M138 214 h18 M140 227 h18" stroke="' + O + '" stroke-width="1.8" opacity=".55"/>'
+     + '<circle cx="147" cy="208" r="2.6" fill="url(#' + u + 'gold)"/>'
+     + '<path d="M134 240 L168 238 L178 251 L132 253 Q130 245 134 240Z" fill="#2c2118" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M142 241 l9 -7 M155 240 l8 -6" stroke="' + skin + '" stroke-width="3.4" stroke-linecap="round"/>';
+  /* perban paha + kantong kunai */
+  s += '<path d="M116 168 l20 5 M114 178 l20 5" stroke="#e8dcc0" stroke-width="5" stroke-linecap="round"/>'
+     + '<rect x="126" y="176" width="17" height="21" rx="3.4" fill="#4a3220" stroke="' + O + '" stroke-width="2.3"/>'
+     + '<path d="M130 176 l4 -10 l5 10" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="1.9"/>';
+
+  /* ---- lengan belakang ---- */
+  s += '<path d="M72 92 L50 126 L44 152 L60 158 L70 132 L84 104Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M48 128 L62 134 L58 156 L44 152Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M46 138 h15 M45 147 h14" stroke="' + O + '" stroke-width="1.7" opacity=".5"/>'
+     + '<path d="M44 154 Q40 168 50 172 Q62 174 62 162 L60 154Z" fill="url(#' + u + 'skin)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M47 164 q6 4 12 1" fill="none" stroke="' + skinDark + '" stroke-width="2" stroke-linecap="round"/>';
+
+  /* ---- torso: gi + armor lamelar berlapis ---- */
+  s += '<path d="M66 88 Q104 74 142 90 L134 148 Q104 160 76 148 Q62 118 66 88Z" fill="url(#' + u + 'main)" stroke="' + O + '" stroke-width="2.6" stroke-linejoin="round"/>'
+     + '<path d="M66 88 Q76 82 86 79 L82 152 Q72 150 76 148 Q62 118 66 88Z" fill="rgba(0,0,0,.26)"/>'
+     + '<path d="M88 79 L108 106 L126 82 Q108 73 88 79Z" fill="#1f2a44" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M94 80 L108 98 L119 83 Q107 77 94 80Z" fill="url(#' + u + 'skin)"/>'
+     + '<path d="M70 96 Q104 84 138 97" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="3.4" stroke-linecap="round"/>';
+  if(pal.coat){
+    s += '<path d="M68 98 Q104 86 140 99 L136 122 Q104 110 72 120Z" fill="' + pal.trim + '" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+       + '<path d="M100 122 L98 168 L114 168 L116 124Z" fill="url(#' + u + 'main)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+       + '<path d="M106 130 q7 10 0 20 q-7 -10 0 -20" fill="' + pal.trim + '"/>';
+  } else {
+    /* tiga baris pelat lamelar + rivet emas */
+    [100, 114, 128].forEach(function(y, r){
+      s += '<path d="M' + (70 + r * 2) + ' ' + y + ' Q104 ' + (y - 9) + ' ' + (138 - r * 2) + ' ' + (y + 1) + ' L' + (136 - r * 2) + ' ' + (y + 13) + ' Q104 ' + (y + 4) + ' ' + (72 + r * 2) + ' ' + (y + 13) + 'Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
+         + '<path d="M88 ' + (y - 3) + ' v13 M104 ' + (y - 5) + ' v14 M120 ' + (y - 3) + ' v13" stroke="rgba(0,0,0,.45)" stroke-width="2"/>'
+         + '<circle cx="80" cy="' + (y + 4) + '" r="2.1" fill="url(#' + u + 'gold)"/><circle cx="128" cy="' + (y + 4) + '" r="2.1" fill="url(#' + u + 'gold)"/>';
+    });
+    s += '<path d="M74 104 Q104 94 134 105" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="2.6" stroke-linecap="round"/>';
+  }
+  /* pelindung bahu berlapis */
+  var pw = brute ? 1.22 : 1;
+  s += '<g transform="translate(70,90) scale(' + pw + ')"><path d="M-16 6 Q-14 -14 6 -16 Q20 -8 16 8 Q0 14 -16 6Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M-15 8 Q0 15 15 9 L13 19 Q0 24 -13 18Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
+     + '<path d="M-12 -4 Q2 -10 13 -3" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.6" stroke-linecap="round"/></g>'
+     + '<g transform="translate(138,92) scale(' + pw + ')"><path d="M-16 8 Q-18 -12 2 -16 Q20 -12 18 6 Q2 14 -16 8Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M-15 10 Q1 16 17 8 L15 19 Q0 25 -13 19Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
+     + '<path d="M-12 -5 Q3 -11 14 -4" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.6" stroke-linecap="round"/>'
+     + '<circle cx="2" cy="-6" r="3" fill="url(#' + u + 'gold)"/></g>';
+  if(brute) s += '<path d="M74 84 Q104 70 136 85 L132 98 Q104 86 78 97Z" fill="#4a3520" stroke="' + O + '" stroke-width="2.3"/>';
+  /* ikat pinggang kulit + simpul + ujung kain elemen */
+  s += '<path d="M74 142 Q104 154 134 144 L134 158 Q104 168 74 157Z" fill="#33241a" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M76 148 Q104 158 132 150" fill="none" stroke="#d9a441" stroke-width="2.2"/>'
+     + '<rect x="98" y="146" width="17" height="15" rx="3" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.3"/>'
+     + '<path d="M114 158 Q126 176 122 196 L110 192 Q112 174 106 161Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>';
+  /* tassets: flap armor pinggul berlapis */
+  [[76,156],[94,160],[112,159]].forEach(function(p){
+    s += '<path d="M' + p[0] + ' ' + p[1] + ' h19 l3 24 q-12 6 -25 0Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
+       + '<path d="M' + (p[0] + 2) + ' ' + (p[1] + 9) + ' h17" stroke="rgba(255,255,255,.35)" stroke-width="2.2"/>';
+  });
+  /* syal / kerah elemen */
+  s += '<path d="M78 80 Q104 92 130 81 L127 94 Q104 104 81 93Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M80 88 Q62 94 54 112 L68 116 Q72 102 82 95Z" fill="' + elDark + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>';
+
+  /* ---- senjata + lengan depan ---- */
+  var wRot = {katana:22,chakra:22,dragon:22,chakra_blade:22,dragon_fang:22,tanto:28}[c.weapon] || 36;
+  s += weaponGroup(c.weapon || "kunai", 160, 140, wRot, el);
+  s += '<path d="M134 96 L158 122 L166 146 L150 152 L138 128 L124 108Z" fill="url(#' + u + 'main)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M146 124 L162 118 L168 144 L152 150Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M150 130 l13 -5 M153 140 l13 -5" stroke="' + O + '" stroke-width="1.7" opacity=".5"/>'
+     + '<circle cx="162" cy="142" r="9" fill="url(#' + u + 'skin)" stroke="' + O + '" stroke-width="2.3"/>'
+     + '<path d="M155 137 q7 6 14 2 M156 145 q6 4 12 0" fill="none" stroke="' + skinDark + '" stroke-width="2" stroke-linecap="round"/>';
+
+  /* ---- leher + kepala proporsi dewasa ---- */
+  s += '<g transform="translate(106,60) scale(.88) translate(-106,-60)">';
+  s += '<path d="M96 66 h17 l2 18 q-11 6 -21 0Z" fill="' + skinDark + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>';
+  s += '<path d="M84 30 Q104 16 122 28 Q131 38 130 50 L137 60 Q132 64 132 68 Q130 80 118 86 Q102 91 91 81 Q82 70 82 50 Q82 37 84 30Z" fill="url(#' + u + 'skin)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M84 32 Q80 54 86 72 Q90 82 98 86 Q88 74 86 52 Q85 40 84 32Z" fill="' + skinDark + '" opacity=".45"/>'
+     + '<ellipse cx="92" cy="58" rx="4.6" ry="7" fill="' + skin + '" stroke="' + O + '" stroke-width="2"/>'
+     + '<path d="M91 54 q3 4 0 8" fill="none" stroke="' + skinDark + '" stroke-width="1.8" stroke-linecap="round"/>'
+     + '<path d="M104 68 Q112 74 112 80" fill="none" stroke="' + skinDark + '" stroke-width="1.8" opacity=".6"/>';
+  if(rogue || boss)
+    s += '<path d="M84 64 Q108 76 132 66 Q132 82 118 88 Q96 92 86 79Z" fill="#232c40" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+       + '<path d="M90 72 h36 M94 79 h30" stroke="#46587c" stroke-width="2.2" stroke-linecap="round"/>';
+  if(puppet){
+    s += '<circle cx="116" cy="54" r="4.4" fill="#3a2410"/><circle cx="117.4" cy="52.4" r="1.5" fill="#fff"/>'
+       + '<path d="M104 76 h24 M110 71 v10 M120 71 v10" stroke="#5a3b1e" stroke-width="2.3" stroke-linecap="round"/>'
+       + '<path d="M88 40 Q100 34 108 42 M90 84 Q98 78 104 84" fill="none" stroke="#9a7443" stroke-width="2"/>'
+       + '<path d="M72 34 Q106 8 140 34 L132 40 Q106 24 80 40Z" fill="#8a6a45" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+       + '<path d="M84 30 Q106 16 128 30" fill="none" stroke="#6e5232" stroke-width="2.4"/>'
+       + '<circle cx="70" cy="96" r="5.4" fill="#8a6a45" stroke="' + O + '" stroke-width="2.2"/><circle cx="140" cy="98" r="5.4" fill="#8a6a45" stroke="' + O + '" stroke-width="2.2"/>';
+  } else {
+    s += '<path d="M104 55 Q114 47 126 53 Q120 61 109 60 Q104 59 104 55Z" fill="#ffffff" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
+       + '<circle cx="116" cy="54" r="4.6" fill="' + el + '"/><circle cx="116" cy="54" r="2.3" fill="#14141a"/><circle cx="117.7" cy="52.2" r="1.4" fill="#fff"/>'
+       + '<path d="M102 53 Q114 44 128 51" fill="none" stroke="' + O + '" stroke-width="3.6" stroke-linecap="round"/>'
+       + (female ? '<path d="M126 51 l6 -4 M122 47 l4 -6" stroke="' + O + '" stroke-width="2.4" stroke-linecap="round"/>' : '')
+       + '<path d="M102 43 Q115 37 127 42" fill="none" stroke="' + hairDark + '" stroke-width="3.8" stroke-linecap="round"/>'
+       + '<path d="M128 63 q4 3 0 6" fill="none" stroke="' + skinDark + '" stroke-width="2.1" stroke-linecap="round"/>';
+    if(!rogue && !boss)
+      s += '<path d="M112 78 Q120 81 127 77" fill="none" stroke="#9a5a40" stroke-width="2.5" stroke-linecap="round"/>';
+    if(female) s += '<ellipse cx="104" cy="68" rx="5.6" ry="3.2" fill="#e8909c" opacity=".55"/>';
+    if(brute) s += '<path d="M106 60 l9 13" stroke="#b96a52" stroke-width="2.7" stroke-linecap="round"/>'
+                  + '<path d="M96 80 Q112 90 126 80 Q120 90 108 90 Q98 88 96 80Z" fill="' + hairDark + '" opacity=".5"/>';
+    /* rambut berlapis menyapu ke belakang + helai detail */
+    s += '<path d="M80 46 L64 18 L84 28 L80 4 L98 22 L106 0 L112 20 L128 4 L126 24 L142 14 L130 32 Q136 24 132 42 '
+       + 'Q124 28 110 30 L116 42 Q102 30 90 36 L94 48 Q84 38 80 46Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+       + '<path d="M86 24 L94 36 M106 14 L110 28 M122 18 L120 30 M76 34 L86 42" stroke="' + hairLight + '" stroke-width="2.7" stroke-linecap="round" opacity=".9"/>'
+       + '<path d="M82 42 Q94 32 108 33" fill="none" stroke="' + hairDark + '" stroke-width="3" stroke-linecap="round" opacity=".7"/>'
+       + '<path d="M82 44 Q78 58 82 70 L88 62 Q86 50 88 42Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.1" stroke-linejoin="round"/>';
+  }
+  if(boss)
+    s += '<path d="M86 20 Q68 2 52 6 Q70 12 76 28Z" fill="#3a3f4a" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+       + '<path d="M124 16 Q136 -2 152 2 Q136 8 132 24Z" fill="#3a3f4a" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+       + '<path d="M92 24 Q106 14 120 24 L116 34 Q106 27 96 34Z" fill="url(#' + u + 'gold)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>';
+  /* ikat kepala + plat logam + ekor berkibar */
+  s += '<g class="band-tail"><path d="M84 38 Q56 38 40 56 Q58 56 68 48 Q56 62 48 78 Q70 66 84 52Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/></g>'
+     + '<path d="M82 34 Q106 24 130 34 L128 47 Q106 38 84 47Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M84 39 Q106 31 128 39" fill="none" stroke="' + elLight + '" stroke-width="2.6" stroke-linecap="round"/>'
+     + '<g transform="translate(112,35) rotate(5)"><rect x="-16" y="-8.5" width="32" height="17" rx="3.4" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3"/>'
+     + '<path d="M5 0 a5 5 0 1 1 -5 -5 a3.4 3.4 0 1 0 3.4 3.4" fill="none" stroke="#46587c" stroke-width="2.1" stroke-linecap="round"/>'
+     + '<circle cx="-12" cy="0" r="1.7" fill="#64769c"/><circle cx="12" cy="0" r="1.7" fill="#64769c"/></g>';
+  s += '</g></svg>';
   return s;
 }
 
 function avatarSVG(c){
-  /* wajah chibi depan untuk portrait panel / ATB / HUD */
+  /* bust realistis: wajah dewasa, bahu armor, latar senja desa */
   var el = ELEMENTS[c.element] ? ELEMENTS[c.element].color : "#e2483d";
-  var skin = c.kind === "puppet" ? "#dcb98a" : "#ffd9b3";
-  var hair = c.hair || "#2b2b33", hairLight = shade(hair, 52), hairDark = shade(hair, -38);
+  var puppet = c.kind === "puppet";
+  var skin = puppet ? "#c9a06a" : "#eec39e", skinDark = puppet ? "#9a7443" : "#c98f63", skinLight = puppet ? "#e3c491" : "#f7cba4";
+  var hair = c.hair || "#23232c", hairLight = shade(hair, 58), hairDark = shade(hair, -34);
   var pal = outfitPalette(c), female = c.gender === "female";
+  var u = "a" + (++SVG_UID) + "_", O = OUTLINE;
   var s = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="avatar">';
-  s += '<rect width="120" height="120" fill="#bfe9ff"/><circle cx="98" cy="20" r="13" fill="#ffe89a"/>'
-     + '<path d="M0 96 Q30 78 58 92 Q88 76 120 94 L120 120 L0 120Z" fill="#8fbf74"/>';
-  if(female) s += '<path d="M28 34 Q18 78 26 108 L42 108 Q36 70 40 42Z" fill="' + hair + '" stroke="' + OUTLINE + '" stroke-width="3"/>'
-                 + '<path d="M92 34 Q102 78 94 108 L78 108 Q84 70 80 42Z" fill="' + hair + '" stroke="' + OUTLINE + '" stroke-width="3"/>';
-  s += '<path d="M34 120 Q38 94 60 92 Q82 94 86 120Z" fill="' + pal.main + '" stroke="' + OUTLINE + '" stroke-width="3.2"/>'
-     + '<path d="M48 94 L60 108 L72 94 Q60 88 48 94Z" fill="#22304a"/>'
-     + '<path d="M40 100 Q60 92 80 100" fill="none" stroke="' + el + '" stroke-width="6" stroke-linecap="round"/>'
-     + '<circle cx="60" cy="58" r="34" fill="' + skin + '" stroke="' + OUTLINE + '" stroke-width="3.4"/>'
-     + '<circle cx="26" cy="60" r="7" fill="' + skin + '" stroke="' + OUTLINE + '" stroke-width="2.8"/>'
-     + '<circle cx="94" cy="60" r="7" fill="' + skin + '" stroke="' + OUTLINE + '" stroke-width="2.8"/>';
+  s += '<defs>'
+    + gradDef(u,"sky",[[0,"#2b3d6b"],[.55,"#7a5a78"],[1,"#e8a86b"]])
+    + gradDef(u,"skin",[[0,skinLight],[.55,skin],[1,skinDark]],true)
+    + gradDef(u,"hair",[[0,hairLight],[.45,hair],[1,hairDark]])
+    + gradDef(u,"main",[[0,pal.light],[.55,pal.main],[1,pal.dark]])
+    + gradDef(u,"metal",[[0,"#f2f6fb"],[.45,"#aebfd6"],[1,"#64769c"]],true)
+    + '</defs>'
+    + '<rect width="120" height="120" fill="url(#' + u + 'sky)"/>'
+    + '<circle cx="96" cy="24" r="11" fill="#ffe9b8" opacity=".9"/><circle cx="96" cy="24" r="17" fill="#ffe9b8" opacity=".25"/>'
+    + '<path d="M0 92 L18 78 L30 88 L46 74 L64 88 L84 76 L120 90 L120 120 L0 120Z" fill="#232c40" opacity=".85"/>'
+    + '<path d="M8 92 h14 l-3 -8 h-8Z M92 90 h16 l-4 -9 h-9Z" fill="#171f30"/>';
+  if(female) s += '<path d="M34 32 Q24 74 30 112 L46 112 Q40 70 44 40Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.4"/>'
+                 + '<path d="M86 32 Q96 74 90 112 L74 112 Q80 70 76 40Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.4"/>'
+                 + '<path d="M36 48 Q32 80 36 104 M84 48 Q88 80 84 104" fill="none" stroke="' + hairLight + '" stroke-width="2.2" opacity=".8"/>';
+  s += '<path d="M22 120 Q28 96 60 93 Q92 96 98 120Z" fill="url(#' + u + 'main)" stroke="' + O + '" stroke-width="2.5"/>'
+     + '<path d="M30 106 Q60 96 90 106 L88 116 Q60 107 32 116Z" fill="' + pal.dark + '" stroke="' + O + '" stroke-width="2.1"/>'
+     + '<path d="M46 94 L60 110 L74 94 Q60 88 46 94Z" fill="#1f2a44"/>'
+     + '<path d="M38 100 Q60 92 82 100" fill="none" stroke="' + el + '" stroke-width="5.4" stroke-linecap="round"/>'
+     + '<path d="M52 82 h16 l2 14 q-10 5 -20 0Z" fill="' + skinDark + '" stroke="' + O + '" stroke-width="2"/>'
+     + '<path d="M38 32 Q60 20 82 32 Q88 54 80 76 Q70 92 60 92 Q50 92 40 76 Q32 54 38 32Z" fill="url(#' + u + 'skin)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M38 34 Q34 58 42 76 Q46 86 54 90 Q44 76 42 52 Q41 40 38 34Z" fill="' + skinDark + '" opacity=".4"/>'
+     + '<ellipse cx="36" cy="58" rx="4" ry="6.4" fill="' + skin + '" stroke="' + O + '" stroke-width="2"/>'
+     + '<ellipse cx="84" cy="58" rx="4" ry="6.4" fill="' + skin + '" stroke="' + O + '" stroke-width="2"/>';
   if(c.kind === "rogue" || c.kind === "boss")
-    s += '<path d="M32 70 Q60 84 88 70 L84 90 Q60 100 36 90Z" fill="#2b3550" stroke="' + OUTLINE + '" stroke-width="3"/>';
-  s += '<path d="M36 60 Q44 50 52 59 Q44 66 37 63Z" fill="#fff" stroke="' + OUTLINE + '" stroke-width="2.6"/>'
-     + '<path d="M68 59 Q76 50 84 60 Q83 63 76 66 Q69 66 68 59Z" fill="#fff" stroke="' + OUTLINE + '" stroke-width="2.6"/>'
-     + '<circle cx="45" cy="59" r="4.6" fill="' + el + '"/><circle cx="75" cy="59" r="4.6" fill="' + el + '"/>'
-     + '<circle cx="45" cy="59" r="2.3" fill="#14141a"/><circle cx="75" cy="59" r="2.3" fill="#14141a"/>'
-     + '<circle cx="46.6" cy="57.2" r="1.4" fill="#fff"/><circle cx="76.6" cy="57.2" r="1.4" fill="#fff"/>'
-     + '<path d="M34 57 Q44 47 54 56 M66 56 Q76 47 86 57" fill="none" stroke="' + OUTLINE + '" stroke-width="3.8" stroke-linecap="round"/>'
-     + '<path d="M37 48 Q46 44 53 47 M67 47 Q74 44 83 48" fill="none" stroke="' + hairDark + '" stroke-width="3.6" stroke-linecap="round"/>'
-     + '<path d="M60 66 q3 4 0 7" fill="none" stroke="#e0a878" stroke-width="2.4" stroke-linecap="round"/>';
+    s += '<path d="M38 68 Q60 80 82 68 L78 86 Q60 95 42 86Z" fill="#232c40" stroke="' + O + '" stroke-width="2.3"/>'
+       + '<path d="M44 75 h32" stroke="#46587c" stroke-width="2.2" stroke-linecap="round"/>';
+  s += '<path d="M40 59 Q47 52 55 58 Q49 64 42 62Z" fill="#fff" stroke="' + O + '" stroke-width="2.1"/>'
+     + '<path d="M65 58 Q73 52 80 59 Q78 62 71 64 Q66 63 65 58Z" fill="#fff" stroke="' + O + '" stroke-width="2.1"/>'
+     + '<circle cx="48" cy="58" r="3.6" fill="' + el + '"/><circle cx="72" cy="58" r="3.6" fill="' + el + '"/>'
+     + '<circle cx="48" cy="58" r="1.8" fill="#14141a"/><circle cx="72" cy="58" r="1.8" fill="#14141a"/>'
+     + '<circle cx="49.3" cy="56.6" r="1.1" fill="#fff"/><circle cx="73.3" cy="56.6" r="1.1" fill="#fff"/>'
+     + '<path d="M39 57 Q47 49 56 56 M64 56 Q73 49 81 57" fill="none" stroke="' + O + '" stroke-width="3.2" stroke-linecap="round"/>'
+     + '<path d="M41 48 Q49 44 55 47 M65 47 Q72 44 79 48" fill="none" stroke="' + hairDark + '" stroke-width="3.2" stroke-linecap="round"/>'
+     + '<path d="M60 64 q3 5 0 8" fill="none" stroke="' + skinDark + '" stroke-width="2.1" stroke-linecap="round"/>';
   if(c.kind !== "rogue" && c.kind !== "boss")
-    s += '<path d="M52 80 Q60 86 68 80" fill="none" stroke="#b96a4a" stroke-width="3" stroke-linecap="round"/>';
-  if(female) s += '<ellipse cx="40" cy="74" rx="6.4" ry="3.8" fill="#f7a8b8" opacity=".85"/><ellipse cx="80" cy="74" rx="6.4" ry="3.8" fill="#f7a8b8" opacity=".85"/>';
-  s += '<path d="M26 52 L18 22 L36 34 L36 10 L50 28 L60 6 L68 26 L82 12 L82 32 L100 22 L93 50 '
-     + 'Q86 32 72 34 L78 46 Q64 32 52 38 L56 48 Q40 36 26 52Z" fill="' + hair + '" stroke="' + OUTLINE + '" stroke-width="3.4" stroke-linejoin="round"/>'
-     + '<path d="M42 24 L48 36 M62 18 L64 32 M80 24 L78 36" stroke="' + hairLight + '" stroke-width="3.6" stroke-linecap="round"/>'
-     + '<path d="M28 44 Q60 32 92 44 L90 56 Q60 45 30 56Z" fill="' + el + '" stroke="' + OUTLINE + '" stroke-width="3"/>'
-     + '<g transform="translate(60,44)"><rect x="-15" y="-8" width="30" height="16" rx="4" fill="#dfe9f5" stroke="' + OUTLINE + '" stroke-width="2.8"/>'
-     + '<path d="M5 0 a5 5 0 1 1 -5 -5 a3.4 3.4 0 1 0 3.4 3.4" fill="none" stroke="#54637d" stroke-width="2.2" stroke-linecap="round"/></g>';
+    s += '<path d="M52 81 Q60 85 68 81" fill="none" stroke="#9a5a40" stroke-width="2.5" stroke-linecap="round"/>';
+  if(female) s += '<ellipse cx="44" cy="71" rx="5" ry="3" fill="#e8909c" opacity=".5"/><ellipse cx="76" cy="71" rx="5" ry="3" fill="#e8909c" opacity=".5"/>';
+  s += '<path d="M32 46 L24 16 L40 28 L40 6 L52 24 L60 2 L67 22 L80 8 L80 28 L96 18 L88 46 '
+     + 'Q80 30 68 32 L73 43 Q60 30 48 36 L52 46 Q40 34 32 46Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M44 20 L50 32 M61 14 L63 28 M77 20 L75 32" stroke="' + hairLight + '" stroke-width="2.6" stroke-linecap="round"/>'
+     + '<path d="M34 40 Q60 30 86 40 L84 51 Q60 42 36 51Z" fill="' + el + '" stroke="' + O + '" stroke-width="2.4"/>'
+     + '<g transform="translate(60,41)"><rect x="-15" y="-8" width="30" height="16" rx="3.2" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3"/>'
+     + '<path d="M5 0 a5 5 0 1 1 -5 -5 a3.4 3.4 0 1 0 3.4 3.4" fill="none" stroke="#46587c" stroke-width="2" stroke-linecap="round"/></g>';
   if(c.kind === "boss")
-    s += '<path d="M34 24 Q22 6 8 8 Q22 16 26 32Z" fill="#3a3f4a" stroke="' + OUTLINE + '" stroke-width="3"/>'
-       + '<path d="M86 24 Q98 6 112 8 Q98 16 94 32Z" fill="#3a3f4a" stroke="' + OUTLINE + '" stroke-width="3"/>';
+    s += '<path d="M38 22 Q26 4 12 6 Q26 12 30 28Z" fill="#3a3f4a" stroke="' + O + '" stroke-width="2.3"/>'
+       + '<path d="M82 22 Q94 4 108 6 Q94 12 90 28Z" fill="#3a3f4a" stroke="' + O + '" stroke-width="2.3"/>';
   return s + '</svg>';
 }
 
 function beastSVG(el){
   var c = ELEMENTS[el] ? ELEMENTS[el].color : "#7a4a2b";
+  var u = "b" + (++SVG_UID) + "_", O = OUTLINE;
   return '<svg viewBox="0 0 168 132" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="beast">'
-    + '<path d="M30 62 Q4 54 2 24 Q20 34 30 48 Q22 30 30 14 Q40 34 42 54Z" fill="#54637d" stroke="' + OUTLINE + '" stroke-width="3.4" stroke-linejoin="round"/>'
-    + '<path d="M52 84 L44 118 M72 88 L68 120 M116 86 L122 118 M134 82 L144 114" stroke="' + OUTLINE + '" stroke-width="17" stroke-linecap="round"/>'
-    + '<path d="M52 84 L44 118 M116 86 L122 118" stroke="#66738a" stroke-width="11" stroke-linecap="round"/>'
-    + '<path d="M72 88 L68 120 M134 82 L144 114" stroke="#7d8aa3" stroke-width="11" stroke-linecap="round"/>'
-    + '<path d="M36 122 h18 M60 124 h18 M114 122 h18 M136 118 h18" stroke="' + OUTLINE + '" stroke-width="6" stroke-linecap="round"/>'
-    + '<path d="M34 58 Q44 34 84 32 Q126 32 140 54 Q146 78 124 90 Q82 102 50 90 Q30 80 34 58Z" fill="#7d8aa3" stroke="' + OUTLINE + '" stroke-width="3.6" stroke-linejoin="round"/>'
-    + '<path d="M40 52 Q66 36 104 40 L96 54 Q64 48 44 62Z" fill="#a9b8cf"/>'
-    + '<path d="M52 38 L60 22 L68 38 L80 20 L88 38 L102 24 L106 42 Q78 32 52 38Z" fill="#54637d" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-    + '<path d="M118 34 Q146 26 158 48 L166 62 Q156 70 146 66 Q150 78 136 82 Q116 84 110 64 Q108 44 118 34Z" fill="#7d8aa3" stroke="' + OUTLINE + '" stroke-width="3.6" stroke-linejoin="round"/>'
-    + '<path d="M122 36 L116 12 L136 26Z" fill="#54637d" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-    + '<path d="M140 30 L146 8 L156 28Z" fill="#54637d" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-    + '<ellipse cx="154" cy="60" rx="13" ry="9" fill="#a9b8cf" stroke="' + OUTLINE + '" stroke-width="2.8"/>'
-    + '<circle cx="163" cy="56" r="4.4" fill="#14141a"/>'
-    + '<path d="M142 68 l5 12 l7 -10 M154 70 l3 9 l6 -8" fill="#ffffff" stroke="' + OUTLINE + '" stroke-width="2.2" stroke-linejoin="round"/>'
-    + '<path d="M126 50 Q136 42 146 49 Q138 57 128 55Z" fill="#fff" stroke="' + OUTLINE + '" stroke-width="2.6"/>'
-    + '<circle cx="137" cy="50" r="4.6" fill="' + c + '"/><circle cx="137" cy="50" r="2.2" fill="#14141a"/><circle cx="138.6" cy="48.4" r="1.3" fill="#fff"/>'
-    + '<path d="M124 44 Q137 38 148 43" fill="none" stroke="' + OUTLINE + '" stroke-width="4" stroke-linecap="round"/>'
-    + '<path d="M104 44 Q118 58 114 84 L100 80 Q106 60 98 48Z" fill="' + c + '" stroke="' + OUTLINE + '" stroke-width="3" stroke-linejoin="round"/>'
-    + '<circle cx="108" cy="66" r="6" fill="#f5b921" stroke="' + OUTLINE + '" stroke-width="2.4"/>'
-    + '<path d="M58 62 q14 -8 28 0 M64 76 q12 -6 24 0" fill="none" stroke="#54637d" stroke-width="4" stroke-linecap="round"/>'
+    + '<defs>' + gradDef(u,"fur",[[0,"#9fb0c6"],[.5,"#66738a"],[1,"#3d4a61"]]) + gradDef(u,"mane",[[0,"#5a6a84"],[1,"#232c40"]]) + '</defs>'
+    + '<ellipse cx="86" cy="124" rx="62" ry="7" fill="rgba(24,14,6,.3)"/>'
+    + '<path d="M34 64 Q6 58 2 22 Q18 34 28 48 Q20 28 30 10 Q42 32 44 56Z" fill="url(#' + u + 'mane)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+    + '<path d="M52 82 L44 116 L58 118 L64 90Z M72 88 L68 120 L82 120 L84 90Z M114 86 L120 118 L134 116 L128 86Z M132 80 L142 112 L155 108 L144 78Z" fill="url(#' + u + 'fur)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<path d="M40 118 h20 M64 121 h20 M116 118 h20 M138 111 h19" stroke="' + O + '" stroke-width="5" stroke-linecap="round"/>'
+    + '<path d="M46 116 l-3 6 M54 117 l-2 6 M124 116 l-2 6 M146 110 l-1 6" stroke="#e8eefc" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<path d="M34 58 Q44 32 86 30 Q128 30 142 54 Q148 80 124 92 Q82 104 50 92 Q30 82 34 58Z" fill="url(#' + u + 'fur)" stroke="' + O + '" stroke-width="2.6" stroke-linejoin="round"/>'
+    + '<path d="M42 50 Q70 34 108 40 L98 54 Q66 46 46 62Z" fill="#c3d0e2" opacity=".8"/>'
+    + '<path d="M50 88 Q84 98 118 88 L112 96 Q82 104 56 95Z" fill="rgba(0,0,0,.28)"/>'
+    + '<path d="M52 38 L60 18 L69 38 L81 16 L89 38 L103 20 L107 42 Q79 31 52 38Z" fill="url(#' + u + 'mane)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<path d="M56 62 q14 -8 28 0 M62 76 q12 -6 24 0 M92 58 q12 -6 22 1" fill="none" stroke="#3d4a61" stroke-width="3.2" stroke-linecap="round"/>'
+    + '<path d="M118 34 Q146 24 159 47 L167 62 Q157 71 147 67 Q151 79 137 84 Q117 86 111 65 Q109 44 118 34Z" fill="url(#' + u + 'fur)" stroke="' + O + '" stroke-width="2.6" stroke-linejoin="round"/>'
+    + '<path d="M122 36 L115 10 L137 25Z" fill="url(#' + u + 'mane)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<path d="M141 29 L147 6 L158 27Z" fill="url(#' + u + 'mane)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<path d="M124 30 L121 18 L131 26Z M146 24 L148 14 L153 24Z" fill="#c98a7a"/>'
+    + '<ellipse cx="154" cy="60" rx="13" ry="9" fill="#a9b8cf" stroke="' + O + '" stroke-width="2.3"/>'
+    + '<circle cx="163" cy="56" r="4.4" fill="#14141a"/><circle cx="164.4" cy="54.6" r="1.4" fill="#fff"/>'
+    + '<path d="M141 68 l5 13 l7 -11 M154 70 l3 10 l6 -9" fill="#ffffff" stroke="' + O + '" stroke-width="2" stroke-linejoin="round"/>'
+    + '<path d="M126 50 Q136 42 146 49 Q138 57 128 55Z" fill="#fff" stroke="' + O + '" stroke-width="2.2"/>'
+    + '<circle cx="137" cy="50" r="4.4" fill="' + c + '"/><circle cx="137" cy="50" r="2.1" fill="#14141a"/><circle cx="138.5" cy="48.5" r="1.2" fill="#fff"/>'
+    + '<path d="M124 43 Q137 37 149 42" fill="none" stroke="' + O + '" stroke-width="3.6" stroke-linecap="round"/>'
+    + '<path d="M104 44 Q119 58 115 85 L100 81 Q107 60 98 48Z" fill="' + c + '" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<circle cx="108" cy="66" r="6" fill="#d9a441" stroke="' + O + '" stroke-width="2.1"/><circle cx="108" cy="66" r="2.6" fill="' + c + '"/>'
     + '</svg>';
 }
 
@@ -1282,7 +1611,7 @@ function fighterSVG(f){
   if(f.kind === "pet") return petSVG(PET_BY_ID[f.petId]);
   if(f.kind === "beast") return beastSVG(f.element);
   return ninjaSVG({gender:f.gender, hair:f.hair, outfit:f.outfit, outfitId:f.outfitId, element:f.element,
-                   weapon:f.weaponId || f.weaponKind, kind:f.kind, shadow:false});
+                   weapon:f.weaponId || f.weaponKind, kind:f.kind, shadow:false, back:f.isPlayer ? "wings" : undefined});
 }
 function fighterAvatar(f){
   if(f.kind === "pet")
@@ -1310,7 +1639,7 @@ function refreshHUD(){
   $("hud-exp-fill").style.width = clamp(G.exp/need*100,0,100) + "%";
   $("hud-exp-label").textContent = "EXP " + G.exp + " / " + need;
   $("hud-gold").textContent = G.gold.toLocaleString("id-ID");
-  $("village-player").innerHTML = ninjaSVG({gender:G.gender,hair:G.hair,outfit:G.outfit,outfitId:G.outfitId,element:G.element,weapon:G.weapon,kind:"ninja"});
+  $("village-player").innerHTML = ninjaSVG({gender:G.gender,hair:G.hair,outfit:G.outfit,outfitId:G.outfitId,element:G.element,weapon:G.weapon,kind:"ninja",back:"wings"});
   $("village-player").style.left = "36%"; $("village-player").style.top = "97%";
   var vp = $("village-pet");
   if(G.activePet && PET_BY_ID[G.activePet]){
@@ -1479,7 +1808,7 @@ function openAcademy(filterEl){
 
 function shopPreview(weaponId, outfitId){
   return '<div class="ic" style="width:74px;height:82px;overflow:hidden;background:linear-gradient(180deg,#bfe9ff,#f7e8c3)">'
-    + ninjaSVG({gender:G.gender, hair:G.hair, outfit:G.outfit, outfitId:outfitId, element:G.element, weapon:weaponId, kind:"ninja"})
+    + ninjaSVG({gender:G.gender, hair:G.hair, outfit:G.outfit, outfitId:outfitId, element:G.element, weapon:weaponId, kind:"ninja", back:"wings"})
     + '</div>';
 }
 function openShop(tab){
@@ -1747,36 +2076,73 @@ function openProfile(){
   var d = derived(G);
   var w = WEAPONS.filter(function(x){return x.id===G.weapon;})[0];
   var o = OUTFITS.filter(function(x){return x.id===G.outfitId;})[0];
-  var stats = [
-    [d.maxHp,"Max HP"],[d.maxCp,"Max CP"],[d.agility,"Agility"],
-    [Math.round(d.dodge*1000)/10+"%","Dodge"],[Math.round(d.crit*1000)/10+"%","Crit Rate"],
-    ["x"+(Math.round(d.critDmg*100)/100),"Crit Damage"],[d.weaponDmg,"Weapon Damage"],
-    [Math.round(d.def*100)+"%","Defense"]
-  ].map(function(s){ return '<div class="stat-box"><div class="sv">'+s[0]+'</div><div class="sl">'+s[1]+'</div></div>'; }).join("");
-  var attrs = ATTR_INFO.map(function(info){
-    var el = info[0];
-    return '<div class="attr-row"><div class="ic" style="background:'+ELEMENTS[el].soft+'">'+elIcon(el)+'</div>'
-      + '<div class="grow"><h3>'+info[1]+'</h3><p>'+info[2]+'</p></div>'
-      + '<div class="attr-pts">'+G.attrs[el]+'</div>'
-      + '<button class="plus-btn" data-attr="'+el+'" '+(G.statPoints>0?"":"disabled")+' aria-label="Tambah poin '+el+'">+</button></div>';
+  var need = expNeed(G.level);
+  function pct(v){ return (Math.round(v*1000)/10).toString().replace(".", ",") + "%"; }
+  function barRow(cls, label, cur, max){
+    var p = clamp(cur/max*100, 0, 100);
+    return '<div class="ns-bar-row"><span class="ns-bar-label ' + cls + '">' + label + '</span>'
+      + '<span class="ns-bar ' + cls + '"><i style="width:' + p + '%"></i></span>'
+      + '<span class="ns-bar-val">' + cur.toLocaleString("id-ID") + ' / ' + max.toLocaleString("id-ID") + '</span></div>';
+  }
+  var attrRows = [
+    ["Agility", d.agility],
+    ["Critical Chance", pct(d.crit)],
+    ["Dodge Chance", pct(d.dodge)],
+    ["Purify Chance", pct(Math.min(.6, G.attrs.water*.004))],
+    ["Accuracy", pct(d.accuracy)]
+  ].map(function(r){
+    return '<div class="ns-stat-row"><span>' + r[0] + '</span><b>' + r[1] + '</b></div>';
   }).join("");
-  var jutsuList = G.equipped.map(function(id){ var j=JUTSU_BY_ID[id];
-    return '<span class="chip">'+elIcon(j.el).replace('viewBox','width="16" height="16" viewBox')+esc(j.name)+'</span>'; }).join(" ");
+  var elOrder = ["wind","fire","lightning","water","earth"];
+  var elRows = elOrder.map(function(el){
+    var info = ATTR_INFO.filter(function(x){ return x[0]===el; })[0];
+    return '<div class="ns-el-row" title="' + esc(info[2]) + '">'
+      + '<span class="ns-el-ic" style="background:' + ELEMENTS[el].soft + '">' + elIcon(el) + '</span>'
+      + '<span class="ns-el-name" style="color:' + shade(ELEMENTS[el].color,-18) + '">' + ELEMENTS[el].name + '</span>'
+      + '<b class="ns-el-val">' + G.attrs[el] + '</b>'
+      + '<button class="plus-btn ns-plus" data-attr="' + el + '" ' + (G.statPoints>0?"":"disabled") + ' aria-label="Tambah poin ' + ELEMENTS[el].name + '">+</button></div>';
+  }).join("");
+  var mastery = "";
+  for(var i=0;i<8;i++){
+    var j = G.equipped[i] ? JUTSU_BY_ID[G.equipped[i]] : null;
+    mastery += j
+      ? '<div class="ns-mastery-slot" title="' + esc(j.name) + ' — ' + esc(j.desc) + '"><span class="ns-ms-ic" style="background:' + ELEMENTS[j.el].soft + '">' + elIcon(j.el) + '</span><span class="ns-ms-nm">' + esc(j.name) + '</span>' + (j.secret ? '<span class="ns-ms-secret">SECRET</span>' : '') + '</div>'
+      : '<div class="ns-mastery-slot empty"><span class="ns-ms-ic">—</span><span class="ns-ms-nm">Kosong</span></div>';
+  }
+  var stats = [
+    [d.weaponDmg,"Weapon Damage"],[Math.round(d.def*100)+"%","Defense"],
+    ["x"+(Math.round(d.critDmg*100)/100),"Crit Damage"],[pct(d.dmgBonus),"Bonus Damage"],
+    [G.items.heal_scroll,"Healing Scroll"],[G.items.chakra_scroll,"Chakra Scroll"]
+  ].map(function(s){ return '<div class="stat-box"><div class="sv">'+s[0]+'</div><div class="sl">'+s[1]+'</div></div>'; }).join("");
   openSheet("Character Profile", G.name + " · Level " + G.level + " " + rankName(G.level),
-    '<div class="profile-top"><div class="big-av">'
-    + ninjaSVG({gender:G.gender,hair:G.hair,outfit:G.outfit,outfitId:G.outfitId,element:G.element,weapon:G.weapon,kind:"ninja"})
-    + '</div><div style="flex:1;min-width:230px">'
-    + '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:9px">'
-    + '<span class="chip">'+elIcon(G.element).replace('viewBox','width="16" height="16" viewBox')+ELEMENTS[G.element].name+'</span>'
-    + '<span class="chip">⚔ '+esc(w.name)+'</span><span class="chip">▦ '+esc(o.name)+'</span>'+goldChip(G.gold)+'</div>'
-    + '<p style="margin:0;font-weight:700;color:var(--ink2);line-height:1.5">EXP '+G.exp+' / '+expNeed(G.level)
-    + ' · Scroll: Healing x'+G.items.heal_scroll+', Chakra x'+G.items.chakra_scroll+'<br>Jutsu terpasang ('+G.equipped.length+'/8) dari '+G.jutsu.length+' yang dikuasai:</p>'
-    + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:7px">'+jutsuList+'</div></div></div>'
-    + '<div class="stat-grid" style="margin-bottom:16px">'+stats+'</div>'
-    + '<h3 style="margin:0 0 4px;font-size:19px">Poin Atribut — sisa: <span style="color:var(--red)">'+G.statPoints+'</span></h3>'
-    + '<p style="margin:0 0 11px;font-weight:700;color:var(--ink2);font-size:13px">Naik level memberi +2 poin (adaptasi prototipe; aslinya 1 poin/level) dan +40 max HP/CP.</p>'
-    + '<div class="card-list">'+attrs+'</div>'
-    + '<h3 style="margin:18px 0 8px;font-size:19px">Tahap 3 — Exam, Pet & Talent</h3>'
+    '<div class="ns-profile">'
+    /* ---- kiri: portrait full-body ala panel klasik ---- */
+    + '<div class="ns-card"><div class="ns-card-head"><span class="ns-cloud"></span>Profil Ninja<span class="ns-cloud flip"></span></div>'
+    + '<div class="ns-nameplate"><span class="ns-lv">Lv ' + G.level + '</span><span class="ns-nm">' + esc(G.name) + '</span></div>'
+    + '<div class="ns-rank">' + rankName(G.level) + ' · Elemen ' + ELEMENTS[G.element].name + '</div>'
+    + '<div class="ns-stage">'
+    + ninjaSVG({gender:G.gender,hair:G.hair,outfit:G.outfit,outfitId:G.outfitId,element:G.element,weapon:G.weapon,kind:"ninja",back:"wings"})
+    + '</div>'
+    + '<div class="ns-gear"><span class="chip">⚔ ' + esc(w.name) + '</span><span class="chip">▦ ' + esc(o.name) + '</span>' + goldChip(G.gold) + '</div>'
+    + '</div>'
+    /* ---- kanan: Attributes ---- */
+    + '<div class="ns-attrs"><div class="ns-card-head"><span class="ns-cloud"></span>Attributes<span class="ns-cloud flip"></span>'
+    + '<span class="ns-id">ID ' + (10000 + G.level*137 + G.gold%9000) + '</span></div>'
+    + '<div class="ns-inset">'
+    + barRow("hp","HP",d.maxHp,d.maxHp)
+    + barRow("cp","CP",d.maxCp,d.maxCp)
+    + barRow("xp","XP",G.exp,need)
+    + '<div class="ns-cols"><div class="ns-col">' + attrRows + '</div>'
+    + '<div class="ns-col">' + elRows + '</div></div>'
+    + '<p class="ns-points">Poin atribut tersisa: <b>' + G.statPoints + '</b>'
+    + (G.statPoints>0 ? ' — tekan <b>+</b> di elemen untuk memperkuat ninjamu.' : ' — naik level untuk dapat +2 poin.') + '</p>'
+    + '</div>'
+    + '<div class="ns-mastery-head"><span class="ns-cloud"></span>Mastery<span class="ns-cloud flip"></span>'
+    + '<span class="ns-mastery-count">' + G.equipped.length + '/8 terpasang · ' + G.jutsu.length + ' dikuasai</span></div>'
+    + '<div class="ns-mastery">' + mastery + '</div>'
+    + '</div></div>'
+    + '<div class="stat-grid" style="margin:14px 0 4px">' + stats + '</div>'
+    + '<h3 style="margin:16px 0 8px;font-size:18px">Exam, Pet &amp; Talent</h3>'
     + '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px">'
     + '<span class="chip">Chunin Exam: '+(G.examStage||0)+'/3 babak'+((G.examStage||0)>=3?' · LULUS':'')+'</span>'
     + '<span class="chip">Pet aktif: '+(G.activePet?esc(PET_BY_ID[G.activePet].name)+' Lv '+((G.petProgress[G.activePet]||{}).lv||1):'tidak ada')+'</span>'
@@ -1887,7 +2253,7 @@ function openSave(){
 
 /* ---------------- PANEL: RISET & ARSITEKTUR ---------------- */
 function openResearch(){
-  openSheet("Riset & Rencana Arsitektur", "Tahap 3 — Chunin Exam, Pet, Talent/Secret & 2x Speed",
+  openSheet("Riset & Rencana Arsitektur", "Tahap 4 — Visual Realistis ala panel klasik",
     '<div class="research">'
     + '<h3>Hasil riset mekanik</h3>'
     + '<p>Angka inti diambil dari wiki &amp; panduan komunitas Ninja Saga, bukan tebakan:</p><ul>'
@@ -1899,14 +2265,15 @@ function openResearch(){
     + '<div class="formula">maxHP   = 100 + (level-1)*40 + Earth*30\nmaxCP   = 100 + (level-1)*40 + Water*30\nAgility = 10 + (level-1) + Wind + bonus baju\nDodge   = 2% + Wind*0,4%      Crit = 5% + Lightning*0,4%\nDamage  = base * rand(0,8..1,2) * (1 + Fire*0,4%)\n          * (1 + poin elemen jutsu*1%) * crit(1,5 + Lightning*0,8%)</div>'
     + '<h3>Arsitektur</h3><ul>'
     + '<li><b>Satu file HTML/CSS/JS murni</b> — langsung jalan di browser, tanpa build step &amp; tanpa aset eksternal yang bisa gagal load.</li>'
-    + '<li><b>Visual</b>: chibi ninja, desa, dan arena digambar ulang sebagai SVG vektor orisinal (bukan aset Flash/Facebook). Animasi jurus = partikel SVG + CSS transform.</li>'
+    + '<li><b>Visual</b>: ninja proporsi dewasa berarmor lamelar berlapis, back item sayap bilah, senjata bercahaya, panel kayu bertekstur trim emas + ornamen awan — semua SVG/CSS vektor orisinal (bukan aset Flash/Facebook). Animasi jurus = partikel SVG + CSS transform.</li>'
     + '<li><b>Battle engine</b>: ATB bar terisi sebanding Agility; aktor tercepat bertindak duluan. Status Burn/Bleed/Stun/Regen/Shield, cooldown per turn, AI rekan &amp; musuh.</li>'
     + '<li><b>Audio</b>: efek retro disintesis Web Audio API, tanpa file suara.</li>'
     + '<li><b>Save</b>: progres tersimpan otomatis di <b>localStorage</b> setiap ada perubahan (level, gold, jutsu, equipment, party, misi) dan dimuat lagi saat game dibuka. Kode/file save tetap tersedia sebagai cadangan pindah perangkat.</li></ul>'
     + '<h3>Rencana tahap berikutnya</h3><ul>'
     + '<li>Tahap 2 (sekarang): visual overhaul orisinal — HUD portrait kayu-perkamen, ATB ikon wajah, action dock gulungan + slot jutsu (equip maks. 8), chibi 3/4 cel-shaded, arena sakura, efek partikel per elemen, shop yang mengubah visual.</li>'
     + '<li>Tahap 3 (sekarang): Chunin Exam 3 babak (final duel solo), Pet System yang tampil & bertarung di arena (ATB + skill sendiri), Talent tree + 2 Secret Jutsu, dan tombol 2x Speed.</li>'
-    + '<li>Tahap 4: arena PvP vs AI build, clan war mini, elemen kedua, dan misi Grade S.</li></ul>'
+    + '<li>Tahap 4 (sekarang): upgrade visual realistis — karakter dewasa detail, panel Profile ala Attributes klasik (Agility/Crit/Dodge/Purify/Accuracy + poin elemen + Mastery), UI kayu-emas bertekstur, Accuracy kini stat nyata di engine.</li>'
+    + '<li>Tahap 5: arena PvP vs AI build, clan war mini, elemen kedua, dan misi Grade S.</li></ul>'
     + '<h3>Sumber riset</h3><ul>'
     + '<li><a href="https://ninjasaga.fandom.com/wiki/Attributes" target="_blank" rel="noopener">Ninja Saga Wiki — Attributes</a></li>'
     + '<li><a href="https://ninjasaga.fandom.com/wiki/Attacks" target="_blank" rel="noopener">Ninja Saga Wiki — Attacks</a></li>'
@@ -1926,7 +2293,7 @@ function makeAlly(){
     gender:G.gender, hair:G.hair, outfit:G.outfit, outfitId:G.outfitId, weaponKind:w.kind, weaponId:G.weapon, level:G.level,
     hp:d.maxHp, maxHp:d.maxHp, cp:d.maxCp, maxCp:d.maxCp, agility:d.agility,
     dodge:d.dodge, crit:d.crit, critDmg:d.critDmg, dmgBonus:d.dmgBonus,
-    weaponDmg:d.weaponDmg, def:d.def, attrs:Object.assign({},G.attrs),
+    weaponDmg:d.weaponDmg, def:d.def, accuracy:d.accuracy, attrs:Object.assign({},G.attrs),
     jutsu:(G.equipped && G.equipped.length ? G.equipped : G.jutsu).slice(0,8), cooldowns:{}, statuses:[], atb:rand(0,25), alive:true
   };
 }
@@ -1942,7 +2309,7 @@ function makeRecruit(r){
     gender:r.gender, hair:r.hair, outfit:r.outfit, outfitId:"vest", weaponKind:r.weapon, weaponId:r.weapon, level:lv,
     hp:d.maxHp, maxHp:d.maxHp, cp:d.maxCp, maxCp:d.maxCp, agility:d.agility,
     dodge:d.dodge, crit:d.crit, critDmg:d.critDmg, dmgBonus:d.dmgBonus,
-    weaponDmg:(r.weapon==="katana"?26:16) + (lv-1)*2, def:d.def, attrs:attrs,
+    weaponDmg:(r.weapon==="katana"?26:16) + (lv-1)*2, def:d.def, accuracy:d.accuracy, attrs:attrs,
     jutsu:jutsu, cooldowns:{}, statuses:[], atb:rand(0,25), alive:true
   };
 }
@@ -1957,7 +2324,7 @@ function makeEnemy(e, idx, mission){
     weaponKind: e.kind==="boss" ? "dragon" : "tanto",
     weaponId: e.kind==="boss" ? "dragon_fang" : "tanto", level:mission.lvl,
     hp:Math.round(e.hp*scale), maxHp:Math.round(e.hp*scale),
-    cp:120, maxCp:120, agility:e.agi, dodge:.03, crit:.06, critDmg:1.5,
+    cp:120, maxCp:120, agility:e.agi, dodge:.03, crit:.06, critDmg:1.5, accuracy:.93,
     dmgBonus:0, weaponDmg:Math.round(e.dmg*scale), def:e.kind==="boss"?.12:.03,
     attrs:attrs, jutsu:(e.jutsu||[]).slice(), cooldowns:{}, statuses:[],
     atb:rand(0,25), alive:true, boss:!!mission.boss && idx===0
@@ -1977,7 +2344,7 @@ function makePet(){
     id:"pet_"+pet.id, side:"ally", isPlayer:false, isPet:true, petId:pet.id,
     name:pet.name, element:pet.el, kind:"pet", level:lv,
     hp:maxHp, maxHp:maxHp, cp:80, maxCp:80,
-    agility:pet.agi + Math.floor(lv/3), dodge:.06,
+    agility:pet.agi + Math.floor(lv/3), dodge:.06, accuracy:.95,
     crit:pet.id==="raiju" ? .20 : .08, critDmg:1.6, dmgBonus:0,
     weaponDmg:pet.dmg + (lv-1)*2 + Math.floor(G.level/2),
     def:pet.id==="kame" ? .18 : .05,
@@ -2306,7 +2673,7 @@ function applyDamage(target, amount, attacker, opts){
   return amount;
 }
 function rollDamage(attacker, target, base, jutsu){
-  if(Math.random() < target.dodge) return {miss:true, dmg:0, crit:false};
+  if(Math.random() < target.dodge || Math.random() > (attacker.accuracy || 1)) return {miss:true, dmg:0, crit:false};
   var dmg = base * rand(.8,1.2) * (1 + attacker.dmgBonus);
   if(jutsu) dmg *= 1 + (attacker.attrs[jutsu.el]||0)*.01;
   var combust = getStatus(attacker,"combust");
@@ -2871,7 +3238,7 @@ function bindBattleActions(){
 function renderCreation(){
   $("create-preview").innerHTML = ninjaSVG({
     gender:creation.gender, hair:creation.hair, outfit:creation.outfit, outfitId:"gi",
-    element:creation.element, weapon:"kunai", kind:"ninja"
+    element:creation.element, weapon:"kunai", kind:"ninja", back:"wings"
   });
   $("el-desc").innerHTML = ELEMENTS[creation.element].desc
     + '<br><span style="color:var(--ink2)">Bonus awal: +3 poin atribut '+ELEMENTS[creation.element].name+' dan 2 poin bebas untuk Profile.</span>';

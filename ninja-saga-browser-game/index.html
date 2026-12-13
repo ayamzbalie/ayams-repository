@@ -79,7 +79,7 @@ input,textarea,select{font-family:inherit}
 @media(max-width:760px){#creation{grid-template-columns:1fr}}
 .create-stage{position:relative;overflow:hidden;min-height:420px;border-radius:20px;border:3px solid var(--navy);box-shadow:var(--shadow)}
 .create-stage .bg{position:absolute;inset:0;width:100%;height:100%}
-.create-stage .preview{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);width:min(54%,260px);filter:drop-shadow(0 10px 8px rgba(0,0,0,.3));animation:bob 2.2s ease-in-out infinite}
+.create-stage .preview{position:absolute;left:50%;bottom:4%;transform:translateX(-50%);width:min(66%,330px);filter:drop-shadow(0 10px 8px rgba(0,0,0,.3));animation:bob 2.2s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
 .create-title{position:absolute;top:14px;left:0;right:0;text-align:center;z-index:2}
 .create-title .big{font-family:"Cinzel";font-weight:800;font-size:clamp(34px,6vw,52px);color:#fff;line-height:1;text-shadow:0 3px 0 var(--red2),0 6px 14px rgba(0,0,0,.35);letter-spacing:.01em}
@@ -120,7 +120,7 @@ input,textarea,select{font-family:inherit}
 }
 .building:hover .tag,.building:focus-visible .tag{transform:translateX(-50%) translateY(-4px) scale(1.06);background:linear-gradient(180deg,#ffd34d,#ffb92e)}
 .building .badge{position:absolute;top:-6px;right:2px;background:var(--red);color:#fff;font-weight:900;font-size:12px;min-width:24px;height:24px;border-radius:99px;display:grid;place-items:center;border:2px solid #fff;z-index:2}
-#village-player{position:absolute;width:13.5%;min-width:64px;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 5px rgba(0,0,0,.3));pointer-events:none;animation:idle 2.4s ease-in-out infinite}
+#village-player{position:absolute;width:16%;min-width:76px;transform:translate(-50%,-100%);filter:drop-shadow(0 6px 5px rgba(0,0,0,.3));pointer-events:none;animation:idle 2.4s ease-in-out infinite}
 @keyframes idle{0%,100%{margin-top:0}50%{margin-top:-6px}}
 #village-tip{margin-top:12px;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #village-tip p{margin:0;font-weight:700;flex:1;min-width:220px;line-height:1.45}
@@ -686,9 +686,9 @@ textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf
 @media(max-width:760px){.village-nav{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:640px){#hud input[type=range]{width:64px}}
 @media(max-width:420px){.village-nav{gap:6px}.village-nav button{font-size:12px;padding:8px 2px}.village-nav button small{display:none}}
-.fighter{width:14.8%;min-width:78px;transition:left .27s cubic-bezier(.2,.9,.3,1.15),top .27s cubic-bezier(.2,.9,.3,1.15),opacity .35s}
-.fighter.boss{width:19%}
-@media(max-width:640px){.fighter{width:19%;min-width:64px}.fighter.boss{width:24%}}
+.fighter{width:16.4%;min-width:84px;transition:left .27s cubic-bezier(.2,.9,.3,1.15),top .27s cubic-bezier(.2,.9,.3,1.15),opacity .35s}
+.fighter.boss{width:21%}
+@media(max-width:640px){.fighter{width:20.5%;min-width:68px}.fighter.boss{width:26%}}
 .fighter .body{animation:breathe 1.65s ease-in-out infinite}
 .fighter.ready::before,.fighter.targetable::before{content:"";position:absolute;left:50%;bottom:-9px;width:92%;height:22px;transform:translateX(-50%);border-radius:50%;z-index:-1;pointer-events:none}
 .fighter.ready::before{border:3px solid rgba(255,211,77,.95);box-shadow:0 0 18px rgba(255,211,77,.9),inset 0 0 14px rgba(255,211,77,.55);animation:ringpulse .55s ease-in-out infinite alternate}
@@ -728,6 +728,36 @@ textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf
 @media(max-width:560px){.daily-grid{grid-template-columns:repeat(4,1fr)}}
 @media (prefers-reduced-motion: reduce){.fighter.ready::before,.fighter.targetable::before,#combo-counter.show{animation:none}}
 
+/* ===== TAHAP 7: karakter detail, aura, meter spesial, Avatar Roh, FX tebal ===== */
+.fighter .aura{position:absolute;left:50%;bottom:2%;width:118%;height:88%;transform:translateX(-50%);border-radius:50%;z-index:-1;pointer-events:none;opacity:.55;animation:aurapulse 1.9s ease-in-out infinite}
+@keyframes aurapulse{0%,100%{opacity:.38;scale:.96}50%{opacity:.68;scale:1.05}}
+.fighter .body{filter:drop-shadow(0 9px 6px rgba(16,8,2,.45)) drop-shadow(0 0 7px rgba(255,233,184,.35))}
+.fighter.casting .body{filter:drop-shadow(0 0 20px rgba(255,211,77,1)) drop-shadow(0 9px 6px rgba(16,8,2,.45))}
+.scarf-tail{transform-origin:82px 88px;animation:flutter 1.3s ease-in-out infinite alternate}
+.belt-tail{transform-origin:112px 158px;animation:flutter 1.05s ease-in-out infinite alternate-reverse}
+.float-num{font-size:clamp(27px,4.8vw,42px);text-shadow:2px 0 0 #4a1408,-2px 0 0 #4a1408,0 2px 0 #4a1408,0 -2px 0 #4a1408,0 6px 14px rgba(0,0,0,.6)}
+.float-num.crit{font-size:clamp(38px,6.6vw,60px)}
+.particle{animation-duration:.95s}
+.speedline{height:5.5px;box-shadow:0 0 9px rgba(255,255,255,.9)}
+.shockwave{border-width:7px}
+.ground-crack{position:absolute;z-index:23;pointer-events:none;transform:translate(-50%,-50%)}
+#guardian-layer{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:visible}
+.guardian{position:absolute;bottom:4%;transform:translateX(-50%);transform-origin:50% 100%;filter:drop-shadow(0 0 26px rgba(120,200,255,.65))}
+#special-wrap{display:flex;align-items:center;gap:11px;margin:0 14px 9px;flex-wrap:wrap}
+#btn-special{border:3px solid #2c1a0d;border-radius:11px;padding:9px 15px;font-weight:900;font-size:13.5px;color:#ffe9b8;cursor:pointer;
+ background:linear-gradient(180deg,#5b4a8c,#33255e 65%,#241845);box-shadow:0 4px 0 #2c1a0d,inset 0 0 0 2px rgba(201,167,255,.55)}
+#btn-special:disabled{opacity:.55;cursor:not-allowed}
+#btn-special.ready{background:linear-gradient(180deg,#a678f5,#6d3fd4 60%,#4a24a8);color:#fff;animation:specialpulse .55s ease-in-out infinite alternate}
+@keyframes specialpulse{from{box-shadow:0 4px 0 #2c1a0d,0 0 8px rgba(166,120,245,.7)}to{box-shadow:0 4px 0 #2c1a0d,0 0 26px rgba(166,120,245,1);transform:translateY(-2px)}}
+#special-meter{flex:1;min-width:150px;height:17px;border:3px solid #2c1a0d;border-radius:99px;background:rgba(20,10,30,.75);overflow:hidden;position:relative}
+#special-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#6d3fd4,#a678f5,#e6d4ff);box-shadow:0 0 14px rgba(166,120,245,.95);transition:width .3s ease}
+#special-label{font-size:12px;font-weight:900;color:#e6d4ff;text-shadow:0 2px 3px rgba(0,0,0,.65);white-space:nowrap}
+#hud .music-wrap,#battle-head .music-wrap{display:flex;align-items:center;gap:5px}
+#battle-head .music-wrap{background:linear-gradient(180deg,#f7ecc9,#e2c98f);border:2.5px solid #2c1a0d;border-radius:8px;padding:3px 8px}
+@media(max-width:640px){#special-wrap{margin:0 6px 8px}#btn-special{font-size:12.5px;padding:8px 11px}#special-label{flex:1 1 100%;text-align:right;margin-top:-4px}}
+@media(max-width:560px){#hud input[type=range]{display:none}#hud .vol-wrap{padding:2px 4px}}
+@media (prefers-reduced-motion: reduce){.fighter .aura,.scarf-tail,.belt-tail,#btn-special.ready{animation:none}}
+
 </style>
 </head>
 <body>
@@ -747,7 +777,7 @@ textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf
     </div>
     <div class="hud-right">
       <span class="chip"><span class="gold-coin"></span><span id="hud-gold">0</span></span>
-      <span class="vol-wrap" title="Volume efek suara"><button class="icon-btn" id="btn-sound" title="Suara on/off" aria-label="Suara on/off">♪</button><input type="range" id="vol-slider" min="0" max="100" value="85" aria-label="Volume suara"></span>
+      <span class="vol-wrap" title="Volume efek suara (SFX)"><button class="icon-btn" id="btn-sound" title="Efek suara on/off" aria-label="Efek suara on/off">♪</button><input type="range" id="vol-slider" min="0" max="100" value="85" aria-label="Volume efek suara"></span><span class="vol-wrap music-wrap" title="Musik latar"><button class="icon-btn" id="btn-music" title="Musik on/off" aria-label="Musik on/off">♫</button><input type="range" id="music-slider" min="0" max="100" value="60" aria-label="Volume musik"></span>
       <span class="chip" id="save-status" title="Progres tersimpan otomatis di localStorage">Auto-save</span>
       <button class="icon-btn" id="btn-save" title="Auto-save / cadangan save" aria-label="Auto-save dan cadangan save">▣</button>
       <button class="icon-btn" id="btn-research" title="Riset & arsitektur" aria-label="Riset dan arsitektur">?</button>
@@ -760,7 +790,7 @@ textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf
       <svg class="bg" viewBox="0 0 600 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="skyC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6fc3ee"/><stop offset=".6" stop-color="#bfe9ff"/><stop offset="1" stop-color="#ffe9c4"/></linearGradient></defs><rect width="600" height="520" fill="url(#skyC)"/><circle cx="506" cy="72" r="46" fill="#ffe89a" opacity=".35"/><circle cx="506" cy="72" r="31" fill="#ffedb0" stroke="#f5c95c" stroke-width="3"/><g fill="#fff" opacity=".94"><ellipse cx="112" cy="74" rx="62" ry="19"/><ellipse cx="150" cy="60" rx="40" ry="16"/><ellipse cx="392" cy="118" rx="48" ry="15"/></g><path d="M0 352 Q60 234 156 272 Q240 204 336 258 Q432 212 516 266 Q570 240 600 278 L600 352 Z" fill="#8fb4d4" opacity=".82"/><circle cx="123" cy="308" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="116" cy="312" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="199" cy="310" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="195" cy="314" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="48" cy="310" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="41" cy="314" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="8" cy="259" r="13" fill="#6d9bb8" opacity=".55"/><circle cx="2" cy="263" r="9" fill="#7fa8c9" opacity=".6"/><circle cx="52" cy="282" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="48" cy="286" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="285" cy="312" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="281" cy="316" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="479" cy="310" r="13" fill="#6d9bb8" opacity=".55"/><circle cx="473" cy="314" r="9" fill="#7fa8c9" opacity=".6"/><circle cx="276" cy="252" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="269" cy="256" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="79" cy="314" r="11" fill="#6d9bb8" opacity=".55"/><circle cx="74" cy="318" r="7" fill="#7fa8c9" opacity=".6"/><circle cx="448" cy="303" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="444" cy="307" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="427" cy="279" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="421" cy="283" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="56" cy="285" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="52" cy="289" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="341" cy="292" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="337" cy="296" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="46" cy="295" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="39" cy="299" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="343" cy="277" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="337" cy="281" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="521" cy="277" r="7" fill="#6d9bb8" opacity=".55"/><circle cx="518" cy="281" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="464" cy="272" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="460" cy="276" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="98" cy="297" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="92" cy="301" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="47" cy="276" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="40" cy="280" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="417" cy="248" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="412" cy="252" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="404" cy="301" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="400" cy="305" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="109" cy="292" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="102" cy="296" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="547" cy="292" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="543" cy="296" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="238" cy="264" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="233" cy="268" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="368" cy="267" r="11" fill="#6d9bb8" opacity=".55"/><circle cx="363" cy="271" r="7" fill="#7fa8c9" opacity=".6"/><circle cx="371" cy="256" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="365" cy="260" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="471" cy="302" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="467" cy="306" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="62" cy="288" r="15" fill="#6d9bb8" opacity=".55"/><circle cx="55" cy="292" r="11" fill="#7fa8c9" opacity=".6"/><circle cx="471" cy="303" r="15" fill="#6d9bb8" opacity=".55"/><circle cx="464" cy="307" r="11" fill="#7fa8c9" opacity=".6"/><circle cx="25" cy="259" r="13" fill="#6d9bb8" opacity=".55"/><circle cx="19" cy="263" r="9" fill="#7fa8c9" opacity=".6"/><circle cx="329" cy="259" r="11" fill="#6d9bb8" opacity=".55"/><circle cx="324" cy="263" r="7" fill="#7fa8c9" opacity=".6"/><circle cx="58" cy="269" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="51" cy="273" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="376" cy="289" r="15" fill="#6d9bb8" opacity=".55"/><circle cx="369" cy="293" r="11" fill="#7fa8c9" opacity=".6"/><circle cx="228" cy="314" r="8" fill="#6d9bb8" opacity=".55"/><circle cx="224" cy="318" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="7" cy="305" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="2" cy="309" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="514" cy="262" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="510" cy="266" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="309" cy="277" r="14" fill="#6d9bb8" opacity=".55"/><circle cx="302" cy="281" r="10" fill="#7fa8c9" opacity=".6"/><circle cx="565" cy="308" r="7" fill="#6d9bb8" opacity=".55"/><circle cx="562" cy="312" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="122" cy="287" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="117" cy="291" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="432" cy="267" r="12" fill="#6d9bb8" opacity=".55"/><circle cx="426" cy="271" r="8" fill="#7fa8c9" opacity=".6"/><circle cx="293" cy="256" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="288" cy="260" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="185" cy="313" r="9" fill="#6d9bb8" opacity=".55"/><circle cx="181" cy="317" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="167" cy="269" r="10" fill="#6d9bb8" opacity=".55"/><circle cx="162" cy="273" r="6" fill="#7fa8c9" opacity=".6"/><circle cx="473" cy="304" r="7" fill="#6d9bb8" opacity=".55"/><circle cx="470" cy="308" r="5" fill="#7fa8c9" opacity=".6"/><circle cx="344" cy="286" r="11" fill="#6d9bb8" opacity=".55"/><circle cx="339" cy="290" r="7" fill="#7fa8c9" opacity=".6"/><circle cx="592" cy="306" r="15" fill="#6d9bb8" opacity=".55"/><circle cx="585" cy="310" r="11" fill="#7fa8c9" opacity=".6"/><ellipse cx="300" cy="294" rx="300" ry="17" fill="#ffffff" opacity=".34"/><ellipse cx="200" cy="256" rx="200" ry="12" fill="#ffffff" opacity=".26"/><path d="M0 360 Q84 286 180 322 Q276 264 372 310 Q468 272 540 314 Q582 296 600 308 L600 360 Z" fill="#63936f" opacity=".95"/><circle cx="50" cy="322" r="16" fill="#578c66" opacity=".8"/><circle cx="45" cy="317" r="8" fill="#74a87e" opacity=".75"/><circle cx="541" cy="307" r="9" fill="#3f7355" opacity=".8"/><circle cx="538" cy="304" r="5" fill="#74a87e" opacity=".75"/><circle cx="498" cy="320" r="8" fill="#578c66" opacity=".8"/><circle cx="496" cy="318" r="5" fill="#74a87e" opacity=".75"/><circle cx="232" cy="301" r="14" fill="#4d8260" opacity=".8"/><circle cx="228" cy="297" r="7" fill="#74a87e" opacity=".75"/><circle cx="329" cy="340" r="15" fill="#4d8260" opacity=".8"/><circle cx="324" cy="335" r="7" fill="#74a87e" opacity=".75"/><circle cx="39" cy="329" r="11" fill="#578c66" opacity=".8"/><circle cx="36" cy="326" r="5" fill="#74a87e" opacity=".75"/><circle cx="243" cy="332" r="12" fill="#3f7355" opacity=".8"/><circle cx="239" cy="328" r="6" fill="#74a87e" opacity=".75"/><circle cx="449" cy="331" r="9" fill="#4d8260" opacity=".8"/><circle cx="446" cy="328" r="5" fill="#74a87e" opacity=".75"/><circle cx="272" cy="304" r="15" fill="#578c66" opacity=".8"/><circle cx="267" cy="299" r="7" fill="#74a87e" opacity=".75"/><circle cx="147" cy="335" r="14" fill="#578c66" opacity=".8"/><circle cx="143" cy="331" r="7" fill="#74a87e" opacity=".75"/><circle cx="372" cy="338" r="10" fill="#3f7355" opacity=".8"/><circle cx="369" cy="335" r="5" fill="#74a87e" opacity=".75"/><circle cx="479" cy="339" r="12" fill="#578c66" opacity=".8"/><circle cx="475" cy="335" r="6" fill="#74a87e" opacity=".75"/><circle cx="126" cy="335" r="9" fill="#578c66" opacity=".8"/><circle cx="123" cy="332" r="5" fill="#74a87e" opacity=".75"/><circle cx="238" cy="305" r="14" fill="#3f7355" opacity=".8"/><circle cx="234" cy="301" r="7" fill="#74a87e" opacity=".75"/><circle cx="544" cy="314" r="10" fill="#3f7355" opacity=".8"/><circle cx="541" cy="311" r="5" fill="#74a87e" opacity=".75"/><circle cx="323" cy="304" r="8" fill="#3f7355" opacity=".8"/><circle cx="321" cy="302" r="5" fill="#74a87e" opacity=".75"/><circle cx="122" cy="342" r="9" fill="#4d8260" opacity=".8"/><circle cx="119" cy="339" r="5" fill="#74a87e" opacity=".75"/><circle cx="195" cy="311" r="9" fill="#578c66" opacity=".8"/><circle cx="192" cy="308" r="5" fill="#74a87e" opacity=".75"/><circle cx="304" cy="330" r="8" fill="#4d8260" opacity=".8"/><circle cx="302" cy="328" r="5" fill="#74a87e" opacity=".75"/><circle cx="413" cy="334" r="8" fill="#4d8260" opacity=".8"/><circle cx="411" cy="332" r="5" fill="#74a87e" opacity=".75"/><circle cx="301" cy="336" r="13" fill="#3f7355" opacity=".8"/><circle cx="297" cy="332" r="6" fill="#74a87e" opacity=".75"/><circle cx="360" cy="330" r="10" fill="#4d8260" opacity=".8"/><circle cx="357" cy="327" r="5" fill="#74a87e" opacity=".75"/><circle cx="10" cy="321" r="8" fill="#578c66" opacity=".8"/><circle cx="8" cy="319" r="5" fill="#74a87e" opacity=".75"/><circle cx="124" cy="322" r="15" fill="#4d8260" opacity=".8"/><circle cx="119" cy="317" r="7" fill="#74a87e" opacity=".75"/><circle cx="308" cy="338" r="14" fill="#3f7355" opacity=".8"/><circle cx="304" cy="334" r="7" fill="#74a87e" opacity=".75"/><circle cx="377" cy="316" r="11" fill="#578c66" opacity=".8"/><circle cx="374" cy="313" r="5" fill="#74a87e" opacity=".75"/><circle cx="97" cy="345" r="16" fill="#3f7355" opacity=".8"/><circle cx="92" cy="340" r="8" fill="#74a87e" opacity=".75"/><circle cx="169" cy="343" r="9" fill="#3f7355" opacity=".8"/><circle cx="166" cy="340" r="5" fill="#74a87e" opacity=".75"/><circle cx="332" cy="308" r="17" fill="#578c66" opacity=".8"/><circle cx="327" cy="303" r="8" fill="#74a87e" opacity=".75"/><circle cx="171" cy="310" r="16" fill="#3f7355" opacity=".8"/><circle cx="166" cy="305" r="8" fill="#74a87e" opacity=".75"/><circle cx="240" cy="304" r="12" fill="#578c66" opacity=".8"/><circle cx="236" cy="300" r="6" fill="#74a87e" opacity=".75"/><circle cx="293" cy="343" r="16" fill="#3f7355" opacity=".8"/><circle cx="288" cy="338" r="8" fill="#74a87e" opacity=".75"/><circle cx="408" cy="346" r="12" fill="#3f7355" opacity=".8"/><circle cx="404" cy="342" r="6" fill="#74a87e" opacity=".75"/><circle cx="50" cy="325" r="9" fill="#3f7355" opacity=".8"/><circle cx="47" cy="322" r="5" fill="#74a87e" opacity=".75"/><circle cx="361" cy="306" r="10" fill="#3f7355" opacity=".8"/><circle cx="358" cy="303" r="5" fill="#74a87e" opacity=".75"/><circle cx="380" cy="321" r="15" fill="#4d8260" opacity=".8"/><circle cx="375" cy="316" r="7" fill="#74a87e" opacity=".75"/><circle cx="144" cy="308" r="9" fill="#578c66" opacity=".8"/><circle cx="141" cy="305" r="5" fill="#74a87e" opacity=".75"/><circle cx="88" cy="334" r="9" fill="#4d8260" opacity=".8"/><circle cx="85" cy="331" r="5" fill="#74a87e" opacity=".75"/><circle cx="383" cy="318" r="15" fill="#4d8260" opacity=".8"/><circle cx="378" cy="313" r="7" fill="#74a87e" opacity=".75"/><circle cx="528" cy="338" r="12" fill="#4d8260" opacity=".8"/><circle cx="524" cy="334" r="6" fill="#74a87e" opacity=".75"/><g transform="translate(300,366) scale(0.92)"><rect x="-46" y="-58" width="92" height="58" fill="#e8d9b8" stroke="#5d3a20" stroke-width="3"/><path d="M-66 -56 Q0 -84 66 -56 Q52 -50 44 -58 L-44 -58 Q-52 -50 -66 -56Z" fill="#3d4c68" stroke="#241407" stroke-width="3"/><rect x="-34" y="-104" width="68" height="42" fill="#e8d9b8" stroke="#5d3a20" stroke-width="3"/><path d="M-54 -102 Q0 -128 54 -102 Q42 -96 34 -104 L-34 -104 Q-42 -96 -54 -102Z" fill="#3d4c68" stroke="#241407" stroke-width="3"/><rect x="-22" y="-140" width="44" height="34" fill="#e8d9b8" stroke="#5d3a20" stroke-width="3"/><path d="M-40 -138 Q0 -162 40 -138 Q30 -132 22 -140 L-22 -140 Q-30 -132 -40 -138Z" fill="#a92c1e" stroke="#5d140d" stroke-width="3"/><rect x="-3" y="-176" width="6" height="22" fill="#5d3a20"/><circle cx="0" cy="-182" r="7" fill="#f5b921" stroke="#a87408" stroke-width="2.5"/><rect x="-13" y="-42" width="26" height="42" rx="4" fill="#5d3a20"/><rect x="-36" y="-46" width="16" height="20" fill="#ffe89a" stroke="#5d3a20" stroke-width="2.5"/><rect x="20" y="-46" width="16" height="20" fill="#ffe89a" stroke="#5d3a20" stroke-width="2.5"/><rect x="-9" y="-94" width="18" height="20" fill="#bfe9ff" stroke="#5d3a20" stroke-width="2.5"/></g><rect y="352" width="600" height="168" fill="#8fbf74"/><path d="M0 352 Q300 326 600 352 L600 520 L0 520Z" fill="#a5d18a"/><ellipse cx="300" cy="468" rx="196" ry="40" fill="#ecd9a8" stroke="#b98d4f" stroke-width="4"/><ellipse cx="124" cy="403" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="260" cy="428" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="114" cy="486" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="442" cy="404" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="105" cy="427" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="527" cy="477" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="584" cy="425" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="235" cy="457" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="16" cy="497" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="442" cy="443" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="169" cy="427" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="114" cy="411" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="109" cy="445" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="280" cy="405" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="559" cy="415" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="90" cy="470" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="380" cy="473" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="81" cy="405" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="306" cy="410" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="113" cy="448" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="474" cy="481" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="176" cy="447" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="224" cy="485" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="83" cy="477" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="556" cy="493" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="177" cy="459" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="286" cy="481" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="342" cy="498" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="244" cy="404" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="420" cy="434" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="226" cy="472" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="227" cy="483" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="415" cy="482" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="156" cy="433" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="262" cy="495" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="448" cy="474" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="380" cy="428" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="531" cy="463" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="58" cy="414" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="173" cy="501" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="75" cy="449" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="489" cy="467" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="576" cy="401" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="559" cy="496" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="358" cy="414" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="455" cy="420" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="13" cy="492" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="522" cy="497" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="529" cy="413" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="529" cy="477" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="166" cy="447" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="562" cy="499" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="341" cy="462" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="124" cy="446" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="255" cy="407" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="590" cy="410" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="507" cy="408" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="141" cy="484" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="572" cy="421" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="550" cy="477" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="226" cy="469" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="329" cy="451" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="458" cy="466" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="133" cy="431" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="75" cy="443" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="577" cy="429" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="17" cy="409" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="244" cy="408" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="348" cy="409" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="295" cy="485" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="229" cy="469" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="494" cy="431" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="426" cy="424" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="109" cy="484" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="372" cy="454" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="488" cy="493" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="110" cy="407" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="357" cy="502" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="264" cy="424" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="559" cy="457" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="442" cy="423" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="483" cy="431" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="463" cy="470" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="61" cy="483" rx="4" ry="2" fill="#c9a86a" opacity=".55"/><ellipse cx="105" cy="496" rx="6" ry="3" fill="#c9a86a" opacity=".55"/><ellipse cx="180" cy="452" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="502" cy="427" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="70" cy="421" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><ellipse cx="12" cy="449" rx="8" ry="4" fill="#c9a86a" opacity=".55"/><ellipse cx="475" cy="436" rx="10" ry="5" fill="#c9a86a" opacity=".55"/><path d="M577 490 q-2 -12 -7 -16 M581 490 q0 -14 3 -19 M585 490 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M506 425 q-2 -12 -7 -16 M510 425 q0 -14 3 -19 M514 425 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M202 443 q-2 -12 -7 -16 M206 443 q0 -14 3 -19 M210 443 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M230 413 q-2 -12 -7 -16 M234 413 q0 -14 3 -19 M238 413 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M563 413 q-2 -12 -7 -16 M567 413 q0 -14 3 -19 M571 413 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M329 413 q-2 -12 -7 -16 M333 413 q0 -14 3 -19 M337 413 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M59 480 q-2 -12 -7 -16 M63 480 q0 -14 3 -19 M67 480 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M496 470 q-2 -12 -7 -16 M500 470 q0 -14 3 -19 M504 470 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M551 426 q-2 -12 -7 -16 M555 426 q0 -14 3 -19 M559 426 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M66 471 q-2 -12 -7 -16 M70 471 q0 -14 3 -19 M74 471 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M90 429 q-2 -12 -7 -16 M94 429 q0 -14 3 -19 M98 429 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M78 482 q-2 -12 -7 -16 M82 482 q0 -14 3 -19 M86 482 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M77 492 q-2 -12 -7 -16 M81 492 q0 -14 3 -19 M85 492 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M248 457 q-2 -12 -7 -16 M252 457 q0 -14 3 -19 M256 457 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M130 478 q-2 -12 -7 -16 M134 478 q0 -14 3 -19 M138 478 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M260 480 q-2 -12 -7 -16 M264 480 q0 -14 3 -19 M268 480 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M48 485 q-2 -12 -7 -16 M52 485 q0 -14 3 -19 M56 485 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M91 459 q-2 -12 -7 -16 M95 459 q0 -14 3 -19 M99 459 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M586 472 q-2 -12 -7 -16 M590 472 q0 -14 3 -19 M594 472 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M331 439 q-2 -12 -7 -16 M335 439 q0 -14 3 -19 M339 439 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M217 491 q-2 -12 -7 -16 M221 491 q0 -14 3 -19 M225 491 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M329 436 q-2 -12 -7 -16 M333 436 q0 -14 3 -19 M337 436 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M279 456 q-2 -12 -7 -16 M283 456 q0 -14 3 -19 M287 456 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M142 491 q-2 -12 -7 -16 M146 491 q0 -14 3 -19 M150 491 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M315 464 q-2 -12 -7 -16 M319 464 q0 -14 3 -19 M323 464 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M331 502 q-2 -12 -7 -16 M335 502 q0 -14 3 -19 M339 502 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M82 407 q-2 -12 -7 -16 M86 407 q0 -14 3 -19 M90 407 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M477 485 q-2 -12 -7 -16 M481 485 q0 -14 3 -19 M485 485 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M584 418 q-2 -12 -7 -16 M588 418 q0 -14 3 -19 M592 418 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M83 474 q-2 -12 -7 -16 M87 474 q0 -14 3 -19 M91 474 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M226 470 q-2 -12 -7 -16 M230 470 q0 -14 3 -19 M234 470 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M279 422 q-2 -12 -7 -16 M283 422 q0 -14 3 -19 M287 422 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M365 414 q-2 -12 -7 -16 M369 414 q0 -14 3 -19 M373 414 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M258 453 q-2 -12 -7 -16 M262 453 q0 -14 3 -19 M266 453 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M299 426 q-2 -12 -7 -16 M303 426 q0 -14 3 -19 M307 426 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><path d="M456 475 q-2 -12 -7 -16 M460 475 q0 -14 3 -19 M464 475 q3 -11 8 -14" fill="none" stroke="#4d8f5a" stroke-width="2.6" stroke-linecap="round"/><ellipse cx="319" cy="480" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(135 319 480)"/><ellipse cx="18" cy="487" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(141 18 487)"/><ellipse cx="316" cy="486" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(26 316 486)"/><ellipse cx="147" cy="435" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(29 147 435)"/><ellipse cx="119" cy="497" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(141 119 497)"/><ellipse cx="169" cy="436" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(72 169 436)"/><ellipse cx="225" cy="493" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(87 225 493)"/><ellipse cx="218" cy="489" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(67 218 489)"/><ellipse cx="527" cy="464" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(64 527 464)"/><ellipse cx="62" cy="413" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(108 62 413)"/><ellipse cx="293" cy="407" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(0 293 407)"/><ellipse cx="351" cy="500" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(33 351 500)"/><ellipse cx="278" cy="422" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(113 278 422)"/><ellipse cx="574" cy="492" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(109 574 492)"/><ellipse cx="584" cy="403" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(28 584 403)"/><ellipse cx="87" cy="490" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(38 87 490)"/><ellipse cx="568" cy="406" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(94 568 406)"/><ellipse cx="575" cy="420" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(110 575 420)"/><ellipse cx="140" cy="407" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(78 140 407)"/><ellipse cx="383" cy="503" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(10 383 503)"/><ellipse cx="376" cy="428" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(63 376 428)"/><ellipse cx="115" cy="447" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(143 115 447)"/><ellipse cx="426" cy="481" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(39 426 481)"/><ellipse cx="252" cy="422" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(45 252 422)"/><ellipse cx="432" cy="405" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(45 432 405)"/><ellipse cx="350" cy="502" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(105 350 502)"/><ellipse cx="264" cy="436" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(40 264 436)"/><ellipse cx="120" cy="450" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(9 120 450)"/><ellipse cx="491" cy="430" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(51 491 430)"/><ellipse cx="481" cy="446" rx="6" ry="3.4" fill="#f7bcd2" opacity=".8" transform="rotate(78 481 446)"/><g transform="translate(54,404) scale(0.95,0.95)"><path d="M-7 0 Q-4 -52 -16 -88 Q-2 -66 4 -92 Q10 -58 9 0 Z" fill="#5d3a20" stroke="#3a2415" stroke-width="3"/><path d="M-8 -72 Q-44 -92 -62 -116 M2 -84 Q34 -104 58 -112 M-2 -64 Q-30 -76 -52 -80 M6 -70 Q36 -82 62 -80" fill="none" stroke="#5d3a20" stroke-width="8" stroke-linecap="round"/><circle cx="-52" cy="-118" r="30" fill="#f7bcd2"/><circle cx="-62" cy="-128" r="10" fill="#ffe3ee" opacity=".8"/><circle cx="-18" cy="-140" r="36" fill="#f2a7c3"/><circle cx="-30" cy="-152" r="12" fill="#ffe3ee" opacity=".8"/><circle cx="24" cy="-132" r="34" fill="#ffd3e4"/><circle cx="13" cy="-143" r="11" fill="#ffe3ee" opacity=".8"/><circle cx="58" cy="-104" r="28" fill="#ec93b4"/><circle cx="49" cy="-113" r="9" fill="#ffe3ee" opacity=".8"/><circle cx="-66" cy="-84" r="24" fill="#f7bcd2"/><circle cx="-74" cy="-92" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="66" cy="-72" r="24" fill="#f2a7c3"/><circle cx="58" cy="-80" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="0" cy="-104" r="38" fill="#ffd3e4"/><circle cx="-12" cy="-116" r="12" fill="#ffe3ee" opacity=".8"/><circle cx="-34" cy="-92" r="26" fill="#ec93b4"/><circle cx="-42" cy="-100" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="38" cy="-88" r="26" fill="#f7bcd2"/><circle cx="30" cy="-96" r="8" fill="#ffe3ee" opacity=".8"/></g><g transform="translate(548,404) scale(-0.95,0.95)"><path d="M-7 0 Q-4 -52 -16 -88 Q-2 -66 4 -92 Q10 -58 9 0 Z" fill="#5d3a20" stroke="#3a2415" stroke-width="3"/><path d="M-8 -72 Q-44 -92 -62 -116 M2 -84 Q34 -104 58 -112 M-2 -64 Q-30 -76 -52 -80 M6 -70 Q36 -82 62 -80" fill="none" stroke="#5d3a20" stroke-width="8" stroke-linecap="round"/><circle cx="-52" cy="-118" r="30" fill="#f7bcd2"/><circle cx="-62" cy="-128" r="10" fill="#ffe3ee" opacity=".8"/><circle cx="-18" cy="-140" r="36" fill="#f2a7c3"/><circle cx="-30" cy="-152" r="12" fill="#ffe3ee" opacity=".8"/><circle cx="24" cy="-132" r="34" fill="#ffd3e4"/><circle cx="13" cy="-143" r="11" fill="#ffe3ee" opacity=".8"/><circle cx="58" cy="-104" r="28" fill="#ec93b4"/><circle cx="49" cy="-113" r="9" fill="#ffe3ee" opacity=".8"/><circle cx="-66" cy="-84" r="24" fill="#f7bcd2"/><circle cx="-74" cy="-92" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="66" cy="-72" r="24" fill="#f2a7c3"/><circle cx="58" cy="-80" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="0" cy="-104" r="38" fill="#ffd3e4"/><circle cx="-12" cy="-116" r="12" fill="#ffe3ee" opacity=".8"/><circle cx="-34" cy="-92" r="26" fill="#ec93b4"/><circle cx="-42" cy="-100" r="8" fill="#ffe3ee" opacity=".8"/><circle cx="38" cy="-88" r="26" fill="#f7bcd2"/><circle cx="30" cy="-96" r="8" fill="#ffe3ee" opacity=".8"/></g><g fill="#b23a2e" stroke="#6e1a12" stroke-width="3"><rect x="196" y="386" width="13" height="84" rx="4"/><rect x="391" y="386" width="13" height="84" rx="4"/><path d="M168 384 Q300 362 432 384 L424 400 Q300 380 176 400Z"/><rect x="206" y="414" width="188" height="11" rx="5"/></g></svg>
       <div class="create-title">
         <div class="big">NINJA SAGA</div>
-        <span class="sub">Browser Edition · Tahap 6 — Klasik Ninja Saga, 27 Jurus & Efek Heboh</span>
+        <span class="sub">Browser Edition · Tahap 7 — Avatar Roh Penjaga, Musik Taiko & Rank Special Jonin</span>
       </div>
       <div class="preview" id="create-preview"></div>
     </div>
@@ -806,7 +836,7 @@ textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf
       <button type="button" data-open="recruit"><span class="vn-ic">♟</span>Rekan<small>Bawa 2 teman battle</small></button>
       <button type="button" data-open="pets"><span class="vn-ic">❖</span>Pet<small>Teman bertarungmu</small></button>
       <button type="button" data-open="profile"><span class="vn-ic">☰</span>Profil<small>Atribut &amp; poin elemen</small></button>
-      <button type="button" data-open="exam"><span class="vn-ic">★</span>Ujian Chunin<small>3 babak naik rank</small></button>
+      <button type="button" data-open="exam"><span class="vn-ic">★</span>Ujian Rank<small>Genin → Chunin → Special Jonin</small></button>
       <button type="button" id="btn-daily"><span class="vn-ic">◈</span>Hadiah Harian<span class="vn-badge hidden" id="daily-badge">!</span><small>Login tiap hari</small></button>
     </nav>
     <div id="village-wrap">
@@ -823,7 +853,7 @@ textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf
       <p id="tip-text">Selamat datang di desa! Klik gedung untuk mulai — ambil misi pertamamu di <b>Mission Room</b>.</p>
       <div class="tip-actions">
         <button class="btn gold small" data-open="missions">Ambil Misi</button>
-        <button class="btn small" data-open="exam">Chunin Exam</button>
+        <button class="btn small" data-open="exam">Ujian Rank</button>
         <button class="btn blue small" data-open="pets">Pet</button>
         <button class="btn ghost small" data-open="talent">Talent / Secret</button>
       </div>
@@ -836,7 +866,7 @@ textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf
       <h2 id="battle-title">Battle</h2>
       <span class="chip" id="battle-reward"></span>
       <span class="spacer"></span>
-      <span class="vol-wrap">♪ <input type="range" id="vol-slider-battle" min="0" max="100" value="85" aria-label="Volume suara battle"></span>
+      <span class="vol-wrap" title="Volume efek suara">♪ <input type="range" id="vol-slider-battle" min="0" max="100" value="85" aria-label="Volume efek suara battle"></span><span class="vol-wrap music-wrap" title="Musik latar"><button class="icon-btn" id="btn-music-battle" title="Musik on/off" aria-label="Musik on/off" style="background:none;border:none;font-size:16px;cursor:pointer">♫</button><input type="range" id="music-slider-battle" min="0" max="100" value="60" aria-label="Volume musik battle"></span>
       <button id="btn-speed" type="button" title="Kecepatan battle 1x / 2x" aria-label="Ubah kecepatan battle">▶ 1x Speed</button>
     </div>
     <div id="arena">
@@ -847,6 +877,7 @@ textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf
       <div id="battle-announce" aria-live="polite"></div>
       <div id="combo-counter" aria-live="polite"></div>
       <div id="arena-flash"></div>
+      <div id="guardian-layer"></div>
       <div id="fighters"></div>
       <div id="fx-layer"></div>
     </div>
@@ -858,6 +889,7 @@ textarea.save-box{border:2.2px solid #a07c3c;border-radius:8px;background:#fffaf
     <div id="battle-dock">
       <div id="turn-banner" class="waiting"><span class="dot"></span><span id="turn-text">ATB terisi berdasarkan Agility…</span></div>
       <p class="dock-label">Aksi dasar &nbsp;·&nbsp; Jurus terpasang (tombol 1–8) &nbsp;·&nbsp; Klik musuh untuk memilih target</p>
+      <div id="special-wrap"><button type="button" id="btn-special" disabled title="Skill spesial kekkei genkai: panggil Avatar Roh Penjaga saat meter penuh (tombol S)">✦ Avatar Roh Penjaga</button><div id="special-meter" role="progressbar" aria-label="Meter skill spesial" aria-valuemin="0" aria-valuemax="100"><div id="special-fill"></div></div><span id="special-label">Meter 0%</span></div>
       <div class="dock-row">
         <div class="round-actions" id="action-row">
           <button class="round-btn rb-attack" data-act="attack" title="Serang (A) — serangan senjata, pulihkan 5% CP"><span class="ric">⚔</span><span class="rlb">Serang</span></button>
@@ -1048,7 +1080,7 @@ var TALENTS = [
 var TALENT_BY_ID = {}; TALENTS.forEach(function(t){ TALENT_BY_ID[t.id]=t; });
 function talentRank(s,id){ return (s && s.talents && s.talents[id]) || 0; }
 function talentSpent(s){ return TALENTS.reduce(function(n,t){ return n + talentRank(s,t.id)*t.cost; },0); }
-function talentTotal(s){ return Math.max(0,(s.level-1)) + ((s.examStage||0)>=3 ? 2 : 0); }
+function talentTotal(s){ return Math.max(0,(s.level-1)) + ((s.examStage||0)>=3 ? 2 : 0) + (s.joninExam ? 2 : 0); }
 function talentAvailable(s){ return Math.max(0, talentTotal(s) - talentSpent(s)); }
 
 /* Chunin Exam (Tahap 3): 3 babak berurutan. Babak 3 duel solo (party tidak
@@ -1070,6 +1102,13 @@ var EXAM = [
    enemies:[{name:"Raiden Sang Juara", el:"lightning", kind:"boss", gender:"male", hair:"#f5b921", outfit:"#2b3d6b", hp:540, dmg:29, agi:16, jutsu:["lightning_edge","thunder_strike"]},
             {name:"Raiju Liar", el:"lightning", kind:"beast", hp:165, dmg:22, agi:16, jutsu:["lightning_edge"]}]}
 ];
+/* Ujian Special Jonin (Tahap 7): rank ke-3 setelah Chunin. Duel solo vs boss
+   penjaga gerbang. Lulus = SPECIAL JONIN + Avatar Roh Tahap III + bonus stat. */
+var JONIN_EXAM = {id:"jonin_exam", jonin:true, grade:"EXAM", reqLvl:8, lvl:9, exp:1300, gold:2800, boss:true, solo:true,
+  name:"Ujian Special Jonin — Sang Penjaga Gerbang",
+  desc:"DUEL SOLO melawan Kagero, penjaga gerbang desa yang menguji calon Special Jonin, ditemani naga bayangannya. Party tidak ikut — hanya kamu, pet, dan Avatar Roh Penjagamu. Menang = SPECIAL JONIN!",
+  enemies:[{name:"Kagero Sang Penjaga", el:"lightning", kind:"boss", gender:"male", hair:"#e8eefc", outfit:"#241845", hp:1020, dmg:39, agi:16, jutsu:["static_chain","raijin_blade","thunder_strike"]},
+           {name:"Naga Bayangan", el:"wind", kind:"beast", hp:330, dmg:29, agi:15, jutsu:["shadow_shuriken","gale_slash"]}]};
 var HAIR_COLORS = ["#2b2b33","#7a4a2b","#e2483d","#f5b921","#f2a7c3","#2f9df4","#35b586","#e8eefc"];
 var OUTFIT_COLORS = ["#2f8fe0","#e2483d","#35b586","#8b5cf6","#f07d1c","#3a3f4a","#f2a7c3","#f5b921"];
 
@@ -1092,11 +1131,14 @@ function defaultSave(c){
     party:[], recruited:["shin"], cleared:{},
     examStage:0, pets:["mochi"], activePet:"mochi",
     petProgress:{mochi:{lv:1,exp:0}}, talents:{}, speed2x:false,
-    volume:.85, muted:false, lastDaily:"", dailyStreak:0, wins:0, losses:0, maxCombo:0
+    volume:.85, muted:false, musicVolume:.6, musicOn:true, joninExam:false, lastDaily:"", dailyStreak:0, wins:0, losses:0, maxCombo:0
   };
 }
 function expNeed(level){ return Math.round(55 * Math.pow(level, 1.55)); }
-function rankName(level){ if(G && (G.examStage||0)>=3) return level>=10 ? "JONIN" : "CHUNIN"; return "GENIN"; }
+function rankTier(s){ if(!s) return 0; if(s.joninExam) return 2; if((s.examStage||0)>=3) return 1; return 0; }
+function rankName(level){ var t = rankTier(G); return t>=2 ? "SPECIAL JONIN" : t>=1 ? "CHUNIN" : "GENIN"; }
+function specialTier(){ return rankTier(G) + 1; }  /* Avatar Roh Tahap I/II/III mengikuti rank */
+var SPECIAL_NAMES = ["", "Avatar Roh Penjaga", "Avatar Roh Penjaga: Armor Perang", "Avatar Roh Penjaga: Wujud Sempurna"];
 
 /* ---------------- AUTO-SAVE (localStorage) ----------------
    Setiap perubahan progres (karakter, level, EXP, gold, atribut,
@@ -1184,6 +1226,9 @@ function sanitizeSave(obj){
     speed2x: obj.speed2x === true,
     volume: Math.min(1, Math.max(0, isFinite(Number(obj.volume)) ? Number(obj.volume) : .85)),
     muted: obj.muted === true,
+    musicVolume: Math.min(1, Math.max(0, isFinite(Number(obj.musicVolume)) ? Number(obj.musicVolume) : .6)),
+    musicOn: obj.musicOn !== false,
+    joninExam: obj.joninExam === true,
     lastDaily: typeof obj.lastDaily === "string" ? obj.lastDaily.slice(0,10) : "",
     dailyStreak: num(obj.dailyStreak, 0, 0, 9999),
     wins: num(obj.wins, 0, 0, 999999),
@@ -1246,14 +1291,16 @@ function clearStoredSave(){
 function derived(s){
   var a = s.attrs, w = WEAPONS.filter(function(x){return x.id===s.weapon;})[0] || WEAPONS[0];
   var o = OUTFITS.filter(function(x){return x.id===s.outfitId;})[0] || OUTFITS[0];
+  var rt = rankTier(s);  /* bonus rank: Chunin +6% HP/CP & +3% dmg; Special Jonin +12%, +7% dmg, +2 Agi, +2% Crit */
+  var rankHp = 1 + rt*.06, rankDmg = rt*.03 + (rt>=2 ? .01 : 0);
   return {
-    maxHp: Math.round((100 + (s.level-1)*40 + a.earth*30) * (1 + talentRank(s,"vitality")*.08)),
-    maxCp: Math.round((100 + (s.level-1)*40 + a.water*30) * (1 + talentRank(s,"chakra")*.08)),
-    agility: 10 + (s.level-1) + a.wind + o.agi + talentRank(s,"swift"),
+    maxHp: Math.round((100 + (s.level-1)*40 + a.earth*30) * (1 + talentRank(s,"vitality")*.08) * rankHp),
+    maxCp: Math.round((100 + (s.level-1)*40 + a.water*30) * (1 + talentRank(s,"chakra")*.08) * rankHp),
+    agility: 10 + (s.level-1) + a.wind + o.agi + talentRank(s,"swift") + (rt>=2 ? 2 : 0),
     dodge: Math.min(.40, .02 + a.wind*.004 + talentRank(s,"swift")*.01),
-    crit: Math.min(.60, .05 + a.lightning*.004 + talentRank(s,"eagle")*.02),
+    crit: Math.min(.60, .05 + a.lightning*.004 + talentRank(s,"eagle")*.02 + (rt>=2 ? .02 : 0)),
     critDmg: 1.5 + a.lightning*.008,
-    dmgBonus: a.fire*.004 + talentRank(s,"power")*.04,
+    dmgBonus: a.fire*.004 + talentRank(s,"power")*.04 + rankDmg,
     weaponDmg: w.dmg + (s.level-1)*2,
     def: Math.min(.45, o.def + talentRank(s,"guard")*.03),
     accuracy: Math.min(.99, .94 + a.wind*.0015 + talentRank(s,"swift")*.005)
@@ -1275,7 +1322,8 @@ function toast(msg){
 /* ---------------- AUDIO (Web Audio, diperkeras Tahap 6) ----------------
    Master gain besar + compressor supaya tebasan/ledakan/petir nendang
    tanpa pecah. Volume diatur slider (0-100) + tombol mute. */
-var AC = null, masterGain = null;
+var AC = null, masterGain = null, musicGain = null;
+var musicOn = true, musicVolume = .6, musicMode = "village";
 function audio(){
   if(!AC){
     try{
@@ -1286,6 +1334,9 @@ function audio(){
       masterGain = AC.createGain();
       masterGain.gain.value = soundOn ? soundVolume * 1.9 : 0;
       masterGain.connect(comp); comp.connect(AC.destination);
+      musicGain = AC.createGain();
+      musicGain.gain.value = musicOn ? musicVolume * .55 : 0;
+      musicGain.connect(comp);
     }catch(e){ AC = null; }
   }
   if(AC && AC.state === "suspended") AC.resume();
@@ -1333,28 +1384,198 @@ function sfx(kind){
   if(!soundOn || soundVolume <= 0) return;
   switch(kind){
     case "click": tone(760,.07,"square",.05,980); noiseBurst(.05,3200,.03,0,1800,2); break;
-    case "select": tone(880,.09,"triangle",.07,1320); break;
-    case "slash": noiseBurst(.22,3400,.16,0,500,1.4); tone(1500,.16,"sawtooth",.05,280); break;
-    case "whoosh": noiseBurst(.34,900,.14,0,2600,.7); break;
-    case "hit": tone(150,.18,"square",.13,55); noiseBurst(.16,420,.15,0,120,.6); break;
-    case "crit": tone(1300,.11,"square",.09,2100); tone(190,.26,"sawtooth",.13,45,.04); noiseBurst(.3,900,.18,.02,140,.7); break;
-    case "miss": noiseBurst(.2,2400,.08,0,4200,2.4); tone(950,.18,"sine",.05,1500); break;
-    case "fire": noiseBurst(.55,620,.17,0,160,.5); tone(280,.45,"sawtooth",.08,80); tone(540,.34,"triangle",.06,130,.05); break;
-    case "explosion": noiseBurst(.8,300,.3,0,55,.4); tone(95,.7,"square",.16,34); tone(60,.9,"sine",.2,28,.03); break;
-    case "water": noiseBurst(.45,1500,.12,0,700,.8); tone(480,.38,"sine",.08,1150); tone(720,.3,"sine",.05,1400,.08); break;
-    case "wind": noiseBurst(.5,1100,.15,0,3000,.6); tone(680,.38,"triangle",.06,1700); break;
-    case "earth": tone(82,.5,"square",.16,36); noiseBurst(.55,240,.2,0,70,.5); break;
-    case "lightning": noiseBurst(.28,5200,.2,0,900,1.1); tone(1900,.14,"sawtooth",.08,380); tone(2600,.2,"square",.05,540,.06); tone(120,.34,"square",.1,48,.1); break;
-    case "heal": [523,659,784,1046,1319].forEach(function(f,i){ tone(f,.26,"sine",.075,null,i*.085); }); break;
-    case "charge": tone(210,.55,"sine",.09,960); tone(420,.5,"triangle",.05,1500,.06); noiseBurst(.5,1800,.05,0,3600,3); break;
+    case "select": tone(880,.09,"triangle",.07,1320); tone(1320,.12,"sine",.05,1760,.05); break;
+    case "slash": noiseBurst(.24,3800,.19,0,420,1.3); noiseBurst(.16,5200,.1,.03,900,2.2);
+      tone(1700,.18,"sawtooth",.055,260); tone(2900,.3,"sine",.028,2400,.02); break;
+    case "whoosh": noiseBurst(.36,800,.16,0,3000,.6); noiseBurst(.3,1600,.09,.05,4200,1.1); break;
+    case "hit": tone(150,.2,"square",.15,50); tone(72,.26,"sine",.17,38);
+      noiseBurst(.18,460,.17,0,110,.6); noiseBurst(.1,2400,.07,0,700,1.6); break;
+    case "crit": tone(1400,.12,"square",.1,2300); tone(190,.3,"sawtooth",.15,42,.04);
+      tone(64,.4,"sine",.2,30,.05); noiseBurst(.34,1000,.2,.02,120,.7); noiseBurst(.2,4200,.1,0,900,1.8); break;
+    case "miss": noiseBurst(.22,2600,.09,0,4600,2.4); tone(980,.18,"sine",.05,1580); break;
+    case "fire": noiseBurst(.6,680,.19,0,150,.5); noiseBurst(.45,1500,.11,.04,300,.8);
+      tone(280,.48,"sawtooth",.09,74); tone(560,.36,"triangle",.065,120,.05); tone(90,.5,"sine",.13,40,.02);
+      for(var i=0;i<5;i++) noiseBurst(.07,2600+Math.random()*1800,.055,.08+i*.09,900,2.4); break;
+    case "explosion": noiseBurst(.9,320,.34,0,48,.4); noiseBurst(.5,1200,.16,0,140,.7);
+      tone(95,.8,"square",.18,30); tone(56,1,"sine",.24,24,.03); tone(210,.4,"sawtooth",.08,52,.02); break;
+    case "water": noiseBurst(.5,1700,.14,0,620,.8); noiseBurst(.38,3200,.08,.05,1100,1.2);
+      tone(460,.42,"sine",.09,1180); tone(720,.34,"sine",.06,1460,.08); tone(340,.5,"triangle",.06,760,.12);
+      for(var j=0;j<4;j++) tone(600+j*180,.14,"sine",.04,980+j*220,.1+j*.09); break;
+    case "wind": noiseBurst(.55,1000,.17,0,3400,.55); noiseBurst(.45,2200,.1,.06,4800,1);
+      tone(660,.42,"triangle",.065,1820); tone(990,.36,"sine",.045,2100,.08); break;
+    case "earth": tone(78,.6,"square",.18,32); tone(48,.75,"sine",.22,26,.02);
+      noiseBurst(.65,260,.23,0,62,.5); noiseBurst(.3,900,.11,.05,180,.8);
+      for(var k=0;k<4;k++) noiseBurst(.09,1500+Math.random()*900,.07,.12+k*.11,300,1.6); break;
+    case "lightning": noiseBurst(.3,5600,.23,0,820,1.1); tone(2100,.15,"sawtooth",.09,340);
+      tone(2900,.22,"square",.055,500,.05); tone(118,.42,"square",.12,42,.1);
+      noiseBurst(.7,220,.15,.16,58,.45); tone(60,.8,"sine",.15,30,.18); break;
+    case "heal": [523,659,784,1046,1319,1568].forEach(function(f,i){ tone(f,.3,"sine",.08,null,i*.085); tone(f*2,.2,"sine",.025,null,i*.085); }); break;
+    case "charge": tone(210,.6,"sine",.1,1020); tone(420,.55,"triangle",.055,1620,.06);
+      tone(105,.6,"sawtooth",.05,510); noiseBurst(.55,1800,.06,0,3900,3); break;
     case "coin": tone(988,.1,"square",.07); tone(1319,.26,"square",.07,null,.09); break;
-    case "combo": tone(1046,.1,"square",.08,1568); tone(1568,.16,"square",.08,2093,.07); break;
-    case "ko": tone(320,.4,"sawtooth",.12,60); noiseBurst(.45,500,.16,0,90,.6); break;
-    case "levelup": [523,659,784,1046,1319,1568].forEach(function(f,i){ tone(f,.3,"square",.08,null,i*.1); }); noiseBurst(.6,4000,.05,.2,6000,2); break;
-    case "win": [392,523,659,784,1046].forEach(function(f,i){ tone(f,.38,"triangle",.1,null,i*.13); }); break;
-    case "lose": [392,330,262,196].forEach(function(f,i){ tone(f,.42,"triangle",.1,null,i*.17); }); break;
+    case "combo": tone(1046,.1,"square",.085,1568); tone(1568,.17,"square",.085,2093,.07); noiseBurst(.14,3800,.05,0,5200,2); break;
+    case "ko": tone(320,.45,"sawtooth",.13,54); tone(70,.5,"sine",.16,32,.03); noiseBurst(.5,520,.18,0,80,.6); break;
+    case "levelup": [523,659,784,1046,1319,1568].forEach(function(f,i){ tone(f,.32,"square",.085,null,i*.1); });
+      noiseBurst(.65,4200,.055,.2,6400,2); tone(262,.7,"triangle",.06,null,.1); break;
+    case "win": [392,523,659,784,1046,1319].forEach(function(f,i){ tone(f,.4,"triangle",.105,null,i*.13); tone(f/2,.4,"sine",.06,null,i*.13); }); break;
+    case "lose": [392,330,262,196].forEach(function(f,i){ tone(f,.45,"triangle",.1,null,i*.17); }); break;
     case "stun": tone(1050,.11,"square",.07,720); tone(1050,.11,"square",.07,720,.15); tone(1050,.14,"square",.06,640,.3); break;
+    case "meterfull": [784,1046,1319,1760].forEach(function(f,i){ tone(f,.22,"sine",.09,null,i*.07); });
+      noiseBurst(.4,4600,.05,.05,6800,2.4); break;
+    case "guardian": tone(52,1.3,"sine",.26,30); tone(98,1.1,"sawtooth",.1,65,.05);
+      tone(147,1,"sawtooth",.07,98,.12); tone(220,.9,"triangle",.06,147,.2);
+      noiseBurst(1.1,340,.2,0,70,.45); noiseBurst(.6,2400,.07,.1,5200,1.6);
+      tone(880,.7,"sine",.05,1320,.25); tone(1320,.6,"sine",.04,1760,.4); break;
+    case "guardianslash": noiseBurst(.5,4200,.24,0,300,1.1); tone(1900,.4,"sawtooth",.1,220);
+      tone(64,.7,"sine",.24,28,.06); noiseBurst(.8,300,.24,.05,52,.45); tone(3200,.5,"sine",.05,1800,.03); break;
   }
+}
+
+/* ---------------- MUSIK LATAR (komposisi orisinal ala anime ninja) ----------------
+   Taiko + petikan shamisen + suling + bass, disintesis Web Audio.
+   Melodi & pola orisinal (tangga nada in-sen), bukan lagu berhak cipta.
+   Desa: tempo santai 96. Battle: 156, taiko & riff jauh lebih galak. */
+var musicTimer = null, musicStep = 0, musicNextTime = 0;
+function mFreq(base, semi){ return base * Math.pow(2, semi/12); }
+function mNoise(t, dur, type, freq, vol, q, slideTo){
+  var ac = AC; if(!ac || !musicGain) return;
+  var len = Math.max(1, Math.floor(ac.sampleRate * dur));
+  var buf = ac.createBuffer(1, len, ac.sampleRate);
+  var data = buf.getChannelData(0);
+  for(var i=0;i<len;i++) data[i] = (Math.random()*2-1) * (1 - i/len);
+  var src = ac.createBufferSource(); src.buffer = buf;
+  var f = ac.createBiquadFilter(); f.type = type; f.frequency.setValueAtTime(freq, t); f.Q.value = q || .8;
+  if(slideTo) f.frequency.exponentialRampToValueAtTime(Math.max(40,slideTo), t+dur);
+  var g = ac.createGain();
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  src.connect(f); f.connect(g); g.connect(musicGain);
+  src.start(t);
+}
+function mTone(t, freq, dur, type, vol, slideTo){
+  var ac = AC; if(!ac || !musicGain) return null;
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(28,slideTo), t+dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t+dur+.03);
+  return o;
+}
+function taikoHit(t, vol, deep){
+  mTone(t, deep ? 148 : 196, deep ? .34 : .2, "sine", vol, deep ? 50 : 84);
+  mNoise(t, deep ? .22 : .12, "lowpass", deep ? 520 : 900, vol*.55, .6, 140);
+}
+function shamisenPluck(t, semi, vol){
+  var f = mFreq(293.66, semi);
+  mTone(t, f, .24, "triangle", vol);
+  mTone(t, f*2.003, .13, "square", vol*.32);
+  mNoise(t, .045, "highpass", 2600, vol*.5, 1);
+}
+function fluteNote(t, semi, dur, vol){
+  var ac = AC; if(!ac || !musicGain) return;
+  var f = mFreq(587.33, semi);
+  var o = ac.createOscillator(), g = ac.createGain();
+  o.type = "sine"; o.frequency.setValueAtTime(f, t);
+  var lfo = ac.createOscillator(), lg = ac.createGain();
+  lfo.frequency.value = 5.4; lg.gain.value = 0;
+  lg.gain.setValueAtTime(0, t);
+  lg.gain.linearRampToValueAtTime(f*.007, t + Math.min(.35, dur*.6));
+  lfo.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t+.07);
+  g.gain.setValueAtTime(vol, t + Math.max(.08, dur-.12));
+  g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t+dur+.03); lfo.start(t); lfo.stop(t+dur+.03);
+  mTone(t, f*2, dur*.8, "sine", vol*.16);
+  mNoise(t, dur*.7, "bandpass", 1900, vol*.12, 2.2);
+}
+function bassNote(t, semi, dur, vol){
+  var ac = AC; if(!ac || !musicGain) return;
+  var o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = "sawtooth"; o.frequency.value = mFreq(73.42, semi);
+  f.type = "lowpass"; f.frequency.value = 430; f.Q.value = 2.2;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+  o.connect(f); f.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t+dur+.03);
+}
+var MUSIC_VILLAGE_MELODY = [12,-1,10,-1,7,-1,10,-1, 15,-1,12,-1,10,-1,7,-1, 12,-1,15,-1,19,-1,15,12, 10,-1,7,-1,3,-1,0,-1];
+var MUSIC_VILLAGE_FLUTE  = {0:12, 8:15, 16:19, 24:12};
+var MUSIC_VILLAGE_ROOTS  = [0,-4,3,-2];
+var MUSIC_BATTLE_RIFF    = [0,0,12,0,3,0,12,0, 0,0,12,0,5,3,0,3, 0,0,12,0,10,0,12,0, 15,12,10,7,5,3,0,0];
+var MUSIC_BATTLE_ROOTS   = [0,0,-4,-2];
+function scheduleMusicStep(step, t){
+  var bar = Math.floor(step/8);
+  if(musicMode === "battle"){
+    var spb = 60/156/2;
+    shamisenPluck(t, MUSIC_BATTLE_RIFF[step], step%2 ? .085 : .115);
+    if(step%2===0) bassNote(t, MUSIC_BATTLE_ROOTS[bar] + (step%8===6 ? 12 : 0), spb*1.9, .16);
+    if([0,3,6,8,11,14,16,19,22,24,27,30].indexOf(step) >= 0)
+      taikoHit(t, step%8===0 ? .5 : .3, step%8===0);
+    if(step%8===4) taikoHit(t, .2, false);
+    mNoise(t, .05, "highpass", 6400, step%2 ? .028 : .014, .8);
+    if(step===0) fluteNote(t, 19, spb*7, .075);
+    if(step===16) fluteNote(t, 22, spb*7, .075);
+    if(step===24) fluteNote(t, 15, spb*7, .07);
+  } else {
+    var spb2 = 60/96/2;
+    var mel = MUSIC_VILLAGE_MELODY[step];
+    if(mel >= 0) shamisenPluck(t, mel, .11);
+    if(MUSIC_VILLAGE_FLUTE[step] != null) fluteNote(t, MUSIC_VILLAGE_FLUTE[step], spb2*7.4, .085);
+    if(step%8===0){ taikoHit(t, .34, true); bassNote(t, MUSIC_VILLAGE_ROOTS[bar], spb2*3.6, .15); }
+    if(step%8===4) bassNote(t, MUSIC_VILLAGE_ROOTS[bar]+7, spb2*3.2, .11);
+    if(step===14 || step===30) taikoHit(t, .16, false);
+    if(step%4===2) mNoise(t, .06, "highpass", 7000, .016, .8);
+  }
+}
+function musicTick(){
+  if(!AC || !musicOn) return;
+  var spb = 60/(musicMode === "battle" ? 156 : 96)/2;
+  while(musicNextTime < AC.currentTime + .15){
+    scheduleMusicStep(musicStep, musicNextTime);
+    musicStep = (musicStep + 1) % 32;
+    musicNextTime += spb;
+  }
+}
+function startMusic(mode){
+  if(mode) musicMode = mode;
+  var ac = audio();
+  if(!ac || !musicOn) return;
+  if(!musicTimer){
+    musicStep = 0;
+    musicNextTime = ac.currentTime + .07;
+    musicTimer = setInterval(musicTick, 40);
+  }
+  musicTick();
+}
+function setMusicMode(mode){
+  if(musicMode === mode && musicTimer) return;
+  musicMode = mode;
+  musicStep = 0;
+  if(AC) musicNextTime = Math.max(musicNextTime, AC.currentTime + .05);
+  if(AC && musicOn) startMusic(mode);
+}
+function applyMusicUI(){
+  if(musicGain && AC) musicGain.gain.setTargetAtTime(musicOn ? musicVolume * .55 : 0, AC.currentTime, .03);
+  ["music-slider","music-slider-battle"].forEach(function(id){
+    var el = document.getElementById(id);
+    if(el) el.value = Math.round(musicVolume * 100);
+  });
+  ["btn-music","btn-music-battle"].forEach(function(id){
+    var b = document.getElementById(id);
+    if(b){ b.textContent = musicOn ? "♫" : "✕"; b.style.opacity = musicOn ? "1" : ".55"; }
+  });
+  if(G){ G.musicVolume = musicVolume; G.musicOn = musicOn; }
+}
+function toggleMusic(){
+  musicOn = !musicOn;
+  if(musicOn){ audio(); startMusic(musicMode); }
+  else if(musicTimer){ clearInterval(musicTimer); musicTimer = null; }
+  applyMusicUI(); autosave();
+  toast(musicOn ? "Musik latar dinyalakan (volume " + Math.round(musicVolume*100) + "%)." : "Musik latar dimatikan.");
 }
 
 
@@ -1400,8 +1621,9 @@ function weaponGroup(id, x, y, rot, glowEl){
                    : [[0,"#ffffff"],[.38,"#d7e4f2"],[.72,"#93a9c4"],[1,"#e8f1fa"]];
     g += '<defs>' + gradDef(u, "blade", bladeStops, true)
        + '<filter id="' + u + 'blur" x="-60%" y="-20%" width="220%" height="140%"><feGaussianBlur stdDeviation="5"/></filter></defs>';
-    if(!glow && glowEl) g += '<path d="M0 -130 Q19 -66 13 6 L-13 6 Q-14 -68 0 -130Z" fill="' + glowEl + '" opacity=".34" filter="url(#' + u + 'blur)"/>';
-    if(glow) g += '<path d="M0 -128 Q18 -66 12 4 L-12 4 Q-13 -68 0 -128Z" fill="' + glow + '" opacity=".5" filter="url(#' + u + 'blur)"/>';
+    if(!glow && glowEl) g += '<path d="M0 -130 Q19 -66 13 6 L-13 6 Q-14 -68 0 -130Z" fill="' + glowEl + '" opacity=".52" filter="url(#' + u + 'blur)"/>';
+    if(glow) g += '<path d="M0 -128 Q18 -66 12 4 L-12 4 Q-13 -68 0 -128Z" fill="' + glow + '" opacity=".68" filter="url(#' + u + 'blur)"/>'
+       + '<path d="M-16 -104 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3Z M15 -52 l2.4 5.6 5.6 2.4 -5.6 2.4 -2.4 5.6 -2.4 -5.6 -5.6 -2.4 5.6 -2.4Z" fill="#ffffff" opacity=".9"/>';
     if(id === "dragon")
       g += '<path d="M0 -124 L11 -96 L4 -90 L14 -64 L6 -57 L13 -34 L7 -27 L9 0 L-7 0 L-6 -84 Q-4 -108 0 -124Z" fill="url(#' + u + 'blade)" stroke="' + OUTLINE + '" stroke-width="2.4" stroke-linejoin="round"/>'
          + '<path d="M0 -112 Q3 -60 1 -8" fill="none" stroke="#ffe9a8" stroke-width="2.6" stroke-linecap="round"/>'
@@ -1476,18 +1698,26 @@ function ninjaSVG(c){
     + gradDef(u,"gold",[[0,"#ffe9a8"],[.5,"#d9a441"],[1,"#8a5f14"]],true)
     + gradDef(u,"el",[[0,elLight],[.55,el],[1,elDark]])
     + gradDef(u,"wing",[[0,"#e6eef8"],[.38,shade(el,-4)],[.74,elDark],[1,shade(el,-78)]],true)
+    + '<radialGradient id="' + u + 'aura" cx=".5" cy=".55" r=".55"><stop offset="0" stop-color="' + elLight + '" stop-opacity=".5"/><stop offset=".62" stop-color="' + el + '" stop-opacity=".26"/><stop offset="1" stop-color="' + el + '" stop-opacity="0"/></radialGradient>'
     + '</defs>';
   if(c.shadow !== false) s += '<ellipse cx="104" cy="260" rx="58" ry="9" fill="rgba(24,14,6,.34)"/><ellipse cx="104" cy="258" rx="38" ry="6" fill="rgba(24,14,6,.3)"/>';
+  /* aura chakra elemen: pijar lembut + lidah api energi di belakang tubuh */
+  s += '<ellipse cx="104" cy="142" rx="86" ry="118" fill="url(#' + u + 'aura)"/>'
+     + '<path d="M48 250 Q26 168 50 104 Q58 150 68 120 Q60 66 88 30 Q92 80 106 50 Q114 96 128 56 Q138 104 150 66 Q158 122 152 170 Q166 138 168 112 Q182 190 156 250 Q104 266 48 250Z" fill="' + el + '" opacity=".22"/>'
+     + '<path d="M68 250 Q56 186 72 132 Q80 172 90 144 Q92 98 108 72 Q114 112 126 88 Q134 136 130 184 Q142 160 144 142 Q152 204 136 250 Q102 260 68 250Z" fill="' + elLight + '" opacity=".18"/>'
+     + '<g fill="' + elLight + '"><circle cx="46" cy="196" r="3.4" opacity=".8"/><circle cx="58" cy="140" r="2.6" opacity=".7"/><circle cx="164" cy="176" r="3.2" opacity=".8"/><circle cx="156" cy="112" r="2.4" opacity=".7"/><circle cx="74" cy="66" r="2.2" opacity=".6"/><circle cx="142" cy="52" r="2.6" opacity=".6"/></g>';
+  s += '<g transform="rotate(-3.5 104 252)">';
 
   /* ---- back item: sayap bilah berlapis (player/boss) ---- */
   if(c.back === "wings" || boss){
     var wingFill = boss ? "url(#" + u + "dark)" : "url(#" + u + "wing)";
-    [-26,-6,16].forEach(function(r, i){
-      s += '<g transform="rotate(' + r + ' 86 96)"><path d="M86 96 Q44 66 12 ' + (34 + i * 8) + ' Q30 84 62 108 Q76 106 86 96Z" fill="' + wingFill + '" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
-         + '<path d="M82 96 Q48 74 24 ' + (46 + i * 8) + '" fill="none" stroke="' + (boss ? "#d9a441" : "#ffffff") + '" stroke-width="2" opacity=".75"/></g>';
+    [-34,-16,2,20].forEach(function(r, i){
+      s += '<g transform="rotate(' + r + ' 86 96)"><path d="M86 96 Q38 60 2 ' + (26 + i * 9) + ' Q24 86 60 112 Q76 108 86 96Z" fill="' + wingFill + '" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+         + '<path d="M82 96 Q42 70 14 ' + (40 + i * 9) + '" fill="none" stroke="' + (boss ? "#d9a441" : "#ffffff") + '" stroke-width="2.2" opacity=".8"/></g>';
     });
-    [18, 38].forEach(function(r){
-      s += '<g transform="rotate(' + r + ' 128 96)"><path d="M128 96 Q158 66 186 52 Q172 92 140 108 Q132 104 128 96Z" fill="' + wingFill + '" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round" opacity=".92"/></g>';
+    [10, 30, 48].forEach(function(r, i){
+      s += '<g transform="rotate(' + r + ' 128 96)"><path d="M128 96 Q164 60 198 ' + (42 + i * 8) + ' Q180 94 142 112 Q132 106 128 96Z" fill="' + wingFill + '" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round" opacity=".94"/>'
+         + '<path d="M132 96 Q162 72 188 ' + (54 + i * 8) + '" fill="none" stroke="' + (boss ? "#d9a441" : "#ffffff") + '" stroke-width="2" opacity=".7"/></g>';
     });
     s += '<circle cx="104" cy="98" r="9" fill="url(#' + u + 'gold)" stroke="' + O + '" stroke-width="2.3"/><circle cx="104" cy="98" r="4" fill="' + el + '"/>';
   }
@@ -1507,31 +1737,32 @@ function ninjaSVG(c){
     s += '<path d="M78 30 Q104 8 130 30 Q138 52 130 74 L118 62 Q124 36 104 28 Q84 36 88 64 L76 74 Q70 50 78 30Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>';
 
   /* ---- kaki belakang ---- */
-  s += '<path d="M86 144 L64 190 L54 238 L74 242 L86 198 L104 156Z" fill="url(#' + u + 'pants)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
-     + '<path d="M78 162 L66 192" stroke="rgba(255,255,255,.28)" stroke-width="4" stroke-linecap="round"/>'
-     + '<path d="M58 206 L76 210 L74 240 L54 238Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
-     + '<path d="M57 218 h18 M56 230 h18" stroke="' + O + '" stroke-width="1.8" opacity=".55"/>'
-     + '<path d="M46 242 L78 240 L86 252 L42 254 Q40 246 46 242Z" fill="#2c2118" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
-     + '<path d="M52 244 l8 -6 M64 243 l7 -6" stroke="' + skin + '" stroke-width="3.4" stroke-linecap="round"/>';
+  s += '<path d="M88 144 L52 186 L34 234 L56 242 L72 198 L104 156Z" fill="url(#' + u + 'pants)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M76 160 L56 190" stroke="rgba(255,255,255,.3)" stroke-width="4.4" stroke-linecap="round"/>'
+     + '<path d="M42 202 L62 208 L56 240 L34 234Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M40 216 l20 5 M37 228 l20 5" stroke="' + O + '" stroke-width="1.8" opacity=".55"/>'
+     + '<path d="M24 240 L58 240 L68 254 L20 256 Q18 246 24 240Z" fill="#2c2118" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M30 243 l9 -7 M44 243 l8 -7" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/>';
   /* ---- kaki depan ---- */
-  s += '<path d="M110 146 L132 192 L140 240 L160 238 L150 188 L132 148Z" fill="url(#' + u + 'pants)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
-     + '<path d="M122 164 L136 194" stroke="rgba(255,255,255,.3)" stroke-width="4.4" stroke-linecap="round"/>'
-     + '<path d="M136 202 L154 198 L160 238 L140 240Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
-     + '<path d="M138 214 h18 M140 227 h18" stroke="' + O + '" stroke-width="1.8" opacity=".55"/>'
-     + '<circle cx="147" cy="208" r="2.6" fill="url(#' + u + 'gold)"/>'
-     + '<path d="M134 240 L168 238 L178 251 L132 253 Q130 245 134 240Z" fill="#2c2118" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
-     + '<path d="M142 241 l9 -7 M155 240 l8 -6" stroke="' + skin + '" stroke-width="3.4" stroke-linecap="round"/>';
+  s += '<path d="M108 146 L146 182 L152 238 L174 236 L162 176 L132 148Z" fill="url(#' + u + 'pants)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M124 162 L146 188" stroke="rgba(255,255,255,.32)" stroke-width="4.6" stroke-linecap="round"/>'
+     + '<path d="M148 196 L168 190 L174 236 L152 238Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M150 210 l20 -5 M152 224 l20 -5" stroke="' + O + '" stroke-width="1.8" opacity=".55"/>'
+     + '<circle cx="159" cy="202" r="2.8" fill="url(#' + u + 'gold)"/>'
+     + '<path d="M146 238 L184 236 L196 250 L144 253 Q142 243 146 238Z" fill="#2c2118" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M156 240 l10 -8 M170 239 l9 -7" stroke="' + skin + '" stroke-width="3.6" stroke-linecap="round"/>';
   /* perban paha + kantong kunai */
   s += '<path d="M116 168 l20 5 M114 178 l20 5" stroke="#e8dcc0" stroke-width="5" stroke-linecap="round"/>'
      + '<rect x="126" y="176" width="17" height="21" rx="3.4" fill="#4a3220" stroke="' + O + '" stroke-width="2.3"/>'
      + '<path d="M130 176 l4 -10 l5 10" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="1.9"/>';
 
   /* ---- lengan belakang ---- */
-  s += '<path d="M72 92 L50 126 L44 152 L60 158 L70 132 L84 104Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
-     + '<path d="M48 128 L62 134 L58 156 L44 152Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
-     + '<path d="M46 138 h15 M45 147 h14" stroke="' + O + '" stroke-width="1.7" opacity=".5"/>'
-     + '<path d="M44 154 Q40 168 50 172 Q62 174 62 162 L60 154Z" fill="url(#' + u + 'skin)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
-     + '<path d="M47 164 q6 4 12 1" fill="none" stroke="' + skinDark + '" stroke-width="2" stroke-linecap="round"/>';
+  s += '<path d="M74 92 L44 118 L52 146 L70 140 L66 122 L88 104Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M46 122 L64 116 L70 140 L52 146Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M50 128 l16 -5 M54 138 l15 -5" stroke="' + O + '" stroke-width="1.7" opacity=".5"/>'
+     + '<circle cx="62" cy="150" r="11.5" fill="#2c2118" stroke="' + O + '" stroke-width="2.4"/>'
+     + '<path d="M54 144 q8 -5 16 0 M53 152 q9 5 18 0" fill="none" stroke="' + elLight + '" stroke-width="2.2" stroke-linecap="round"/>'
+     + '<rect x="56" y="140" width="13" height="8" rx="2.4" transform="rotate(-18 62 144)" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2"/>';
 
   /* ---- torso: gi + armor lamelar berlapis ---- */
   s += '<path d="M66 88 Q104 74 142 90 L134 148 Q104 160 76 148 Q62 118 66 88Z" fill="url(#' + u + 'main)" stroke="' + O + '" stroke-width="2.6" stroke-linejoin="round"/>'
@@ -1553,7 +1784,7 @@ function ninjaSVG(c){
     s += '<path d="M74 104 Q104 94 134 105" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="2.6" stroke-linecap="round"/>';
   }
   /* pelindung bahu berlapis */
-  var pw = brute ? 1.22 : 1;
+  var pw = brute ? 1.5 : 1.3;
   s += '<g transform="translate(70,90) scale(' + pw + ')"><path d="M-16 6 Q-14 -14 6 -16 Q20 -8 16 8 Q0 14 -16 6Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
      + '<path d="M-15 8 Q0 15 15 9 L13 19 Q0 24 -13 18Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
      + '<path d="M-12 -4 Q2 -10 13 -3" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2.6" stroke-linecap="round"/></g>'
@@ -1566,7 +1797,8 @@ function ninjaSVG(c){
   s += '<path d="M74 142 Q104 154 134 144 L134 158 Q104 168 74 157Z" fill="#33241a" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
      + '<path d="M76 148 Q104 158 132 150" fill="none" stroke="#d9a441" stroke-width="2.2"/>'
      + '<rect x="98" y="146" width="17" height="15" rx="3" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.3"/>'
-     + '<path d="M114 158 Q126 176 122 196 L110 192 Q112 174 106 161Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>';
+     + '<g class="belt-tail"><path d="M114 158 Q128 178 124 200 L111 195 Q113 176 106 161Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
+     + '<path d="M118 172 Q122 186 120 196" fill="none" stroke="' + elLight + '" stroke-width="2.2" stroke-linecap="round"/></g>';
   /* tassets: flap armor pinggul berlapis */
   [[76,156],[94,160],[112,159]].forEach(function(p){
     s += '<path d="M' + p[0] + ' ' + p[1] + ' h19 l3 24 q-12 6 -25 0Z" fill="url(#' + u + 'dark)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
@@ -1574,25 +1806,51 @@ function ninjaSVG(c){
   });
   /* syal / kerah elemen */
   s += '<path d="M78 80 Q104 92 130 81 L127 94 Q104 104 81 93Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
-     + '<path d="M80 88 Q62 94 54 112 L68 116 Q72 102 82 95Z" fill="' + elDark + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>';
+     + '<g class="scarf-tail"><path d="M80 88 Q58 92 44 114 L60 120 Q66 102 82 95Z" fill="' + elDark + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
+     + '<path d="M62 102 Q54 108 50 114" fill="none" stroke="' + elLight + '" stroke-width="2.2" stroke-linecap="round"/></g>';
 
   /* ---- senjata + lengan depan ---- */
   var wRot = {katana:22,chakra:22,dragon:22,storm:22,chakra_blade:22,dragon_fang:22,storm_saber:22,tanto:28}[c.weapon] || 36;
-  s += weaponGroup(c.weapon || "kunai", 160, 140, wRot, el);
-  s += '<path d="M134 96 L158 122 L166 146 L150 152 L138 128 L124 108Z" fill="url(#' + u + 'main)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
-     + '<path d="M146 124 L162 118 L168 144 L152 150Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
-     + '<path d="M150 130 l13 -5 M153 140 l13 -5" stroke="' + O + '" stroke-width="1.7" opacity=".5"/>'
-     + '<circle cx="162" cy="142" r="9" fill="url(#' + u + 'skin)" stroke="' + O + '" stroke-width="2.3"/>'
-     + '<path d="M155 137 q7 6 14 2 M156 145 q6 4 12 0" fill="none" stroke="' + skinDark + '" stroke-width="2" stroke-linecap="round"/>';
+  s += '<g transform="translate(172,112) scale(1.55) translate(-172,-112)">'
+     + weaponGroup(c.weapon || "kunai", 172, 112, wRot, el) + '</g>';
+  s += '<path d="M132 94 L162 104 L178 122 L164 136 L146 120 L122 108Z" fill="url(#' + u + 'main)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M152 106 L170 100 L180 122 L162 130Z" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+     + '<path d="M157 112 l15 -5 M161 122 l14 -5" stroke="' + O + '" stroke-width="1.7" opacity=".5"/>'
+     + '<circle cx="172" cy="114" r="11" fill="#2c2118" stroke="' + O + '" stroke-width="2.4"/>'
+     + '<path d="M164 108 q8 -5 16 0 M163 117 q9 5 18 0" fill="none" stroke="' + elLight + '" stroke-width="2.2" stroke-linecap="round"/>'
+     + '<rect x="166" y="103" width="13" height="8" rx="2.4" transform="rotate(24 172 107)" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2"/>';
+
+  /* ---- detail Tahap 7: selempang, emblem dada, sarung tangan, rim light ---- */
+  s += '<path d="M76 96 L132 140 L124 150 L70 108Z" fill="#33241a" opacity=".88"/>'
+     + '<path d="M76 96 L132 140" stroke="#d9a441" stroke-width="2.2"/>'
+     + '<rect x="98" y="114" width="15" height="12" rx="2.6" transform="rotate(38 105 120)" fill="url(#' + u + 'gold)" stroke="' + O + '" stroke-width="2"/>'
+     + '<circle cx="104" cy="103" r="8.6" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.3"/>'
+     + '<circle cx="104" cy="103" r="4.6" fill="none" stroke="#fff6df" stroke-width="1.9"/>'
+     + '<circle cx="104" cy="103" r="1.7" fill="#fff6df"/>'
+     + '<path d="M70 92 Q66 118 74 144" fill="none" stroke="#bfe9ff" stroke-width="3" stroke-linecap="round" opacity=".55"/>'
+     + '<path d="M140 94 Q146 118 138 142" fill="none" stroke="' + elLight + '" stroke-width="3.2" stroke-linecap="round" opacity=".85"/>'
+     + '<path d="M136 150 L150 192" fill="none" stroke="' + elLight + '" stroke-width="2.6" stroke-linecap="round" opacity=".6"/>'
+     + '<path d="M62 196 L74 198 M60 226 h15 M140 196 l13 -3 M141 226 h16" stroke="rgba(255,255,255,.55)" stroke-width="2.2" stroke-linecap="round"/>'
+     + '<circle cx="66" cy="213" r="2.2" fill="url(#' + u + 'gold)"/><circle cx="148" cy="213" r="2.2" fill="url(#' + u + 'gold)"/>'
+     + '<path d="M158 112 l15 -5 M162 123 l14 -5" stroke="#2c2118" stroke-width="3" stroke-linecap="round" opacity=".75"/>'
+     + '<path d="M78 92 Q104 82 130 93 L122 118 Q104 108 86 117Z" fill="url(#' + u + 'metal)" opacity=".92" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M86 96 Q104 89 122 97" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>'
+     + '<path d="M92 126 h24 M94 136 h20" stroke="rgba(0,0,0,.4)" stroke-width="2.6" stroke-linecap="round"/>'
+     + '<ellipse cx="58" cy="192" rx="13" ry="15" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.4"/>'
+     + '<ellipse cx="156" cy="186" rx="14" ry="16" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.4"/>'
+     + '<circle cx="58" cy="192" r="4" fill="url(#' + u + 'gold)"/><circle cx="156" cy="186" r="4.2" fill="url(#' + u + 'gold)"/>'
+     + '<path d="M16 256 L70 254 L76 264 L12 266 Q10 258 16 256Z M140 253 L198 250 L204 261 L138 263 Q136 255 140 253Z" fill="#1f150e" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>';
 
   /* ---- leher + kepala proporsi dewasa ---- */
-  s += '<g transform="translate(106,60) scale(1.03) translate(-106,-60)">';
+  s += '<g transform="translate(106,62) rotate(-4) scale(1.13) translate(-106,-62)">';
   s += '<path d="M96 66 h17 l2 18 q-11 6 -21 0Z" fill="' + skinDark + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>';
   s += '<path d="M84 30 Q104 16 122 28 Q131 38 130 50 L137 60 Q132 64 132 68 Q130 80 118 86 Q102 91 91 81 Q82 70 82 50 Q82 37 84 30Z" fill="url(#' + u + 'skin)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
      + '<path d="M84 32 Q80 54 86 72 Q90 82 98 86 Q88 74 86 52 Q85 40 84 32Z" fill="' + skinDark + '" opacity=".45"/>'
      + '<ellipse cx="92" cy="58" rx="4.6" ry="7" fill="' + skin + '" stroke="' + O + '" stroke-width="2"/>'
      + '<path d="M91 54 q3 4 0 8" fill="none" stroke="' + skinDark + '" stroke-width="1.8" stroke-linecap="round"/>'
      + '<path d="M104 68 Q112 74 112 80" fill="none" stroke="' + skinDark + '" stroke-width="1.8" opacity=".6"/>';
+  s += '<path d="M92 80 Q104 88 118 86 Q106 91 96 86Z" fill="' + skinDark + '" opacity=".5"/>'
+     + '<path d="M124 44 Q131 56 130 68" fill="none" stroke="#fff3df" stroke-width="2.6" stroke-linecap="round" opacity=".75"/>';
   if(rogue || boss)
     s += '<path d="M84 64 Q108 76 132 66 Q132 82 118 88 Q96 92 86 79Z" fill="#232c40" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
        + '<path d="M90 72 h36 M94 79 h30" stroke="#46587c" stroke-width="2.2" stroke-linecap="round"/>';
@@ -1604,14 +1862,17 @@ function ninjaSVG(c){
        + '<path d="M84 30 Q106 16 128 30" fill="none" stroke="#6e5232" stroke-width="2.4"/>'
        + '<circle cx="70" cy="96" r="5.4" fill="#8a6a45" stroke="' + O + '" stroke-width="2.2"/><circle cx="140" cy="98" r="5.4" fill="#8a6a45" stroke="' + O + '" stroke-width="2.2"/>';
   } else {
-    s += '<path d="M104 55 Q114 47 126 53 Q120 61 109 60 Q104 59 104 55Z" fill="#ffffff" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
-       + '<circle cx="116" cy="54" r="4.6" fill="' + el + '"/><circle cx="116" cy="54" r="2.3" fill="#14141a"/><circle cx="117.7" cy="52.2" r="1.4" fill="#fff"/>'
-       + '<path d="M102 53 Q114 44 128 51" fill="none" stroke="' + O + '" stroke-width="3.6" stroke-linecap="round"/>'
+    s += '<path d="M102 56 Q114 45 128 52 Q121 62 108 61 Q102 60 102 56Z" fill="#ffffff" stroke="' + O + '" stroke-width="2.3" stroke-linejoin="round"/>'
+       + '<circle cx="116" cy="54" r="4.9" fill="' + el + '"/><circle cx="116" cy="54" r="4.9" fill="none" stroke="' + elDark + '" stroke-width="1.5"/>'
+       + '<circle cx="116" cy="54" r="2.4" fill="#14141a"/><circle cx="117.8" cy="52.1" r="1.5" fill="#fff"/><circle cx="114.2" cy="56.2" r="0.85" fill="#fff" opacity=".9"/>'
+       + '<path d="M106 59 Q114 62 123 59" fill="none" stroke="' + O + '" stroke-width="1.7" stroke-linecap="round" opacity=".75"/>'
+       + '<path d="M100 54 Q114 42 130 50" fill="none" stroke="' + O + '" stroke-width="4.4" stroke-linecap="round"/>'
        + (female ? '<path d="M126 51 l6 -4 M122 47 l4 -6" stroke="' + O + '" stroke-width="2.4" stroke-linecap="round"/>' : '')
-       + '<path d="M102 43 Q115 37 127 42" fill="none" stroke="' + hairDark + '" stroke-width="3.8" stroke-linecap="round"/>'
+       + '<path d="M100 41 Q115 34 129 41" fill="none" stroke="' + hairDark + '" stroke-width="4.6" stroke-linecap="round"/>'
        + '<path d="M128 63 q4 3 0 6" fill="none" stroke="' + skinDark + '" stroke-width="2.1" stroke-linecap="round"/>';
     if(!rogue && !boss)
-      s += '<path d="M112 78 Q120 81 127 77" fill="none" stroke="#9a5a40" stroke-width="2.5" stroke-linecap="round"/>';
+      s += '<path d="M110 77 Q120 82 129 75" fill="none" stroke="#8c4a34" stroke-width="3" stroke-linecap="round"/>'
+         + '<path d="M104 66 Q110 72 108 78" fill="none" stroke="' + skinDark + '" stroke-width="2" stroke-linecap="round" opacity=".7"/>';
     if(female) s += '<ellipse cx="104" cy="68" rx="5.6" ry="3.2" fill="#e8909c" opacity=".55"/>';
     if(brute) s += '<path d="M106 60 l9 13" stroke="#b96a52" stroke-width="2.7" stroke-linecap="round"/>'
                   + '<path d="M96 80 Q112 90 126 80 Q120 90 108 90 Q98 88 96 80Z" fill="' + hairDark + '" opacity=".5"/>';
@@ -1619,6 +1880,8 @@ function ninjaSVG(c){
     s += '<path d="M80 46 L64 18 L84 28 L80 4 L98 22 L106 0 L112 20 L128 4 L126 24 L142 14 L130 32 Q136 24 132 42 '
        + 'Q124 28 110 30 L116 42 Q102 30 90 36 L94 48 Q84 38 80 46Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
        + '<path d="M86 24 L94 36 M106 14 L110 28 M122 18 L120 30 M76 34 L86 42" stroke="' + hairLight + '" stroke-width="2.7" stroke-linecap="round" opacity=".9"/>'
+       + '<path d="M92 16 L98 30 M114 10 L116 24 M130 22 L126 32 M70 26 L80 38" stroke="' + hairLight + '" stroke-width="1.9" stroke-linecap="round" opacity=".65"/>'
+       + '<path d="M84 30 Q98 22 114 24 Q126 26 132 34" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" opacity=".4"/>'
        + '<path d="M82 42 Q94 32 108 33" fill="none" stroke="' + hairDark + '" stroke-width="3" stroke-linecap="round" opacity=".7"/>'
        + '<path d="M82 44 Q78 58 82 70 L88 62 Q86 50 88 42Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.1" stroke-linejoin="round"/>';
   }
@@ -1627,13 +1890,24 @@ function ninjaSVG(c){
        + '<path d="M124 16 Q136 -2 152 2 Q136 8 132 24Z" fill="#3a3f4a" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
        + '<path d="M92 24 Q106 14 120 24 L116 34 Q106 27 96 34Z" fill="url(#' + u + 'gold)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>';
   /* ikat kepala + plat logam + ekor berkibar */
-  s += '<g class="band-tail"><path d="M84 38 Q56 38 40 56 Q58 56 68 48 Q56 62 48 78 Q70 66 84 52Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/></g>'
+  s += '<g class="band-tail"><path d="M84 38 Q50 34 28 56 Q50 58 64 48 Q48 64 38 86 Q66 70 84 52Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+     + '<path d="M84 46 Q58 50 44 70 Q62 68 72 60 Q62 76 58 92 Q76 76 86 58Z" fill="' + elDark + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/></g>'
      + '<path d="M82 34 Q106 24 130 34 L128 47 Q106 38 84 47Z" fill="url(#' + u + 'el)" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
      + '<path d="M84 39 Q106 31 128 39" fill="none" stroke="' + elLight + '" stroke-width="2.6" stroke-linecap="round"/>'
      + '<g transform="translate(112,35) rotate(5)"><rect x="-16" y="-8.5" width="32" height="17" rx="3.4" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3"/>'
      + '<path d="M5 0 a5 5 0 1 1 -5 -5 a3.4 3.4 0 1 0 3.4 3.4" fill="none" stroke="#46587c" stroke-width="2.1" stroke-linecap="round"/>'
      + '<circle cx="-12" cy="0" r="1.7" fill="#64769c"/><circle cx="12" cy="0" r="1.7" fill="#64769c"/></g>';
-  s += '</g></svg>';
+  if(!puppet){
+    /* spike rambut raksasa menyapu ke belakang + jambul depan, membingkai plat logam */
+    s += '<path d="M88 34 L52 6 L78 30 L66 -12 L94 20 L98 -16 L112 16 L128 -12 L130 20 L152 -2 L138 28 L162 18 L140 40 '
+       + 'Q146 30 140 46 L128 34 Q132 24 122 28 L124 38 Q112 28 100 32 L104 42 Q92 32 86 44Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.6" stroke-linejoin="round"/>'
+       + '<path d="M76 14 L90 30 M102 2 L106 22 M126 2 L126 22 M142 14 L134 30 M64 24 L80 36" stroke="' + hairLight + '" stroke-width="2.8" stroke-linecap="round" opacity=".95"/>'
+       + '<path d="M84 40 Q72 52 74 68 L84 58 Q82 48 88 42Z M134 42 Q142 54 138 68 L130 56 Q132 47 128 40Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>';
+    if(female)
+      s += '<path d="M86 30 Q54 44 50 104 Q52 158 36 196 Q66 188 78 146 Q88 92 92 44Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.6" stroke-linejoin="round"/>'
+         + '<path d="M70 56 Q60 116 62 168 M82 48 Q74 104 76 146" fill="none" stroke="' + hairLight + '" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>';
+  }
+  s += '</g></g></svg>';
   return s;
 }
 
@@ -1674,7 +1948,8 @@ function avatarSVG(c){
        + '<path d="M44 75 h32" stroke="#46587c" stroke-width="2.2" stroke-linecap="round"/>';
   s += '<path d="M40 59 Q47 52 55 58 Q49 64 42 62Z" fill="#fff" stroke="' + O + '" stroke-width="2.1"/>'
      + '<path d="M65 58 Q73 52 80 59 Q78 62 71 64 Q66 63 65 58Z" fill="#fff" stroke="' + O + '" stroke-width="2.1"/>'
-     + '<circle cx="48" cy="58" r="3.6" fill="' + el + '"/><circle cx="72" cy="58" r="3.6" fill="' + el + '"/>'
+     + '<circle cx="48" cy="58" r="3.9" fill="' + el + '"/><circle cx="72" cy="58" r="3.9" fill="' + el + '"/>'
+     + '<circle cx="48" cy="58" r="3.9" fill="none" stroke="' + shade(el,-52) + '" stroke-width="1.3"/><circle cx="72" cy="58" r="3.9" fill="none" stroke="' + shade(el,-52) + '" stroke-width="1.3"/>'
      + '<circle cx="48" cy="58" r="1.8" fill="#14141a"/><circle cx="72" cy="58" r="1.8" fill="#14141a"/>'
      + '<circle cx="49.3" cy="56.6" r="1.1" fill="#fff"/><circle cx="73.3" cy="56.6" r="1.1" fill="#fff"/>'
      + '<path d="M39 57 Q47 49 56 56 M64 56 Q73 49 81 57" fill="none" stroke="' + O + '" stroke-width="3.2" stroke-linecap="round"/>'
@@ -1686,12 +1961,17 @@ function avatarSVG(c){
   s += '<path d="M32 46 L24 16 L40 28 L40 6 L52 24 L60 2 L67 22 L80 8 L80 28 L96 18 L88 46 '
      + 'Q80 30 68 32 L73 43 Q60 30 48 36 L52 46 Q40 34 32 46Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
      + '<path d="M44 20 L50 32 M61 14 L63 28 M77 20 L75 32" stroke="' + hairLight + '" stroke-width="2.6" stroke-linecap="round"/>'
+     + '<path d="M50 12 L54 26 M69 12 L68 26 M84 26 L80 36 M36 26 L42 36" stroke="' + hairLight + '" stroke-width="1.8" stroke-linecap="round" opacity=".65"/>'
+     + '<path d="M86 34 Q92 58 84 80" fill="none" stroke="' + shade(el,46) + '" stroke-width="3" stroke-linecap="round" opacity=".8"/>'
+     + '<path d="M34 36 Q29 58 36 78" fill="none" stroke="#bfe9ff" stroke-width="2.6" stroke-linecap="round" opacity=".55"/>'
      + '<path d="M34 40 Q60 30 86 40 L84 51 Q60 42 36 51Z" fill="' + el + '" stroke="' + O + '" stroke-width="2.4"/>'
      + '<g transform="translate(60,41)"><rect x="-15" y="-8" width="30" height="16" rx="3.2" fill="url(#' + u + 'metal)" stroke="' + O + '" stroke-width="2.3"/>'
      + '<path d="M5 0 a5 5 0 1 1 -5 -5 a3.4 3.4 0 1 0 3.4 3.4" fill="none" stroke="#46587c" stroke-width="2" stroke-linecap="round"/></g>';
+  s += '<path d="M36 38 L16 8 L38 26 L36 -6 L52 20 L60 -10 L68 18 L84 -4 L82 24 L102 10 L90 36 Q94 28 90 44 L80 34 Q82 26 72 30 L74 40 Q60 28 48 34 L52 44 Q40 32 34 44Z" fill="url(#' + u + 'hair)" stroke="' + O + '" stroke-width="2.5" stroke-linejoin="round"/>'
+     + '<path d="M40 14 L48 28 M60 4 L62 24 M80 12 L76 28" stroke="' + hairLight + '" stroke-width="2.6" stroke-linecap="round"/>';
   if(c.kind === "boss")
-    s += '<path d="M38 22 Q26 4 12 6 Q26 12 30 28Z" fill="#3a3f4a" stroke="' + O + '" stroke-width="2.3"/>'
-       + '<path d="M82 22 Q94 4 108 6 Q94 12 90 28Z" fill="#3a3f4a" stroke="' + O + '" stroke-width="2.3"/>';
+    s += '<path d="M38 22 Q22 0 4 2 Q22 10 28 30Z" fill="#3a3f4a" stroke="' + O + '" stroke-width="2.3"/>'
+       + '<path d="M82 22 Q98 0 116 2 Q98 10 92 30Z" fill="#3a3f4a" stroke="' + O + '" stroke-width="2.3"/>';
   return s + '</svg>';
 }
 
@@ -1722,6 +2002,12 @@ function beastSVG(el){
     + '<path d="M124 43 Q137 37 149 42" fill="none" stroke="' + O + '" stroke-width="3.6" stroke-linecap="round"/>'
     + '<path d="M104 44 Q119 58 115 85 L100 81 Q107 60 98 48Z" fill="' + c + '" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
     + '<circle cx="108" cy="66" r="6" fill="#d9a441" stroke="' + O + '" stroke-width="2.1"/><circle cx="108" cy="66" r="2.6" fill="' + c + '"/>'
+    + '<path d="M60 20 L64 32 M82 18 L84 32 M104 22 L103 36" stroke="' + c + '" stroke-width="3.4" stroke-linecap="round" opacity=".9"/>'
+    + '<path d="M122 58 l10 12" stroke="#e8a7a0" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<path d="M44 44 Q76 30 112 38" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".35"/>'
+    + '<path d="M48 40 L40 12 L58 32 L66 4 L78 30 L94 8 L100 36 Q74 24 48 40Z" fill="' + c + '" opacity=".85" stroke="' + O + '" stroke-width="2.4" stroke-linejoin="round"/>'
+    + '<path d="M138 66 l7 20 l9 -17 M156 68 l5 16 l8 -14" fill="#ffffff" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"/>'
+    + '<path d="M38 120 l-8 8 M52 122 l-6 8 M118 120 l-6 8 M148 112 l-4 9" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>'
     + '</svg>';
 }
 
@@ -1761,7 +2047,12 @@ function petSVG(pet){
       + '<circle cx="113.4" cy="58.4" r="1.1" fill="#fff"/>'
       + '<ellipse cx="98" cy="76" rx="5.4" ry="3.6" fill="#f7bcd2" opacity=".9"/>'
       + '<path d="M88 84 q14 8 28 2 l-2 9 q-14 5 -26 -2Z" fill="'+ac+'" stroke="'+OUTLINE+'" stroke-width="2.6"/>'
-      + '<circle cx="103" cy="95" r="5.4" fill="#f5b921" stroke="'+OUTLINE+'" stroke-width="2.2"/>';
+      + '<circle cx="103" cy="95" r="5.4" fill="#f5b921" stroke="'+OUTLINE+'" stroke-width="2.2"/>'
+      + '<circle cx="103" cy="95" r="2.2" fill="'+ELEMENTS[pet.el].color+'"/>'
+      + '<path d="M40 30 l2.2 5.4 5.4 2.2 -5.4 2.2 -2.2 5.4 -2.2 -5.4 -5.4 -2.2 5.4 -2.2Z" fill="#fff6df" opacity=".95"/>'
+      + '<path d="M56 60 Q74 50 96 56" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".45"/>'
+      + '<ellipse cx="72" cy="72" rx="62" ry="50" fill="'+ELEMENTS[pet.el].color+'" opacity=".14"/>'
+      + '<path d="M92 '+(58-earH)+' L104 46 L118 '+(52-earH)+' L124 60 Q108 46 92 58Z" fill="'+b+'" stroke="'+OUTLINE+'" stroke-width="3" stroke-linejoin="round"/>';
   }
   return s + '</svg>';
 }
@@ -1815,6 +2106,7 @@ function refreshHUD(){
   autosave();
 }
 function showVillage(){
+  setMusicMode("village");
   $("creation").classList.add("hidden");
   $("battle").classList.add("hidden");
   $("village").classList.remove("hidden");
@@ -1825,6 +2117,8 @@ function showVillage(){
   else if(G.statPoints>0) tip.innerHTML = "Kamu punya <b>"+G.statPoints+" poin atribut</b> belum dipakai! Buka <b>Profile</b> untuk memperkuat ninjamu.";
   else if(talentAvailable(G)>0) tip.innerHTML = "Kamu punya <b>"+talentAvailable(G)+" poin Talent</b>! Buka <b>Talent / Secret</b> untuk memperkuat ninja dan membuka Secret Jutsu.";
   else if((G.examStage||0)<3 && G.level>=4) tip.innerHTML = "<b>Chunin Exam</b> menantimu — babak "+((G.examStage||0)+1)+" dari 3 siap dihadapi. Lulus 3 babak untuk jadi <b>CHUNIN</b> (+2 poin Talent)! Pet <b>"+(G.activePet?esc(PET_BY_ID[G.activePet].name):"-")+"</b> akan ikut bertarung di arena.";
+  else if((G.examStage||0)>=3 && !G.joninExam && G.level>=JONIN_EXAM.reqLvl) tip.innerHTML = "Kamu siap menghadapi <b>Ujian Special Jonin</b> — duel solo melawan Sang Penjaga Gerbang. Menang = rank <b>SPECIAL JONIN</b> + Avatar Roh Wujud Sempurna! Buka menu <b>Ujian Rank</b>.";
+  else if((G.examStage||0)>=3 && !G.joninExam) tip.innerHTML = "Naik ke <b>Level " + JONIN_EXAM.reqLvl + "</b> untuk membuka <b>Ujian Special Jonin</b>, tahap rank tertinggi setelah Chunin.";
   else if(next) tip.innerHTML = "Misi berikutnya: <b>"+esc(next.name)+"</b> (Grade "+next.grade+"). Hadiah "+next.exp+" EXP + "+next.gold+" gold. Rekrut rekan dulu di <b>Recruit</b> kalau mau lebih aman.";
   else if((G.examStage||0)<3) tip.innerHTML = "Naik ke <b>Level 4</b> untuk membuka <b>Chunin Exam</b> 3 babak. Sambil menunggu, rawat pet-mu di menu <b>Pet</b> dan kumpulkan poin <b>Talent</b> tiap naik level.";
   else tip.innerHTML = "Selamat, <b>"+esc(G.name)+"</b> sang "+rankName(G.level)+"! Ulangi misi/exam untuk farming gold, adopsi pet baru, atau buka <b>Secret Jutsu</b> di Talent.";
@@ -2145,19 +2439,45 @@ function openExam(){
       + '<span class="meta">+'+m.gold+' Gold</span><span class="meta red">'+m.enemies.length+' musuh</span></div>'
       + '<div style="display:flex;gap:6px;margin-top:8px">'+previews+'</div></div>'+btn+'</div>';
   }).join("");
-  openSheet("Chunin Exam", "3 babak berurutan · lulus = rank CHUNIN + 2 poin Talent",
+  var joninDone = !!G.joninExam;
+  var joninLocked = stage < 3 || G.level < JONIN_EXAM.reqLvl;
+  var joninBtn = joninDone ? '<button class="btn blue small" data-jonin="1">Ulangi Duel</button>'
+    : stage < 3 ? '<button class="btn ghost small" disabled>🔒 Lulus Chunin Exam dulu</button>'
+    : G.level < JONIN_EXAM.reqLvl ? '<button class="btn ghost small" disabled>🔒 Level ' + JONIN_EXAM.reqLvl + '</button>'
+    : '<button class="btn small" data-jonin="1">Masuk Ujian Special Jonin</button>';
+  var joninPreviews = JONIN_EXAM.enemies.map(function(e){
+    var f = {kind:e.kind||"rogue", element:e.el, gender:e.gender||"male", hair:e.hair||"#2b2b33",
+             outfit:e.outfit||"#3a3f4a", outfitId:"jonin", weaponId:"dragon_fang"};
+    return '<span style="display:inline-block;width:52px;height:52px;border-radius:11px;overflow:hidden;border:2.5px solid var(--wood);background:linear-gradient(180deg,#2b2140,#7a5a78)" title="'+esc(e.name)+'">'
+      + fighterAvatar(f) + '</span>';
+  }).join("");
+  var joninCard = '<h3 class="talent-branch">Tahap Rank 3 — Special Jonin</h3>'
+    + '<div class="row-card" style="border-color:#6d3fd4;background:linear-gradient(180deg,#f3eaff,#e0d0ff)">'
+    + '<div class="ic" style="background:#ece2ff"><span class="grade" style="background:'+(joninDone?"#2f9e68":"#6d3fd4")+'">★</span></div>'
+    + '<div class="grow"><h3>'+esc(JONIN_EXAM.name)+(joninDone?' <span class="meta green">LULUS ✓ — SPECIAL JONIN</span>':'')
+    + ' <span class="meta red">DUEL SOLO</span></h3><p>'+esc(JONIN_EXAM.desc)+'</p>'
+    + '<div class="meta-line"><span class="meta blue">Syarat: CHUNIN + Lv '+JONIN_EXAM.reqLvl+'+</span><span class="meta green">+'+JONIN_EXAM.exp+' EXP</span>'
+    + '<span class="meta">+'+JONIN_EXAM.gold+' Gold</span><span class="meta red">Hadiah: Avatar Roh Tahap III + bonus stat + 2 poin Talent</span></div>'
+    + '<div style="display:flex;gap:6px;margin-top:8px">'+joninPreviews+'</div></div>'+joninBtn+'</div>'
+    + '<p style="font-weight:800;color:var(--ink2);font-size:13.5px;line-height:1.55">Rank kamu: <b>'+rankName(G.level)+'</b> · Skill spesial kekkei genkai: <b>'+SPECIAL_NAMES[specialTier()]+' (Tahap '+["","I","II","III"][specialTier()]+')</b>. '
+    + 'Meter Avatar Roh terisi dari damage yang kamu berikan dan terima di battle; saat 100%, tekan tombol <b>✦</b> (atau tombol S) untuk memanggilnya. '
+    + 'Naik rank memperkuat Avatar Roh: Chunin = Armor Perang, Special Jonin = Wujud Sempurna (sayap bilah + tebasan ganda).</p>';
+  openSheet("Ujian Rank", "3 tahap rank: Genin → Chunin (3 babak) → Special Jonin (duel boss)",
     '<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:14px">'
     + '<div class="exam-pips">'+pips+'</div>'
     + '<p style="margin:0;font-weight:800;color:var(--ink2);flex:1;min-width:220px">'
-    + (stage>=3 ? "Kamu sudah lulus dan resmi menyandang rank <b>"+rankName(G.level)+"</b>. Babak bisa diulang untuk farming."
+    + (stage>=3 ? "Kamu sudah lulus Chunin Exam dan menyandang rank <b>"+rankName(G.level)+"</b>." + (G.joninExam ? " Rank tertinggi tercapai — babak & duel bisa diulang untuk farming." : " Selanjutnya: <b>Ujian Special Jonin</b> di bawah (syarat Lv " + JONIN_EXAM.reqLvl + ").") + ""
         : "Progres: <b>"+stage+"/3 babak</b>. Babak harus diluluskan berurutan. Kalah/kabur tidak menghapus progres babak sebelumnya.")
     + '<br>Pet aktif: <b>'+(G.activePet?esc(PET_BY_ID[G.activePet].name):"tidak ada")+'</b> — pet selalu ikut tampil & bertarung di arena, termasuk duel final.</p></div>'
-    + '<div class="card-list">'+cards+'</div>');
+    + '<div class="card-list">'+cards+'</div>' + joninCard);
   Array.prototype.forEach.call(document.querySelectorAll("[data-exam]"), function(b){
     b.addEventListener("click", function(){
       var m = EXAM.filter(function(x){return x.id===b.getAttribute("data-exam");})[0];
       closeSheet(); startBattle(m);
     });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-jonin]"), function(b){
+    b.addEventListener("click", function(){ closeSheet(); startBattle(JONIN_EXAM); });
   });
 }
 
@@ -2365,13 +2685,14 @@ function openProfile(){
     + '<div class="stat-grid" style="margin:14px 0 4px">' + stats + '</div>'
     + '<h3 style="margin:16px 0 8px;font-size:18px">Exam, Pet &amp; Talent</h3>'
     + '<div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:11px">'
-    + '<span class="chip">Chunin Exam: '+(G.examStage||0)+'/3 babak'+((G.examStage||0)>=3?' · LULUS':'')+'</span>'
+    + '<span class="chip">Rank: '+rankName(G.level)+' · Chunin Exam '+(G.examStage||0)+'/3'+(G.joninExam?' · Ujian Special Jonin LULUS ✓':'')+'</span>'
+    + '<span class="chip">✦ '+SPECIAL_NAMES[specialTier()]+' (Tahap '+["","I","II","III"][specialTier()]+')</span>'
     + '<span class="chip">Pet aktif: '+(G.activePet?esc(PET_BY_ID[G.activePet].name)+' Lv '+((G.petProgress[G.activePet]||{}).lv||1):'tidak ada')+'</span>'
     + '<span class="chip">Poin Talent tersedia: '+talentAvailable(G)+'</span>'
     + '<span class="chip">Secret Jutsu: '+G.jutsu.filter(function(id){return JUTSU_BY_ID[id] && JUTSU_BY_ID[id].secret;}).length+'/2</span>'
     + '<span class="chip">Menang '+ (G.wins||0) +'x · Kalah '+(G.losses||0)+'x · Combo terbaik x'+(G.maxCombo||0)+'</span></div>'
     + '<div style="display:flex;gap:9px;flex-wrap:wrap">'
-    + '<button class="btn small" id="btn-profile-exam">Chunin Exam</button>'
+    + '<button class="btn small" id="btn-profile-exam">Ujian Rank</button>'
     + '<button class="btn blue small" id="btn-profile-pet">Pet</button>'
     + '<button class="btn gold small" id="btn-profile-talent">Talent / Secret</button></div>');
   $("btn-profile-exam").addEventListener("click", openExam);
@@ -2582,6 +2903,7 @@ var ENEMY_SLOTS = [{x:73,y:86},{x:83,y:72},{x:62,y:70}];
 
 function startBattle(mission){
   audio();
+  setMusicMode("battle");
   var allies = [makeAlly()].concat(mission.solo ? [] : G.party.map(function(id){
     return makeRecruit(RECRUITS.filter(function(r){return r.id===id;})[0]);
   }));
@@ -2592,7 +2914,7 @@ function startBattle(mission){
     mission:mission, fighters:allies.concat(enemies),
     busy:false, over:false, awaitingPlayer:false, selectedTarget:null,
     focusId:enemies[0] ? enemies[0].id : null,
-    timer:null, turnCount:0, speed:(G.speed2x ? 2 : 1), combo:0, maxCombo:0, logEntries:[]
+    timer:null, turnCount:0, speed:(G.speed2x ? 2 : 1), combo:0, maxCombo:0, logEntries:[], special:20, guardianActive:false
   };
   var slotIdx = 0;
   allies.forEach(function(f){
@@ -2605,7 +2927,9 @@ function startBattle(mission){
   $("creation").classList.add("hidden");
   $("hud").classList.add("hidden");
   $("battle").classList.remove("hidden");
-  $("battle-title").textContent = mission.exam
+  $("battle-title").textContent = mission.jonin
+    ? "Ujian Special Jonin · " + mission.name
+    : mission.exam
     ? "Chunin Exam · " + mission.name
     : "Grade " + mission.grade + " · " + mission.name;
   updateSpeedBtn();
@@ -2622,7 +2946,8 @@ function startBattle(mission){
   }
   $("petals").innerHTML = petals;
   renderFighters();
-  log((mission.exam ? "Chunin Exam dimulai: " : "Misi dimulai: ") + mission.name + (petFighter ? " — " + petFighter.name + " ikut bertarung di sisimu!" : "") + " ATB tercepat bertindak duluan!");
+  updateSpecialUI();
+  log((mission.jonin ? "Ujian Special Jonin dimulai: " : mission.exam ? "Chunin Exam dimulai: " : "Misi dimulai: ") + mission.name + (petFighter ? " — " + petFighter.name + " ikut bertarung di sisimu!" : "") + " ATB tercepat bertindak duluan!");
   setTurnBanner("ATB terisi berdasarkan Agility…", true);
   setActionsEnabled(false);
   window.scrollTo(0,0);
@@ -2670,6 +2995,7 @@ function renderFighters(){
     return '<div class="fighter '+(f.side==="enemy"?"enemy":"")+(f.boss?" boss":"")+(f.isPet?" pet":"")+'" id="f-'+f.id+'" '
       + 'style="left:'+f.home.x+'%;top:'+f.home.y+'%;z-index:'+Math.round(f.home.y)+'" title="'+esc(f.name)+'">'
       + '<div class="shadow"></div>'
+      + '<div class="aura" style="background:radial-gradient(ellipse at 50% 55%, '+ELEMENTS[f.element].color+'55 0%, '+ELEMENTS[f.element].color+'26 52%, transparent 72%)"></div>'
       + '<div class="body"><span class="flip">'+fighterSVG(f)+'</span></div></div>';
   }).join("");
   $("atb-icons").innerHTML = B.fighters.map(function(f, idx){
@@ -2786,10 +3112,10 @@ function screenFlash(color, opacity){
 function shockwave(target, color, big){
   var layer = $("fx-layer");
   if(!layer) return;
-  for(var i=0;i<(big?2:1);i++){
+  for(var i=0;i<(big?3:2);i++){
     var d = document.createElement("div");
     d.className = "shockwave";
-    var size = big ? 190 : 120;
+    var size = big ? 240 : 155;
     d.style.width = size + "px"; d.style.height = Math.round(size*.42) + "px";
     d.style.left = target.home.x + "%"; d.style.top = (target.home.y - 4) + "%";
     d.style.borderColor = color || "#ffffff";
@@ -2807,7 +3133,7 @@ function shockwave(target, color, big){
 function speedLines(target, fromLeft){
   var layer = $("fx-layer");
   if(!layer) return;
-  for(var i=0;i<7;i++){
+  for(var i=0;i<12;i++){
     var d = document.createElement("div");
     d.className = "speedline";
     d.style.width = Math.round(rand(70,150)) + "px";
@@ -2830,6 +3156,169 @@ function setTurnBanner(text, waiting){
 function setActionsEnabled(on){
   Array.prototype.forEach.call(document.querySelectorAll("#action-row .round-btn"), function(b){ b.disabled = !on; });
   renderJutsuDock();
+  updateSpecialUI();
+}
+
+/* ---------- SKILL SPESIAL: AVATAR ROH PENJAGA (kekkei genkai) ---------- */
+function gainSpecial(n){
+  if(!B || B.over) return;
+  var before = B.special;
+  B.special = clamp(B.special + n, 0, 100);
+  if(before < 100 && B.special >= 100){
+    sfx("meterfull");
+    var p = playerFighter();
+    if(p) floatText(p, "AVATAR ROH SIAP!", "crit");
+    log("Meter penuh! " + SPECIAL_NAMES[specialTier()] + " siap dipanggil (tombol ✦ / S).");
+  }
+  updateSpecialUI();
+}
+function updateSpecialUI(){
+  var fill = $("special-fill"), label = $("special-label"), btn = $("btn-special"), meter = $("special-meter");
+  if(!fill || !btn) return;
+  var val = B ? Math.round(B.special) : 0;
+  var tier = specialTier();
+  fill.style.width = val + "%";
+  if(meter) meter.setAttribute("aria-valuenow", val);
+  label.textContent = "Meter " + val + "% · Tahap " + ["","I","II","III"][tier] + (val >= 100 ? " · SIAP!" : "");
+  btn.textContent = "✦ " + SPECIAL_NAMES[tier];
+  var ready = !!(B && B.awaitingPlayer && !B.busy && !B.over && B.special >= 100);
+  btn.disabled = !ready;
+  btn.classList.toggle("ready", !!(B && B.special >= 100 && !B.over));
+}
+function guardianSVG(element, tier){
+  var el = ELEMENTS[element].color, elL = shade(el, 62), elD = shade(el, -58);
+  var u = "g" + (++SVG_UID) + "_";
+  var s = '<svg viewBox="0 0 340 372" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Avatar Roh Penjaga">';
+  s += '<defs>'
+    + gradDef(u,"body",[[0,elL],[.45,el],[1,elD]])
+    + gradDef(u,"dark",[[0,shade(el,-16)],[.55,elD],[1,shade(el,-96)]])
+    + gradDef(u,"blade",[[0,"#ffffff"],[.4,elL],[1,el]],true)
+    + '<radialGradient id="' + u + 'aura" cx=".5" cy=".5" r=".55"><stop offset="0" stop-color="' + elL + '" stop-opacity=".55"/><stop offset=".65" stop-color="' + el + '" stop-opacity=".28"/><stop offset="1" stop-color="' + el + '" stop-opacity="0"/></radialGradient>'
+    + '</defs>'
+    + '<ellipse cx="170" cy="190" rx="164" ry="178" fill="url(#' + u + 'aura)"/>'
+    + '<path d="M62 356 Q34 250 58 158 Q68 208 80 176 Q74 96 108 44 Q114 102 136 66 Q146 118 162 78 Q176 124 196 82 Q210 130 230 92 Q238 150 252 118 Q272 220 276 356 Q170 378 62 356Z" fill="' + el + '" opacity=".2"/>';
+  if(tier >= 2)
+    s += '<circle cx="170" cy="104" r="72" fill="none" stroke="' + elL + '" stroke-width="5" opacity=".75"/>'
+       + '<circle cx="170" cy="104" r="84" fill="none" stroke="' + el + '" stroke-width="3" stroke-dasharray="10 14" opacity=".7"/>';
+  if(tier >= 3){
+    [-1,1].forEach(function(dir){
+      for(var i=0;i<3;i++){
+        s += '<path d="M' + (170+dir*44) + ' 168 Q' + (170+dir*(120+i*16)) + ' ' + (96+i*30) + ' ' + (170+dir*(158-i*10)) + ' ' + (52+i*44)
+           + ' Q' + (170+dir*(104+i*8)) + ' ' + (150+i*26) + ' ' + (170+dir*52) + ' 196Z" fill="url(#' + u + 'dark)" opacity=".88" stroke="' + elL + '" stroke-width="2.6" stroke-linejoin="round"/>';
+      }
+    });
+  }
+  /* ekor roh + tassets */
+  s += '<path d="M112 272 Q104 330 138 362 Q152 332 170 358 Q188 330 202 362 Q236 328 228 272 Q170 292 112 272Z" fill="url(#' + u + 'dark)" opacity=".92" stroke="' + elL + '" stroke-width="2.6" stroke-linejoin="round"/>'
+     + '<path d="M104 252 h44 l6 40 q-28 12 -56 0Z M148 258 h44 l4 42 q-26 10 -52 0Z M192 252 h44 l-6 40 q-28 12 -50 0Z" fill="url(#' + u + 'body)" opacity=".94" stroke="' + elD + '" stroke-width="2.8" stroke-linejoin="round"/>';
+  /* lengan kiri (cakar) */
+  s += '<path d="M104 158 Q62 178 50 228 L76 240 Q88 204 116 186Z" fill="url(#' + u + 'body)" opacity=".94" stroke="' + elD + '" stroke-width="3" stroke-linejoin="round"/>'
+     + '<path d="M52 226 l-14 34 l20 -18 l-2 30 l16 -24 l8 26 l8 -34Z" fill="url(#' + u + 'dark)" stroke="' + elL + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  /* torso armor berlapis */
+  s += '<path d="M104 128 Q170 108 236 128 L228 258 Q170 276 112 258Z" fill="url(#' + u + 'body)" opacity=".95" stroke="' + elD + '" stroke-width="3.2" stroke-linejoin="round"/>';
+  [146,176,206].forEach(function(y, r){
+    s += '<path d="M' + (110+r*4) + ' ' + y + ' Q170 ' + (y-14) + ' ' + (230-r*4) + ' ' + y + ' L' + (226-r*4) + ' ' + (y+24) + ' Q170 ' + (y+10) + ' ' + (114+r*4) + ' ' + (y+24) + 'Z" fill="url(#' + u + 'dark)" opacity=".92" stroke="' + elL + '" stroke-width="2.4" stroke-linejoin="round"/>';
+  });
+  s += '<circle cx="170" cy="188" r="21" fill="#ffffff" opacity=".95"/><circle cx="170" cy="188" r="21" fill="none" stroke="' + elL + '" stroke-width="4"/>'
+     + '<circle cx="170" cy="188" r="10" fill="' + el + '"/><circle cx="164" cy="181" r="4" fill="#ffffff"/>';
+  /* bahu raksasa berlapis */
+  [-1,1].forEach(function(dir){
+    var cx = 170 + dir*74;
+    s += '<path d="M' + (cx-40) + ' 150 Q' + (cx-38) + ' 104 ' + cx + ' 100 Q' + (cx+40) + ' 106 ' + (cx+38) + ' 150 Q' + cx + ' 164 ' + (cx-40) + ' 150Z" fill="url(#' + u + 'dark)" opacity=".96" stroke="' + elL + '" stroke-width="3" stroke-linejoin="round"/>'
+       + '<path d="M' + (cx-36) + ' 152 Q' + cx + ' 166 ' + (cx+36) + ' 152 L' + (cx+30) + ' 174 Q' + cx + ' 186 ' + (cx-30) + ' 174Z" fill="url(#' + u + 'body)" opacity=".94" stroke="' + elD + '" stroke-width="2.6" stroke-linejoin="round"/>'
+       + '<path d="M' + cx + ' 102 L' + (cx+dir*16) + ' 66 L' + (cx+dir*30) + ' 104Z" fill="url(#' + u + 'dark)" stroke="' + elL + '" stroke-width="2.4" stroke-linejoin="round"/>';
+    if(tier >= 2)
+      s += '<path d="M' + (cx-30) + ' 118 Q' + cx + ' 102 ' + (cx+30) + ' 118" fill="none" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" opacity=".75"/>';
+  });
+  /* lengan kanan + pedang energi raksasa */
+  s += '<path d="M232 152 Q272 128 286 92 L262 76 Q244 112 218 128Z" fill="url(#' + u + 'body)" opacity=".94" stroke="' + elD + '" stroke-width="3" stroke-linejoin="round"/>'
+     + '<g transform="translate(278,84) rotate(38)">'
+     + '<path d="M0 ' + (tier>=3 ? -196 : -164) + ' Q22 -84 14 0 L-14 0 Q-18 -88 0 ' + (tier>=3 ? -196 : -164) + 'Z" fill="url(#' + u + 'blade)" opacity=".96" stroke="' + elD + '" stroke-width="3" stroke-linejoin="round"/>'
+     + '<path d="M2 -150 Q10 -80 6 -14" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>'
+     + '<ellipse cx="0" cy="6" rx="24" ry="8" fill="' + elD + '" stroke="' + elL + '" stroke-width="2.6"/>'
+     + '<rect x="-7" y="12" width="14" height="42" rx="6" fill="' + elD + '" stroke="' + elL + '" stroke-width="2.6"/></g>'
+     + '<circle cx="274" cy="88" r="17" fill="url(#' + u + 'body)" opacity=".96" stroke="' + elD + '" stroke-width="3"/>';
+  /* kepala: helm bertanduk, mata menyala */
+  s += '<path d="M132 116 Q128 66 170 58 Q212 66 208 116 Q196 140 170 142 Q144 140 132 116Z" fill="url(#' + u + 'body)" opacity=".96" stroke="' + elD + '" stroke-width="3.2" stroke-linejoin="round"/>'
+     + '<path d="M138 74 Q104 40 76 46 Q106 58 120 88Z M202 74 Q236 40 264 46 Q234 58 220 88Z" fill="url(#' + u + 'dark)" stroke="' + elL + '" stroke-width="2.8" stroke-linejoin="round"/>'
+     + '<path d="M170 58 L158 18 L170 34 L182 18Z" fill="url(#' + u + 'dark)" stroke="' + elL + '" stroke-width="2.6" stroke-linejoin="round"/>'
+     + '<path d="M134 96 Q170 82 206 96 L202 112 Q170 100 138 112Z" fill="' + elD + '" opacity=".9"/>'
+     + '<path d="M142 104 Q154 96 164 103 Q154 110 144 108Z M198 104 Q186 96 176 103 Q186 110 196 108Z" fill="#ffffff"/>'
+     + '<circle cx="154" cy="103" r="3.6" fill="' + el + '"/><circle cx="186" cy="103" r="3.6" fill="' + el + '"/>'
+     + '<path d="M152 128 Q170 136 188 128 L182 140 Q170 145 158 140Z" fill="' + elD + '" opacity=".92"/>'
+     + '<path d="M140 84 Q170 72 200 84" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" opacity=".7"/>';
+  return s + '</svg>';
+}
+async function doGuardian(f){
+  var tier = specialTier();
+  var color = ELEMENTS[f.element].color;
+  B.special = 0; B.guardianActive = true;
+  updateSpecialUI();
+  sfx("guardian");
+  screenFlash(ELEMENTS[f.element].soft, .38);
+  f.el.classList.remove("casting"); void f.el.offsetWidth; f.el.classList.add("casting");
+  spawnParticles(f.home.x, f.home.y - 18, color, 70, 130);
+  spawnParticles(f.home.x, f.home.y - 6, "#ffffff", 26, 84);
+  shockwave(f, color, true);
+  floatText(f, SPECIAL_NAMES[tier] + "!", "crit");
+  log(f.name + " membangkitkan kekkei genkai: " + SPECIAL_NAMES[tier] + "!");
+  var layer = $("guardian-layer");
+  var g = document.createElement("div");
+  g.className = "guardian";
+  var size = tier === 1 ? 310 : tier === 2 ? 372 : 438;
+  g.style.width = size + "px";
+  g.style.maxWidth = "72%";
+  g.style.left = (f.home.x + 3) + "%";
+  g.innerHTML = guardianSVG(f.element, tier);
+  layer.appendChild(g);
+  g.animate([
+    {transform:"translateX(-50%) translateY(52px) scale(.8)", opacity:0},
+    {transform:"translateX(-50%) translateY(0) scale(1.04)", opacity:1, offset:.7},
+    {transform:"translateX(-50%) translateY(0) scale(1)", opacity:1}
+  ], {duration:640 / ((B && B.speed) || 1), easing:"cubic-bezier(.2,.9,.3,1.2)", fill:"forwards"});
+  await sleep(760);
+  var base = (f.weaponDmg * 3.4 + f.level * 16) * [0, 1, 1.5, 2.05][tier];
+  var slashes = tier >= 3 ? 2 : 1;
+  for(var si=0; si<slashes; si++){
+    sfx("guardianslash");
+    g.animate([
+      {transform:"translateX(-50%) rotate(0deg)", opacity:1},
+      {transform:"translateX(-30%) rotate(10deg) scale(1.05)", opacity:1, offset:.45},
+      {transform:"translateX(-50%) rotate(0deg)", opacity:1}
+    ], {duration:520 / ((B && B.speed) || 1), easing:"ease-in-out", fill:"forwards"});
+    await sleep(260);
+    screenFlash(color, .3);
+    var targets = aliveSide("enemy");
+    for(var ti=0; ti<targets.length; ti++){
+      var tgt = targets[ti];
+      if(!tgt.alive) continue;
+      slashFx(tgt, true);
+      setTimeout((function(t){ return function(){ slashFx(t, false); }; })(tgt), 110 / ((B && B.speed) || 1));
+      burstAt(tgt, f.element);
+      hitFx(tgt, true);
+      var r = rollDamage(f, tgt, base * (si ? .6 : 1), {el:f.element, critBonus:.3});
+      if(r.miss){
+        floatText(tgt, "MISS", "miss"); sfx("miss");
+        log(tgt.name + " nyaris menghindar dari pedang Avatar Roh!");
+      } else {
+        var dealt = applyDamage(tgt, r.dmg, f);
+        floatText(tgt, (r.crit ? "CRIT " : "") + "-" + dealt, "crit");
+        log("Pedang energi Avatar Roh menghantam " + tgt.name + " sebesar " + dealt + (r.crit ? " (CRITICAL!)" : "") + "!");
+      }
+      updateFighterUI(tgt);
+      await sleep(200);
+    }
+    await sleep(420);
+    if(checkBattleEnd()) break;
+  }
+  g.animate([
+    {transform:"translateX(-50%) translateY(0) scale(1)", opacity:1},
+    {transform:"translateX(-50%) translateY(40px) scale(.88)", opacity:0}
+  ], {duration:520 / ((B && B.speed) || 1), easing:"ease-in", fill:"forwards"});
+  await sleep(540);
+  g.remove();
+  B.guardianActive = false;
+  updateSpecialUI();
 }
 
 function atbTick(){
@@ -2914,7 +3403,7 @@ async function takeTurn(f){
 
   if(f.isPlayer){
     B.busy = false; B.awaitingPlayer = true;
-    setTurnBanner("Giliranmu, " + f.name + "! 1) Klik musuh = target · 2) Pilih Serang / Jurus (1–8) / Item.", false);
+    setTurnBanner("Giliranmu, " + f.name + "! Klik musuh = target · Serang / Jurus (1–8) / Item · ✦ Avatar Roh (S) saat meter penuh.", false);
     setActionsEnabled(true);
     markTargets();
     sfx("click");
@@ -2947,6 +3436,7 @@ function floatText(f, text, cls){
   d.textContent = text;
   d.style.left = (f.home.x + rand(-2.4, 2.4)) + "%";
   d.style.top = (f.home.y - 30) + "%";
+  d.style.rotate = rand(-4, 4).toFixed(1) + "deg";
   arena.appendChild(d);
   setTimeout(function(){ d.remove(); }, 1100 / ((B && B.speed) || 1));
 }
@@ -2968,6 +3458,12 @@ function applyDamage(target, amount, attacker, opts){
   }
   updateFighterUI(target);
   if(attacker && !opts.silent) registerHit(attacker, amount);
+  /* meter Avatar Roh terisi dari damage yang diberikan & diterima player */
+  if(B && amount > 0 && !B.guardianActive){
+    if(attacker && attacker.isPlayer) gainSpecial(amount * .11);
+    else if(target.isPlayer) gainSpecial(amount * .15);
+    else if(attacker && attacker.side === "ally") gainSpecial(1.6);
+  }
   /* Reactive Force (Earth) */
   if(attacker && attacker.alive && amount>0 && Math.random() < (target.attrs.earth||0)*.004){
     var reflect = Math.max(1, Math.round(amount*.3));
@@ -3029,32 +3525,56 @@ function hitFx(target, crit){
   var a = $("arena");
   a.classList.remove("shake"); a.classList.remove("shake-hard"); void a.offsetWidth;
   a.classList.add(crit ? "shake-hard" : "shake");
-  spawnParticles(target.home.x, target.home.y - 18, crit ? "#ffd34d" : "#ffffff", crit ? 30 : 16, crit ? 105 : 72);
-  if(crit){ shockwave(target, "#ffd34d", true); screenFlash("#ffd34d", .22); }
+  spawnParticles(target.home.x, target.home.y - 18, crit ? "#ffd34d" : "#ffffff", crit ? 48 : 26, crit ? 135 : 96);
+  spawnParticles(target.home.x, target.home.y - 6, "#e8d9b8", crit ? 20 : 11, 78);
+  groundCrack(target, crit ? "#ffd34d" : "#8a5a33");
+  if(crit){ shockwave(target, "#ffd34d", true); screenFlash("#ffd34d", .26); }
+}
+function groundCrack(target, color){
+  var layer = $("fx-layer");
+  if(!layer) return;
+  var d = document.createElement("div");
+  d.className = "ground-crack";
+  d.innerHTML = '<svg width="190" height="52" viewBox="0 0 190 52"><g fill="none" stroke="' + (color || "#8a5a33") + '" stroke-width="3.4" stroke-linecap="round">'
+    + '<path d="M95 26 L58 18 L30 24 L8 16 M95 26 L70 38 L44 44 M95 26 L128 16 L158 22 L182 14 M95 26 L122 38 L150 44 M95 26 L92 8 M95 26 L104 42"/></g>'
+    + '<ellipse cx="95" cy="26" rx="34" ry="8" fill="rgba(60,36,16,.4)"/></svg>';
+  d.style.left = target.home.x + "%";
+  d.style.top = (target.home.y + 1) + "%";
+  layer.appendChild(d);
+  d.animate([{opacity:1, transform:"translate(-50%,-50%) scale(.6)"},
+             {opacity:0, transform:"translate(-50%,-50%) scale(1.25)"}],
+    {duration:780 / ((B && B.speed) || 1), easing:"ease-out"})
+    .finished.catch(function(){}).then(function(){ d.remove(); });
 }
 function spawnParticles(xPct, yPct, color, n, spread){
   var layer = $("fx-layer");
   if(!layer) return;
+  n = Math.round(n * 1.7);
   for(var i=0;i<n;i++){
     var d = document.createElement("span");
     d.className = "particle";
-    var size = Math.round(rand(4, 13));
+    var size = Math.round(rand(5, 18));
     d.style.borderRadius = Math.random() < .35 ? "2px" : "50%";
-    d.style.width = size + "px"; d.style.height = size + "px";
+    if(Math.random() < .3){
+      d.style.width = Math.round(size * 2.5) + "px"; d.style.height = Math.max(3, Math.round(size * .45)) + "px";
+      d.style.transform = "translate(-50%,-50%) rotate(" + Math.round(rand(0,360)) + "deg)";
+    } else {
+      d.style.width = size + "px"; d.style.height = size + "px";
+    }
     d.style.left = xPct + "%"; d.style.top = yPct + "%";
     d.style.background = color;
     d.style.boxShadow = "0 0 10px " + color;
     d.style.setProperty("--dx", Math.round(rand(-spread, spread)) + "px");
     d.style.setProperty("--dy", Math.round(rand(-spread, spread * .55)) + "px");
     layer.appendChild(d);
-    (function(node){ setTimeout(function(){ node.remove(); }, 680); })(d);
+    (function(node){ setTimeout(function(){ node.remove(); }, 920); })(d);
   }
 }
 function slashFx(target, fromLeft){
   var layer = $("fx-layer");
   var d = document.createElement("div");
   d.className = "fx";
-  d.innerHTML = '<svg width="168" height="168" viewBox="0 0 130 130">'
+  d.innerHTML = '<svg width="212" height="212" viewBox="0 0 130 130">'
     + '<path d="M14 112 Q70 88 116 16 Q92 84 30 120Z" fill="#ffffff"/>'
     + '<path d="M26 118 Q76 92 112 34" fill="none" stroke="#ffd34d" stroke-width="7" stroke-linecap="round"/>'
     + '<path d="M10 92 Q58 76 96 22" fill="none" stroke="#bfe9ff" stroke-width="5" stroke-linecap="round" opacity=".9"/></svg>';
@@ -3099,21 +3619,22 @@ function projectile(attacker, target, kind){
   var started = performance.now();
   var trail = setInterval(function(){
     var t = clamp((performance.now() - started) / dur, 0, 1);
-    spawnParticles(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + rand(-2.4, 2.4), trailColor, kind === "fireball" || kind === "meteor" ? 5 : 3, 34);
+    spawnParticles(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t + rand(-2.8, 2.8), trailColor, kind === "fireball" || kind === "meteor" ? 9 : 6, 44);
     if(t >= 1) clearInterval(trail);
-  }, 45 / ((B && B.speed) || 1));
+  }, 32 / ((B && B.speed) || 1));
   var flip = attacker.side === "enemy" ? -1 : 1;
   var anim = d.animate([
-    {left:x0+"%", top:y0+"%", transform:"translate(-50%,-50%) scale(.55) scaleX("+flip+") rotate(0deg)", opacity:1},
-    {left:((x0+x1)/2)+"%", top:(Math.min(y0,y1)-9)+"%", transform:"translate(-50%,-50%) scale(.95) scaleX("+flip+") rotate("+(kind==="wind"||kind==="fireball"?180:14)+"deg)", opacity:1, offset:.55},
-    {left:x1+"%", top:y1+"%", transform:"translate(-50%,-50%) scale(1.3) scaleX("+flip+") rotate("+(kind==="wind"||kind==="fireball"?360:26)+"deg)", opacity:1}
+    {left:x0+"%", top:y0+"%", transform:"translate(-50%,-50%) scale(.75) scaleX("+flip+") rotate(0deg)", opacity:1},
+    {left:((x0+x1)/2)+"%", top:(Math.min(y0,y1)-9)+"%", transform:"translate(-50%,-50%) scale(1.22) scaleX("+flip+") rotate("+(kind==="wind"||kind==="fireball"?180:14)+"deg)", opacity:1, offset:.55},
+    {left:x1+"%", top:y1+"%", transform:"translate(-50%,-50%) scale(1.68) scaleX("+flip+") rotate("+(kind==="wind"||kind==="fireball"?360:26)+"deg)", opacity:1}
   ], {duration:dur, easing:"cubic-bezier(.3,.7,.4,1)"});
   return anim.finished.catch(function(){}).then(function(){
     clearInterval(trail);
-    spawnParticles(x1, y1, FX_COLORS[kind] || "#ffd34d", 26, 92);
+    spawnParticles(x1, y1, FX_COLORS[kind] || "#ffd34d", 46, 124);
+    shockwave(target, FX_COLORS[kind] || "#ffd34d", false);
     var burst = d.animate([
-      {transform:"translate(-50%,-50%) scale(1.3) scaleX("+flip+")", opacity:1},
-      {transform:"translate(-50%,-50%) scale(2) scaleX("+flip+")", opacity:0}
+      {transform:"translate(-50%,-50%) scale(1.68) scaleX("+flip+")", opacity:1},
+      {transform:"translate(-50%,-50%) scale(2.6) scaleX("+flip+")", opacity:0}
     ], {duration:260 / ((B && B.speed) || 1), easing:"ease-out"});
     return burst.finished.catch(function(){});
   }).then(function(){ d.remove(); });
@@ -3136,11 +3657,11 @@ function burstAt(target, kind){
     inner = '<g stroke="#35a06c" stroke-width="6" stroke-linecap="round"><path d="M48 14 v20 M48 62 v20 M14 48 h20 M62 48 h20"/></g><circle cx="48" cy="48" r="30" fill="none" stroke="#8df5b6" stroke-width="5" opacity=".8"/>';
   else
     inner = '<g stroke="' + color + '" stroke-width="6.4" stroke-linecap="round"><path d="M48 6 v20 M48 70 v20 M6 48 h20 M70 48 h20 M18 18 l14 14 M64 64 l14 14 M78 18 L64 32 M32 64 L18 78"/></g><circle cx="48" cy="48" r="15" fill="' + color + '" opacity=".85"/>';
-  d.innerHTML = '<svg width="138" height="138" viewBox="0 0 96 96">' + inner + '</svg>';
+  d.innerHTML = '<svg width="182" height="182" viewBox="0 0 96 96">' + inner + '</svg>';
   d.style.left = target.home.x + "%";
   d.style.top = (target.home.y - 19) + "%";
   layer.appendChild(d);
-  spawnParticles(target.home.x, target.home.y - 19, color, 24, 88);
+  spawnParticles(target.home.x, target.home.y - 19, color, 42, 122);
   shockwave(target, color, kind === "fire" || kind === "earth" || kind === "lightning");
   d.animate([
     {transform:"translate(-50%,-50%) scale(.45) rotate(0deg)", opacity:1},
@@ -3181,8 +3702,9 @@ async function doJutsu(attacker, jutsu, target){
   updateFighterUI(attacker);
   attacker.el.classList.remove("casting"); void attacker.el.offsetWidth;
   attacker.el.classList.add("casting");
-  spawnParticles(attacker.home.x, attacker.home.y - 16, ELEMENTS[jutsu.el].color, jutsu.secret ? 44 : 30, 82);
-  shockwave(attacker, ELEMENTS[jutsu.el].color, !!jutsu.secret);
+  spawnParticles(attacker.home.x, attacker.home.y - 16, ELEMENTS[jutsu.el].color, jutsu.secret ? 66 : 46, 108);
+  spawnParticles(attacker.home.x, attacker.home.y - 4, "#ffffff", 16, 66);
+  shockwave(attacker, ELEMENTS[jutsu.el].color, true);
   if(jutsu.secret || jutsu.tier >= 3) screenFlash(ELEMENTS[jutsu.el].soft, .2);
   floatText(attacker, jutsu.name + "!", "status");
   sfx(jutsu.secret ? "explosion" : (jutsu.el === "lightning" ? "lightning" : jutsu.el));
@@ -3361,7 +3883,7 @@ function finishBattle(win, fled){
   setActionsEnabled(false);
   $("item-menu").classList.add("hidden");
   var m = B.mission;
-  var levelUps = 0, petGain = 0, petLevelUps = 0, promoted = false;
+  var levelUps = 0, petGain = 0, petLevelUps = 0, promoted = false, promotedJonin = false;
   var comboBonus = win ? Math.min(150, (B.maxCombo || 0) * 6) : 0;
   if(win){
     sfx("win");
@@ -3372,6 +3894,10 @@ function finishBattle(win, fled){
       var prevStage = G.examStage || 0;
       G.examStage = Math.max(prevStage, m.exam);
       promoted = prevStage < 3 && G.examStage >= 3;
+    }
+    if(m.jonin){
+      promotedJonin = !G.joninExam;
+      G.joninExam = true;
     }
     if(G.activePet && G.petProgress[G.activePet]){
       var prog = G.petProgress[G.activePet];
@@ -3387,6 +3913,8 @@ function finishBattle(win, fled){
     if(levelUps) setTimeout(function(){ sfx("levelup"); }, 500);
   } else { sfx("lose"); if(!fled) G.losses = (G.losses || 0) + 1; G.maxCombo = Math.max(G.maxCombo || 0, B.maxCombo || 0); }
   setTurnBanner(win ? "Battle Complete!" : (fled ? "Kamu berhasil kabur." : "Party tumbang…"), !win);
+  var gl = $("guardian-layer"); if(gl) gl.innerHTML = "";
+  updateSpecialUI();
   log(win ? "<b>Battle Complete!</b> +" + m.exp + " EXP, +" + m.gold + " gold."
           : "Tanpa hadiah. HP & CP pulih penuh di desa — coba lagi dengan party / jutsu baru.");
   refreshHUD();
@@ -3401,7 +3929,9 @@ function finishBattle(win, fled){
         + '<span class="chip">Level '+G.level+' · '+rankName(G.level)+'</span></div>';
       if(levelUps) body += '<div class="levelup-banner">LEVEL UP! Sekarang Level '+G.level+' · +'+(levelUps*2)+' poin atribut · +'+levelUps+' poin Talent</div>';
       if(m.exam) body += '<p style="text-align:center;font-weight:900;color:var(--ink2);margin:4px 0">Chunin Exam: '+(G.examStage||0)+'/3 babak lulus'+(promoted?'':' — '+(3-(G.examStage||0))+' babak lagi menuju CHUNIN!')+'</p>';
-      if(promoted) body += '<div class="levelup-banner">SELAMAT! Kamu resmi naik rank menjadi '+rankName(G.level)+'! +2 poin Talent bonus</div>';
+      if(promoted) body += '<div class="levelup-banner">SELAMAT! Kamu resmi naik rank menjadi CHUNIN! +2 poin Talent, bonus stat rank, dan Avatar Roh naik ke Tahap II: Armor Perang!</div>';
+      if(promotedJonin) body += '<div class="levelup-banner">SELAMAT! Kamu resmi naik rank menjadi SPECIAL JONIN! +2 poin Talent, bonus stat besar, dan Avatar Roh mencapai Tahap III: Wujud Sempurna!</div>';
+      else if(m.jonin) body += '<p style="text-align:center;font-weight:900;color:var(--ink2);margin:4px 0">Sang Penjaga Gerbang mengakui kekuatanmu, Special Jonin.</p>';
       if(petGain && G.activePet) body += '<p style="text-align:center;font-weight:800;color:var(--ink2);margin:4px 0">Pet '+esc(PET_BY_ID[G.activePet].name)+' dapat +'+petGain+' EXP'+(petLevelUps?' — PET LEVEL UP ke Lv '+G.petProgress[G.activePet].lv+'!':' (Lv '+G.petProgress[G.activePet].lv+')')+'</p>';
     } else {
       body += '<p style="text-align:center;font-weight:700;color:var(--ink2);line-height:1.55">'
@@ -3414,7 +3944,7 @@ function finishBattle(win, fled){
       + (win && G.statPoints>0 ? '<button class="btn gold" id="result-profile">Pakai Poin Atribut ('+G.statPoints+')</button>' : '')
       + (win && m.exam && m.exam < 3 ? '<button class="btn gold" id="result-next-exam">Lanjut Babak '+(m.exam+1)+'</button>' : '')
       + '<button class="btn blue" id="result-retry">'+(win?"Mainkan Lagi":"Coba Lagi")+'</button></div>';
-    openSheet(promoted ? "LULUS CHUNIN EXAM!" : (win ? "Kemenangan!" : "Battle Selesai"), "", body);
+    openSheet(promotedJonin ? "LULUS UJIAN SPECIAL JONIN!" : promoted ? "LULUS CHUNIN EXAM!" : (win ? "Kemenangan!" : "Battle Selesai"), "", body);
     $("result-village").addEventListener("click", function(){ closeSheet(); showVillage(); });
     $("result-retry").addEventListener("click", function(){ closeSheet(); startBattle(m); });
     var rne = $("result-next-exam");
@@ -3536,6 +4066,15 @@ function updateSpeedBtn(){
   b.setAttribute("aria-pressed", sp === 2 ? "true" : "false");
 }
 function bindBattleActions(){
+  $("btn-special").addEventListener("click", async function(){
+    if(!B || !B.awaitingPlayer || B.busy || B.special < 100) return;
+    var f = playerFighter();
+    B.busy = true; setActionsEnabled(false);
+    $("item-menu").classList.add("hidden");
+    await doGuardian(f);
+    B.busy = false;
+    playerDone(f);
+  });
   $("btn-speed").addEventListener("click", function(){
     var next = (B && B.speed === 2) || (!B && G && G.speed2x) ? 1 : 2;
     if(B) B.speed = next;
@@ -3631,6 +4170,8 @@ function initCreation(){
     creation.name = name || "Kaito";
     G = defaultSave(creation);
     G.volume = soundVolume; G.muted = !soundOn;
+    G.musicVolume = musicVolume; G.musicOn = musicOn;
+    startMusic("village");
     sfx("levelup");
     showVillage();
     toast("Selamat datang di desa, " + G.name + "!");
@@ -3675,6 +4216,27 @@ function init(){
   });
   var dailyBtn = $("btn-daily");
   if(dailyBtn) dailyBtn.addEventListener("click", function(){ if(G){ sfx("click"); openDaily(); } });
+  ["btn-music","btn-music-battle"].forEach(function(id){
+    var b = $(id);
+    if(b) b.addEventListener("click", toggleMusic);
+  });
+  ["music-slider","music-slider-battle"].forEach(function(id){
+    var sl = $(id);
+    if(!sl) return;
+    sl.addEventListener("input", function(){
+      musicVolume = clamp(Number(sl.value) / 100, 0, 1);
+      if(musicVolume > 0 && !musicOn){ musicOn = true; audio(); startMusic(musicMode); }
+      applyMusicUI();
+    });
+    sl.addEventListener("change", function(){ autosave(); });
+  });
+  function firstInteractionMusic(){
+    if(musicOn) startMusic(musicMode);
+    document.removeEventListener("pointerdown", firstInteractionMusic);
+    document.removeEventListener("keydown", firstInteractionMusic);
+  }
+  document.addEventListener("pointerdown", firstInteractionMusic);
+  document.addEventListener("keydown", firstInteractionMusic);
   $("btn-save").addEventListener("click", openSave);
   $("btn-research").addEventListener("click", openResearch);
   document.addEventListener("keydown", function(e){
@@ -3685,6 +4247,9 @@ function init(){
     if(k >= "1" && k <= "8"){
       var slot = document.querySelectorAll("#jutsu-dock [data-jutsu]")[Number(k) - 1];
       if(slot) slot.click();
+    } else if(k === "s"){
+      var sp = $("btn-special");
+      if(sp && !sp.disabled) sp.click();
     } else if(k === "a" || k === "c" || k === "i" || k === "r"){
       var act = {a:"attack", c:"charge", i:"item", r:"run"}[k];
       var btn = document.querySelector('#action-row [data-act="' + act + '"]');
@@ -3701,7 +4266,9 @@ function init(){
     G = restored;
     soundVolume = clamp(G.volume == null ? .85 : G.volume, 0, 1);
     soundOn = !G.muted;
-    applyVolume();
+    musicVolume = clamp(G.musicVolume == null ? .6 : G.musicVolume, 0, 1);
+    musicOn = G.musicOn !== false;
+    applyVolume(); applyMusicUI();
     showVillage();
     toast("Progres dimuat otomatis: " + G.name + " Lv " + G.level);
   }

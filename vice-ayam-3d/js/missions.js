@@ -1,6 +1,6 @@
-// VICE AYAM 3D — missions.js
+// AYAM KOTA 3D — missions.js
 // MissionManager: 8 misi story (stage machine goto/collect/deliver/destroy/race/escape,
-// heist multi-stage), taxi driver, vigilante, 15 stunt jumps, 25 Golden Neon Ayam.
+// heist multi-stage), taxi driver, vigilante, 15 stunt jumps, 25 Ayam Emas.
 // API: class MissionManager{ constructor(scene,save); active; update(dt,ctx); start(id);
 //        startTaxi(); startVigilante(); cancel(); updateMarkers(dt) }
 // ctx update: {playerPos, inVehicle, vehicleType, speed, airborne?, onGround?,
@@ -11,29 +11,39 @@ import * as THREE from 'three';
 import { MISSION_DEFS, STUNT_JUMPS, GOLDEN_AYAM, bus, state, clamp, dist2D, formatMoney, rand } from './config.js';
 
 const TAXI_DESTINATIONS = [
-  { x: 360, z: -240, name: 'Ocean Beach' }, { x: 0, z: -300, name: 'Rumah Sakit' },
-  { x: 120, z: 0, name: 'Ammu-Nation' }, { x: 240, z: -120, name: 'Klub Malam Neon' },
+  { x: 360, z: -240, name: 'East Beach' }, { x: 0, z: -300, name: 'Rumah Sakit Umum' },
+  { x: 120, z: 0, name: 'Toko Senjata' }, { x: 240, z: -120, name: 'Klub Malam Garuda' },
   { x: -240, z: -240, name: 'Dealer Mobil' }, { x: 0, z: 120, name: 'Studio Game' },
   { x: -360, z: 330, name: 'Bandara' }, { x: 300, z: 300, name: 'Pelabuhan' },
-  { x: 640, z: -80, name: 'Starfish Island' }, { x: -120, z: -120, name: 'Downtown' },
-  { x: 360, z: 120, name: 'Ocean Drive' }, { x: -240, z: 120, name: "Pay'n'Spray" },
+  { x: 640, z: -80, name: 'Palm Island' }, { x: -120, z: -120, name: 'Downtown' },
+  { x: 360, z: 120, name: 'Beachfront Avenue' }, { x: -240, z: 120, name: 'Bengkel Cat' },
 ];
-const SPEAKERS = ['Bos Ayam', 'Mbak Neon', 'Bang Leon', 'Coco', 'Pak Palm'];
+const SPEAKERS = ['Bos Ayam', 'Sari', 'Rudi', 'Coco', 'Pak Danu'];
+// Warna marker: kuning hangat wajar ala penanda misi klasik, bukan mencolok.
+const MARKER_COLOR = 0xffc94d;
+const OBJECTIVE_COLOR = 0xffb52e;
 
-function neonMat(color, opacity = 0.5) {
+function markerMat(color, opacity = 0.5) {
   return new THREE.MeshBasicMaterial({
     color, transparent: true, opacity, blending: THREE.AdditiveBlending,
     depthWrite: false, side: THREE.DoubleSide,
   });
 }
 
+// Main membuat MissionManager baru tiap start/import save. Tanpa pembersihan,
+// marker+ayam+handler bus manager lama menumpuk di scene (lag + dobel).
+const _managerByScene = new WeakMap();
+
 export class MissionManager {
   constructor(scene, save) {
+    const prev = scene ? _managerByScene.get(scene) : null;
+    if (prev && prev !== this) prev._dispose();
     this.scene = scene;
-    this.save = save || {};
-    this.save.missionsDone = this.save.missionsDone || [];
-    this.save.stuntsDone = this.save.stuntsDone || [];
-    this.save.ayamFound = this.save.ayamFound || [];
+    this._disposed = false;
+    this.save = (save && typeof save === 'object') ? save : {};
+    if (!Array.isArray(this.save.missionsDone)) this.save.missionsDone = [];
+    if (!Array.isArray(this.save.stuntsDone)) this.save.stuntsDone = [];
+    if (!Array.isArray(this.save.ayamFound)) this.save.ayamFound = [];
     this.active = null;             // {kind:'story'|'taxi'|'vigilante', def, stageIndex, stage, timeLeft, ...}
     this.time = 0;
     this.startCooldown = 0;         // cegah auto-start ulang sesaat setelah selesai/batal
@@ -53,50 +63,66 @@ export class MissionManager {
     this._buildMarkers();
     this._buildGoldenAyam();
     this._buildObjectiveMarker();
+    if (scene) _managerByScene.set(scene, this);
 
-    bus.on('playerDead', () => { if (this.active) this._fail('Kamu tumbang, misi gagal, bos.'); });
-    bus.on('playerBusted', () => { if (this.active) this._fail('Ketangkep polisi, misi gagal, bos.'); });
+    this._onDead = () => { if (!this._disposed && this.active) this._fail('Kamu tumbang, misi gagal, bos.'); };
+    this._onBusted = () => { if (!this._disposed && this.active) this._fail('Ketangkep polisi, misi gagal, bos.'); };
+    bus.on('playerDead', this._onDead);
+    bus.on('playerBusted', this._onBusted);
+  }
+
+  // Lepas semua objek scene + handler milik manager ini (dipanggil saat diganti manager baru).
+  _dispose() {
+    if (this._disposed) return;
+    this._disposed = true;
+    if (bus.off) { bus.off('playerDead', this._onDead); bus.off('playerBusted', this._onBusted); }
+    if (this.active && this.active.kind === 'vigilante') this._releaseCriminal();
+    if (this.active && this.active.passenger) this.scene.remove(this.active.passenger);
+    for (const mk of this.markers || []) this.scene.remove(mk.group);
+    for (const a of this.ayam || []) this.scene.remove(a.group);
+    if (this.objectiveMarker) this.scene.remove(this.objectiveMarker.group);
+    this._clearStageObjects();
+    this.active = null;
   }
 
   // ================= marker misi tersedia =================
   _buildMarkers() {
     this.markers = [];
     const defs = Array.isArray(MISSION_DEFS) ? MISSION_DEFS : [];
-    defs.forEach((def, i) => {
+    defs.forEach((def) => {
       const group = new THREE.Group();
-      const color = [0xff2e88, 0x00e5ff, 0xffd23e, 0x7cff4f, 0xb26bff][i % 5];
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 70, 20, 1, true), neonMat(color, 0.16));
-      pillar.position.y = 35; group.add(pillar);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.14, 8, 40), neonMat(color, 0.95));
+      const color = MARKER_COLOR;
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 15, 14, 1, true), markerMat(color, 0.1));
+      pillar.position.y = 7.5; group.add(pillar);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.09, 8, 32), markerMat(color, 0.85));
       ring.rotation.x = Math.PI / 2; ring.position.y = 1.25; group.add(ring);
       const icon = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.85),
-        new THREE.MeshStandardMaterial({ color: 0x111111, emissive: color, emissiveIntensity: 2.2, roughness: 0.3 }));
-      icon.position.y = 3.4; group.add(icon);
-      const light = new THREE.PointLight(color, 0, 22, 1.8); // hanya menyala saat pemain dekat
-      light.position.y = 3; group.add(light);
+        new THREE.OctahedronGeometry(0.6),
+        new THREE.MeshStandardMaterial({ color: 0x2a1c08, emissive: color, emissiveIntensity: 1.4, roughness: 0.3 }));
+      icon.position.y = 3.1; group.add(icon);
+      // Tanpa PointLight: 8 lampu dinamis marker membebani shader semua material.
       group.position.set(def.x || 0, 1, def.z || 0);
       this.scene.add(group);
-      this.markers.push({ def, group, pillar, ring, icon, light, color });
+      this.markers.push({ def, group, pillar, ring, icon, color });
     });
   }
 
   _buildObjectiveMarker() {
     const group = new THREE.Group();
-    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 90, 20, 1, true), neonMat(0xffd23e, 0.2));
-    pillar.position.y = 45; group.add(pillar);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.4, 0.18, 8, 44), neonMat(0xffd23e, 0.95));
+    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 16, 14, 1, true), markerMat(OBJECTIVE_COLOR, 0.12));
+    pillar.position.y = 8; group.add(pillar);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.11, 8, 36), markerMat(OBJECTIVE_COLOR, 0.9));
     ring.rotation.x = Math.PI / 2; ring.position.y = 1.3; group.add(ring);
     const arrow = new THREE.Mesh(
       new THREE.ConeGeometry(0.9, 1.8, 4),
-      new THREE.MeshStandardMaterial({ color: 0x221a00, emissive: 0xffd23e, emissiveIntensity: 2.4, roughness: 0.3 }));
-    arrow.rotation.x = Math.PI; arrow.position.y = 5.2; group.add(arrow);
+      new THREE.MeshStandardMaterial({ color: 0x221a00, emissive: OBJECTIVE_COLOR, emissiveIntensity: 1.6, roughness: 0.3 }));
+    arrow.rotation.x = Math.PI; arrow.position.y = 4.6; group.add(arrow);
     group.visible = false;
     this.scene.add(group);
     this.objectiveMarker = { group, pillar, ring, arrow };
   }
 
-  _showObjective(x, z, color = 0xffd23e) {
+  _showObjective(x, z, color = OBJECTIVE_COLOR) {
     const m = this.objectiveMarker;
     m.group.position.set(x, 1, z);
     m.group.visible = true;
@@ -112,20 +138,19 @@ export class MissionManager {
     for (const mk of this.markers) {
       const done = this.save.missionsDone.includes(mk.def.id);
       const isActive = this.active && this.active.kind === 'story' && this.active.def.id === mk.def.id;
-      mk.group.visible = !done && !isActive;
-      if (!mk.group.visible) continue;
+      const dist = p ? dist2D(p.x, p.z, mk.def.x, mk.def.z) : 0;
+      mk.group.visible = !done && !isActive && dist < 340; // cull marker jauh
+      if (!mk.group.visible || dist > 170) continue; // animasi hanya yang dekat
       mk.icon.rotation.y += dt * 2.2;
-      mk.icon.position.y = 3.4 + Math.sin(this.time * 2.4 + mk.def.x) * 0.35;
+      mk.icon.position.y = 3.1 + Math.sin(this.time * 2.4 + mk.def.x) * 0.3;
       const pulse = 1 + Math.sin(this.time * 3.2) * 0.08;
       mk.ring.scale.set(pulse, pulse, 1);
-      mk.pillar.material.opacity = 0.13 + Math.sin(this.time * 2) * 0.05;
-      const near = p && dist2D(p.x, p.z, mk.def.x, mk.def.z) < 45;
-      mk.light.intensity = near ? 30 : 0;
+      mk.pillar.material.opacity = 0.09 + Math.sin(this.time * 2) * 0.03;
     }
     const om = this.objectiveMarker;
     if (om.group.visible) {
       om.arrow.rotation.y += dt * 3;
-      om.arrow.position.y = 5.2 + Math.sin(this.time * 3.4) * 0.45;
+      om.arrow.position.y = 4.6 + Math.sin(this.time * 3.4) * 0.4;
       const pulse = 1 + Math.sin(this.time * 4) * 0.1;
       om.ring.scale.set(pulse, pulse, 1);
     }
@@ -142,6 +167,7 @@ export class MissionManager {
   }
 
   nearestAvailable(pos, maxDist = 5) {
+    if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.z)) return null;
     let best = null, bd = maxDist;
     for (const mk of this.markers) {
       if (this.save.missionsDone.includes(mk.def.id)) continue;
@@ -151,7 +177,7 @@ export class MissionManager {
     return best;
   }
 
-  // ================= Golden Neon Ayam =================
+  // ================= Ayam Emas =================
   _buildGoldenAyam() {
     this.ayam = [];
     const gold = new THREE.MeshStandardMaterial({ color: 0xffc21f, roughness: 0.22, metalness: 0.95, emissive: 0x664d00, emissiveIntensity: 0.55 });
@@ -160,26 +186,26 @@ export class MissionManager {
     const list = Array.isArray(GOLDEN_AYAM) ? GOLDEN_AYAM : [];
     list.forEach((spot, i) => {
       const group = new THREE.Group();
-      const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 0.5, 14),
+      const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, 0.5, 10),
         new THREE.MeshStandardMaterial({ color: 0x2a2d3a, roughness: 0.6, metalness: 0.4 }));
       pedestal.position.y = 0.25; group.add(pedestal);
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 8, 28), neonMat(0xffd23e, 0.9));
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.045, 6, 20), markerMat(MARKER_COLOR, 0.85));
       ring.rotation.x = Math.PI / 2; ring.position.y = 0.52; group.add(ring);
       const bird = new THREE.Group();
-      const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), gold);
+      const body = new THREE.Mesh(new THREE.SphereGeometry(0.42, 12, 9), gold);
       body.scale.set(0.9, 0.95, 1.15); body.position.y = 0.55; bird.add(body);
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 12), gold);
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 9), gold);
       head.position.set(0, 1.02, 0.34); bird.add(head);
       const beak = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.3, 10), goldDark);
       beak.rotation.x = Math.PI / 2; beak.position.set(0, 1.0, 0.62); bird.add(beak);
       for (let c = 0; c < 3; c++) {
-        const comb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), red);
+        const comb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), red);
         comb.position.set(0, 1.26, 0.22 + c * 0.13); bird.add(comb);
       }
       const wattle = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), red);
       wattle.position.set(0, 0.84, 0.5); bird.add(wattle);
       for (const sx of [-1, 1]) {
-        const wing = new THREE.Mesh(new THREE.SphereGeometry(0.3, 14, 10), goldDark);
+        const wing = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 7), goldDark);
         wing.scale.set(0.35, 0.8, 1.05); wing.position.set(sx * 0.36, 0.58, -0.02);
         wing.rotation.z = sx * 0.35; bird.add(wing);
         const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.34, 8), goldDark);
@@ -194,35 +220,38 @@ export class MissionManager {
       group.add(bird);
       const y = spot.y != null ? spot.y : 1;
       group.position.set(spot.x, y, spot.z);
-      group.visible = !this.save.ayamFound.includes(i);
+      const found = this.save.ayamFound.includes(i);
+      group.visible = false; // dinyalakan _updateAyam hanya bila dekat (25 grup x ~15 mesh)
       this.scene.add(group);
-      this.ayam.push({ index: i, group, bird, ring, x: spot.x, z: spot.z, y });
+      this.ayam.push({ index: i, group, bird, ring, x: spot.x, z: spot.z, y, found });
     });
   }
 
   _updateAyam(dt, ctx) {
     const p = ctx.playerPos;
     for (const a of this.ayam) {
-      if (!a.group.visible) continue;
+      if (a.found) { a.group.visible = false; continue; }
       const d = dist2D(p.x, p.z, a.x, a.z);
+      a.group.visible = d < 190; // cull: yang jauh tidak digambar sama sekali
       if (d > 160) continue; // hemat: tidak animasi yang jauh
       a.bird.rotation.y += dt * 1.8;
       a.bird.position.y = 0.5 + Math.sin(this.time * 2.6 + a.index) * 0.09;
       const pulse = 1 + Math.sin(this.time * 4 + a.index) * 0.12;
       a.ring.scale.set(pulse, pulse, 1);
-      if (d < 2.5 && Math.abs(p.y - a.y) < 4.5) {
+      if (d < 2.5 && Math.abs((p.y || 0) - a.y) < 4.5) {
+        a.found = true;
         a.group.visible = false;
         if (!this.save.ayamFound.includes(a.index)) this.save.ayamFound.push(a.index);
         const total = this.save.ayamFound.length;
         let reward = 100;
         if (total === 10) reward += 1000;
         if (total === 25) reward += 5000;
-        this._pay(ctx, reward, 'Golden Neon Ayam');
+        this._pay(ctx, reward, 'Ayam Emas');
         bus.emit('collectAyam', total);
         if (state && state.stats) state.stats.ayam = total;
         bus.emit('toast', total >= 25
-          ? `🐔 GOLDEN NEON AYAM LENGKAP 25/25! Legenda Vice Ayam, bos! +${formatMoney(reward)}`
-          : `🐔 Golden Neon Ayam ${total}/25 ketemu! +${formatMoney(reward)}`);
+          ? `🐔 AYAM EMAS LENGKAP 25/25! Legenda kota, bos! +${formatMoney(reward)}`
+          : `🐔 Ayam Emas ${total}/25 ketemu! +${formatMoney(reward)}`);
         bus.emit('pickup', { kind: 'ayam', total });
       }
     }
@@ -230,8 +259,9 @@ export class MissionManager {
 
   // ================= util pembayaran / objektif =================
   _pay(ctx, amount, reason) {
-    if (ctx && ctx.addMoney) ctx.addMoney(amount, reason);
-    else bus.emit('money', amount, reason);
+    if (ctx && ctx.addMoney) {
+      try { ctx.addMoney(amount, reason); } catch (e) { console.error('[missions] addMoney error:', e); }
+    } else bus.emit('money', amount, reason);
   }
 
   _objective(text) {
@@ -241,14 +271,18 @@ export class MissionManager {
 
   _dialog(name, text) { bus.emit('dialog', { name, text }); }
 
-  _setWaypoint(ctx, x, z) { if (ctx && ctx.setWaypoint) ctx.setWaypoint(x, z); }
-  _clearWaypoint(ctx) { if (ctx && ctx.clearWaypoint) ctx.clearWaypoint(); }
+  _setWaypoint(ctx, x, z) {
+    if (ctx && ctx.setWaypoint) { try { ctx.setWaypoint(x, z); } catch (e) { console.error('[missions] setWaypoint error:', e); } }
+  }
+  _clearWaypoint(ctx) {
+    if (ctx && ctx.clearWaypoint) { try { ctx.clearWaypoint(); } catch (e) { console.error('[missions] clearWaypoint error:', e); } }
+  }
 
   // ================= misi story =================
   start(id) {
     if (this.active) { bus.emit('toast', 'Selesaikan misi yang lagi jalan dulu, bos!'); return false; }
     const def = (MISSION_DEFS || []).find((m) => m.id === id);
-    if (!def) return false;
+    if (!def || !Array.isArray(def.stages) || def.stages.length === 0) return false;
     if (this.save.missionsDone.includes(id)) { bus.emit('toast', 'Misi itu udah beres, bos.'); return false; }
     this.active = {
       kind: 'story', def, stageIndex: -1, stage: null, timeLeft: 0,
@@ -286,9 +320,9 @@ export class MissionManager {
         a.hadWanted = true;
       }
       a.escapeGrace = 2.5; // beri waktu wanted naik dulu sebelum cek lolos
-      this._showObjective(a.target.x, a.target.z, 0x00e5ff);
+      this._showObjective(a.target.x, a.target.z, 0xe4572e);
     } else {
-      this._showObjective(a.target.x, a.target.z, stage.type === 'deliver' ? 0x7cff4f : 0xffd23e);
+      this._showObjective(a.target.x, a.target.z, stage.type === 'deliver' ? 0x7fae4c : OBJECTIVE_COLOR);
     }
     if (a.target) this._setWaypoint(this._ctx, a.target.x, a.target.z);
   }
@@ -306,7 +340,7 @@ export class MissionManager {
     this.startCooldown = 3;
     const total = this.save.missionsDone.length;
     const all = (MISSION_DEFS || []).length;
-    if (all && total >= all) bus.emit('toast', '👑 SEMUA MISI STORY BERES! Kamu raja Vice Ayam sekarang, bos!');
+    if (all && total >= all) bus.emit('toast', '👑 SEMUA MISI STORY BERES! Kamu raja kota sekarang, bos!');
   }
 
   _fail(reason) {
@@ -361,7 +395,7 @@ export class MissionManager {
     const label = (stage.label || '').toLowerCase();
     const isVehicle = /mobil|barikade|kendaraan|patroli|swat/.test(label);
     const kind = stage.targetKind || (isVehicle ? 'vehicle' : 'barrel');
-    const count = stage.count || (kind === 'vehicle' ? (/barikade/.test(label) ? 2 : 1) : 3);
+    const count = Math.max(1, Math.min(6, stage.count || (kind === 'vehicle' ? (/barikade/.test(label) ? 2 : 1) : 3)));
     for (let i = 0; i < count; i++) {
       const ang = (i / count) * Math.PI * 2 + rand(-0.3, 0.3);
       const dist = count === 1 ? 0 : rand(6, 13);
@@ -395,7 +429,7 @@ export class MissionManager {
       band.rotation.x = Math.PI / 2; band.position.y = y; group.add(band);
     }
     const skull = new THREE.Mesh(new THREE.OctahedronGeometry(0.2),
-      new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffd23e, emissiveIntensity: 2 }));
+      new THREE.MeshStandardMaterial({ color: 0x221a00, emissive: MARKER_COLOR, emissiveIntensity: 1.6 }));
     skull.position.y = 1.65; group.add(skull);
     group.position.set(x, 1, z);
     return { group, skull };
@@ -411,7 +445,7 @@ export class MissionManager {
       new THREE.MeshStandardMaterial({ color: 0x101820, roughness: 0.15, metalness: 0.8 }));
     cabin.position.set(0, 1.18, -0.15); cabin.castShadow = true; group.add(cabin);
     const stripe = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.14, 4.62),
-      new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xff2e88, emissiveIntensity: 1.4 }));
+      new THREE.MeshStandardMaterial({ color: 0x331a08, emissive: 0xd96c2b, emissiveIntensity: 0.9 }));
     stripe.position.y = 0.45; group.add(stripe);
     const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.3, 14);
     for (const [wx, wz] of [[-0.85, 1.55], [0.85, 1.55], [-0.85, -1.55], [0.85, -1.55]]) {
@@ -427,15 +461,13 @@ export class MissionManager {
   }
 
   _damageDestroyTarget(target, n) {
-    const ref = target.ref;
-    if (ref.dead) return;
-    ref.health -= n;
-    // Kedip merah saat kena.
+    const ref = target && target.ref;
+    if (!ref || ref.dead || !ref.group) return;
+    ref.health -= Number(n) || 0;
+    // Kedip merah saat kena. Material target unik per objek, jadi mutasi langsung
+    // (clone per hit = alokasi + bocor material tiap tembakan).
     ref.group.traverse((o) => {
-      if (o.material && o.material.emissive && o !== ref.skull) {
-        o.material = o.material.clone();
-        o.material.emissive.setHex(0x881111);
-      }
+      if (o.material && o.material.emissive && o !== ref.skull) o.material.emissive.setHex(0x881111);
     });
     if (ref.health > 0) return;
     ref.dead = true;
@@ -443,7 +475,7 @@ export class MissionManager {
     bus.emit('explosion', { x: p.x, y: p.y + 0.8, z: p.z, radius: target.kind === 'vehicle' ? 8 : 6, damage: 70 });
     // Rangka hangus tetap terlihat sebentar lalu hilang.
     ref.group.traverse((o) => {
-      if (o.material && o.material.color) { o.material = o.material.clone(); o.material.color.setHex(0x1a1a1a); if (o.material.emissive) o.material.emissiveIntensity = 0.15; }
+      if (o.material && o.material.color) { o.material.color.setHex(0x1a1a1a); if (o.material.emissive) o.material.emissiveIntensity = 0.15; }
     });
     ref.group.rotation.z = target.kind === 'vehicle' ? 0.12 : 1.35;
     ref.group.position.y = 0.75;
@@ -457,7 +489,7 @@ export class MissionManager {
 
   // ---- stage: collect ----
   _spawnCollectibles(stage) {
-    const count = stage.count || 1;
+    const count = Math.max(1, Math.min(12, stage.count || 1));
     const cx = stage.x ?? 0, cz = stage.z ?? 0;
     this.active.collectLeft = count;
     this.active.collectItems = [];
@@ -469,10 +501,10 @@ export class MissionManager {
         new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.8 }));
       crate.castShadow = true; group.add(crate);
       const glow = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.9),
-        new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0x00e5ff, emissiveIntensity: 2 }));
+        new THREE.MeshStandardMaterial({ color: 0x2a1c08, emissive: MARKER_COLOR, emissiveIntensity: 1.4 }));
       glow.position.y = 0.2; group.add(glow);
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 26, 14, 1, true), neonMat(0x00e5ff, 0.18));
-      pillar.position.y = 13; group.add(pillar);
+      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 10, 12, 1, true), markerMat(MARKER_COLOR, 0.12));
+      pillar.position.y = 5; group.add(pillar);
       group.position.set(x, 1.55, z);
       this.scene.add(group);
       this._stageObjects.push(group);
@@ -480,7 +512,7 @@ export class MissionManager {
     }
     const first = this.active.collectItems[0];
     this.active.target = { x: first.x, z: first.z };
-    this._showObjective(first.x, first.z, 0x00e5ff);
+    this._showObjective(first.x, first.z, MARKER_COLOR);
   }
 
   // ---- stage: race ----
@@ -505,12 +537,12 @@ export class MissionManager {
     const cp = a.checkpoints[a.raceIndex];
     if (!cp) return;
     a.target = { x: cp.x, z: cp.z };
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.32, 10, 36), neonMat(0xff2e88, 0.9));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.22, 8, 32), markerMat(0xff8c3b, 0.85));
     ring.position.set(cp.x, 4.4, cp.z);
     this.scene.add(ring);
     this._stageObjects.push(ring);
     a.checkpointRing = ring;
-    this._showObjective(cp.x, cp.z, 0xff2e88);
+    this._showObjective(cp.x, cp.z, 0xff8c3b);
     this._setWaypoint(this._ctx, cp.x, cp.z);
     this._objective(`${a.stage.label || 'Balapan!'} — checkpoint ${a.raceIndex + 1}/${a.checkpoints.length} · ${Math.ceil(a.timeLeft)} dtk`);
   }
@@ -562,14 +594,14 @@ export class MissionManager {
     const dist = rand(45, 90);
     const x = clamp(p.x + Math.cos(ang) * dist, -430, 430);
     const z = clamp(p.z + Math.sin(ang) * dist, -430, 430);
-    const mesh = this._makePedMesh([0xff8c42, 0x00c2a8, 0xff2e88, 0xffd23e][a.level % 4]);
+    const mesh = this._makePedMesh([0xc7511f, 0x3a6b4f, 0x8c2f39, 0xd9a441][a.level % 4]);
     mesh.position.set(x, 1, z);
     this.scene.add(mesh);
     a.passenger = mesh;
     a.phase = 'pickup';
     a.target = { x, z };
     a.timeLeft = 75;
-    this._showObjective(x, z, 0xffd23e);
+    this._showObjective(x, z, MARKER_COLOR);
     this._setWaypoint(ctx, x, z);
     this._objective(`🚕 Jemput penumpang (level ${a.level}) — berhenti di dekatnya`);
   }
@@ -583,6 +615,7 @@ export class MissionManager {
 
   _updateTaxi(dt, ctx) {
     const a = this.active;
+    if (!a.target) { this._spawnPassenger(ctx); return; }
     if (!ctx.inVehicle || ctx.vehicleType !== 'taxi') { this._fail('Kamu keluar dari taksi.'); return; }
     a.timeLeft -= dt;
     if (a.timeLeft <= 0) {
@@ -599,7 +632,8 @@ export class MissionManager {
       if (m) {
         m.rotation.y = Math.atan2(p.x - m.position.x, p.z - m.position.z);
         const wave = Math.sin(this.time * 7) * 0.7; // lambaikan tangan
-        if (m.userData.limbs[0]) m.userData.limbs[0].rotation.z = -2.4 + wave;
+        const limbs = (m.userData && m.userData.limbs) || [];
+        if (limbs[0]) limbs[0].rotation.z = -2.4 + wave;
         m.position.y = 1 + Math.abs(Math.sin(this.time * 5)) * 0.06;
       }
       const d = dist2D(p.x, p.z, a.target.x, a.target.z);
@@ -613,7 +647,7 @@ export class MissionManager {
         a.tripDist = trip;
         a.timeLeft = clamp(trip / 11, 35, 150);
         a.timeTotal = a.timeLeft;
-        this._showObjective(dest.x, dest.z, 0x7cff4f);
+        this._showObjective(dest.x, dest.z, 0x7fae4c);
         this._setWaypoint(ctx, dest.x, dest.z);
         this._dialog('Penumpang', `Antar saya ke ${dest.name}, bos. Ngebut dikit boleh lah!`);
         this._objective(`🚕 Antar ke ${dest.name} — ${Math.ceil(a.timeLeft)} dtk`);
@@ -622,7 +656,7 @@ export class MissionManager {
       }
     } else { // dropoff
       const d = dist2D(p.x, p.z, a.target.x, a.target.z);
-      this._objective(`🚕 Antar ke ${a.dest.name} (${Math.round(d)}m) — ${Math.ceil(a.timeLeft)} dtk`);
+      this._objective(`🚕 Antar ke ${a.dest ? a.dest.name : 'tujuan'} (${Math.round(d)}m) — ${Math.ceil(a.timeLeft)} dtk`);
       if (d < 7 && speed < 2.5) {
         const timeBonus = Math.round((a.timeLeft / Math.max(1, a.timeTotal)) * 120);
         const fare = Math.round(40 + a.tripDist * 1.1 + timeBonus + a.level * 15);
@@ -650,7 +684,7 @@ export class MissionManager {
       return false;
     }
     this.active = { kind: 'vigilante', level: 1, criminal: null, fallback: null, stopTimer: 0, timeLeft: 0, target: null };
-    this._dialog('Radio Polisi', 'Ada penjahat kabur di Vice Ayam. Lumpuhkan kendaraannya, bos!');
+    this._dialog('Radio Polisi', 'Ada penjahat kabur di kota. Lumpuhkan kendaraannya, bos!');
     this._spawnCriminal(ctx);
     return true;
   }
@@ -663,9 +697,14 @@ export class MissionManager {
     const z = clamp(p.z + Math.sin(ang) * rand(90, 140), -420, 420);
     a.stopTimer = 0;
     a.timeLeft = 150;
+    let veh = null;
     if (ctx.vehicles && ctx.vehicles.spawn) {
       const types = ['muscle', 'hypercar', 'suv'];
-      const veh = ctx.vehicles.spawn(types[a.level % types.length], x, z, rand(0, Math.PI * 2), {});
+      try { veh = ctx.vehicles.spawn(types[a.level % types.length], x, z, rand(0, Math.PI * 2), {}); }
+      catch (e) { console.error('[missions] spawn penjahat gagal:', e); veh = null; }
+    }
+    if (veh && veh.pos) {
+      if (!veh.controls) veh.controls = { throttle: 0, steer: 0, brake: 0, handbrake: false, nitro: false, up: 0, down: 0, yaw: 0 };
       veh.driver = 'ai';
       veh.occupied = true;
       a.criminal = veh;
@@ -707,9 +746,9 @@ export class MissionManager {
 
   _criminalState() {
     const a = this.active;
-    if (a.criminal) {
+    if (a.criminal && a.criminal.pos) {
       const v = a.criminal;
-      return { x: v.pos.x, z: v.pos.z, health: v.health, maxHealth: v.maxHealth || 100, speed: Math.abs(v.speed || 0), dead: !!v.dead };
+      return { x: v.pos.x, z: v.pos.z, health: v.health || 0, maxHealth: v.maxHealth || 100, speed: Math.abs(v.speed || 0), dead: !!v.dead };
     }
     if (a.fallback) {
       const f = a.fallback;
@@ -741,7 +780,8 @@ export class MissionManager {
     if (Math.abs(cs.x) > 400 || Math.abs(cs.z) > 400) desired = Math.atan2(-cs.x, -cs.z);
     if (a.criminal) {
       const v = a.criminal;
-      let diff = desired - v.heading;
+      if (!v.controls) v.controls = { throttle: 0, steer: 0, brake: 0, handbrake: false, nitro: false, up: 0, down: 0, yaw: 0 };
+      let diff = desired - (v.heading || 0);
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       v.controls.throttle = cs.health / cs.maxHealth < 0.45 ? 0.75 : 1;
@@ -890,7 +930,7 @@ export class MissionManager {
             const next = (a.collectItems || []).find((i) => !i.taken);
             if (next) {
               a.target = { x: next.x, z: next.z };
-              this._showObjective(next.x, next.z, 0x00e5ff);
+              this._showObjective(next.x, next.z, MARKER_COLOR);
               this._setWaypoint(ctx, next.x, next.z);
             }
           }
@@ -911,6 +951,7 @@ export class MissionManager {
         break;
       }
       case 'race': {
+        if (!Array.isArray(a.checkpoints) || a.checkpoints.length === 0) { this._nextStage(); break; }
         if (a.checkpointRing) {
           a.checkpointRing.rotation.y += dt * 1.6;
           const pulse = 1 + Math.sin(this.time * 5) * 0.07;
@@ -959,10 +1000,12 @@ export class MissionManager {
 
   // ================= update utama =================
   update(dt, ctx = {}) {
-    dt = Math.min(dt || 0, 0.05);
+    if (this._disposed) return;
+    if (!ctx || typeof ctx !== 'object') ctx = {};
+    dt = Math.min(Math.max(0, Number(dt) || 0), 0.05);
     this.time += dt;
     this._ctx = ctx;
-    if (!ctx.playerPos) return;
+    if (!ctx.playerPos || !Number.isFinite(ctx.playerPos.x) || !Number.isFinite(ctx.playerPos.z)) return;
     this.startCooldown = Math.max(0, this.startCooldown - dt);
 
     // Daftarkan target destroy/vigilante-fallback ke ctx.extraTargets.
@@ -986,7 +1029,7 @@ export class MissionManager {
       else if (this.active.kind === 'taxi') this._updateTaxi(dt, ctx);
       else if (this.active.kind === 'vigilante') this._updateVigilante(dt, ctx);
     } else if (this.startCooldown <= 0 && !ctx.inVehicle) {
-      // Masuk pilar neon misi = mulai misi (gaya GTA).
+      // Masuk pilar penanda misi = mulai misi.
       const def = this.nearestAvailable(ctx.playerPos, 3.2);
       if (def) this.start(def.id);
     }

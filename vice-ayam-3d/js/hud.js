@@ -21,24 +21,38 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const MARKER_STYLE = {
-  mission:   { bg: '#ffd166', fg: '#3a2400', glyph: '!' },
-  shop:      { bg: '#3dff7a', fg: '#04330f', glyph: '$' },
-  ammu:      { bg: '#3dff7a', fg: '#04330f', glyph: '✚' },
-  spray:     { bg: '#ff2e88', fg: '#ffffff', glyph: '✦' },
-  safehouse: { bg: '#19e3ff', fg: '#02303a', glyph: '⌂' },
-  property:  { bg: '#19e3ff', fg: '#02303a', glyph: '⌂' },
-  business:  { bg: '#b26bff', fg: '#ffffff', glyph: '$' },
-  hospital:  { bg: '#ffffff', fg: '#ff3355', glyph: '✚' },
-  police:    { bg: '#2e6bff', fg: '#ffffff', glyph: '★' },
-  ayam:      { bg: '#ffd166', fg: '#5a3a00', glyph: '🐥' },
-  race:      { bg: '#ffffff', fg: '#111111', glyph: '⚑' },
-  enemy:     { bg: '#ff3355', fg: '#ffffff', glyph: '✕' },
-  target:    { bg: '#ff3355', fg: '#ffffff', glyph: '◎' },
-  taxi:      { bg: '#ffe93d', fg: '#3a3200', glyph: 'T' },
-  heli:      { bg: '#8ff3ff', fg: '#02303a', glyph: 'H' },
-  boat:      { bg: '#4db8ff', fg: '#ffffff', glyph: '⚓' },
-  waypoint:  { bg: '#b26bff', fg: '#ffffff', glyph: '◆' },
+  mission:   { bg: '#e8b93c', fg: '#3a2400', glyph: '!' },
+  shop:      { bg: '#4a7a3a', fg: '#ffffff', glyph: '$' },
+  ammu:      { bg: '#4a7a3a', fg: '#ffffff', glyph: '✚' },
+  spray:     { bg: '#c65a1e', fg: '#ffffff', glyph: '✦' },
+  safehouse: { bg: '#7a9a4a', fg: '#1c2a10', glyph: '⌂' },
+  property:  { bg: '#7a9a4a', fg: '#1c2a10', glyph: '⌂' },
+  business:  { bg: '#8a6a3a', fg: '#ffffff', glyph: '$' },
+  hospital:  { bg: '#f5f0e6', fg: '#b03a2e', glyph: '✚' },
+  police:    { bg: '#31597f', fg: '#ffffff', glyph: '★' },
+  ayam:      { bg: '#e8b93c', fg: '#5a3a00', glyph: '🐥' },
+  race:      { bg: '#f5f0e6', fg: '#111111', glyph: '⚑' },
+  enemy:     { bg: '#b03a2e', fg: '#ffffff', glyph: '✕' },
+  target:    { bg: '#b03a2e', fg: '#ffffff', glyph: '◎' },
+  taxi:      { bg: '#e8c93c', fg: '#3a3200', glyph: 'T' },
+  heli:      { bg: '#7a9a8a', fg: '#10201a', glyph: 'H' },
+  boat:      { bg: '#3a6b8a', fg: '#ffffff', glyph: '⚓' },
+  waypoint:  { bg: '#e8b93c', fg: '#3a2400', glyph: '◆' },
 };
+// Nama distrik dari config/world dinetralkan ke nama generik Kota Ayam.
+const DISTRICT_NAMES = {
+  'Ocean Beach': 'Pantai Timur',
+  'Downtown Vice Ayam': 'Pusat Kota',
+  'Pelabuhan Leonida': 'Pelabuhan Selatan',
+  'Starfish Island': 'Pulau Kecil',
+  'Bandara Ayam Intl': 'Bandara Kota Ayam',
+};
+export function cleanDistrictName(nama) {
+  if (!nama) return nama;
+  if (DISTRICT_NAMES[nama]) return DISTRICT_NAMES[nama];
+  return String(nama).replace(/Leonida/g, 'Kota Ayam').replace(/Vice Ayam/g, 'Kota Ayam')
+    .replace(/Ocean Beach/g, 'Pantai Timur').replace(/Starfish Island/g, 'Pulau Kecil');
+}
 const WEAPON_ICONS = {
   fists: '👊', pistol: '🔫', smg: '💥', shotgun: '🎯', rifle: '🔭', rpg: '🚀',
 };
@@ -148,6 +162,7 @@ export class HUD {
   }
 
   districtBanner(nama) {
+    nama = cleanDistrictName(nama);
     if (!nama) return;
     const now = performance.now();
     if (this._lastBanner.kind === 'district' && this._lastBanner.text === nama
@@ -323,15 +338,16 @@ export class HUD {
     }
     if (c.aiming !== undefined) this.setCrosshair(!!c.aiming);
     if (c.waypoint !== undefined) this.waypoint = c.waypoint;
+    if (c.district) c.district = cleanDistrictName(c.district);
     if (c.district && c.district !== this._lastDistrict) {
       const first = this._lastDistrict === '';
       this._lastDistrict = c.district;
       if (!first) this.districtBanner(c.district);
     }
 
-    // Minimap ~30fps cukup, hemat baterai HP.
+    // Minimap ~18fps cukup & jauh lebih hemat di HP.
     this._mapTimer += dt || 0;
-    if (this._mapTimer >= 1 / 30) {
+    if (this._mapTimer >= 1 / 18) {
       this._mapTimer = 0;
       this._drawMinimap();
       if (this.mapOpen) this._drawBigmap();
@@ -368,12 +384,12 @@ export class HUD {
     // Pulau utama: pasir -> kota -> pantai timur
     rect(-452, -452, 452, 452, '#e8cf9a');
     rect(-440, -440, 440, 440, '#5d7a52');
-    rect(-440, -440, 360, 440, '#6b6f7d');          // area kota
-    rect(360, -440, 440, 440, '#f2ddab');           // Ocean Beach
+    rect(-440, -440, 360, 440, '#8a7f63');          // area kota
+    rect(360, -440, 440, 440, '#e8d5a3');           // Pantai Timur
     rect(392, -440, 440, 440, '#f7e8c0');
     // Downtown lebih padat, pelabuhan & bandara tint khusus
-    rect(-360, -440, 300, -120, '#7a7f92');
-    rect(180, 180, 360, 440, '#5c6672');            // port
+    rect(-360, -440, 300, -120, '#97876a');
+    rect(180, 180, 360, 440, '#6b6250');            // pelabuhan
     rect(-440, 180, -60, 440, '#66755c');           // airport
     rect(-420, 316, -60, 344, '#33363f');           // landasan z=330
     line(-420, 330, -60, 330, 1.6, '#f5f5f5', [14 * scale, 10 * scale]);
@@ -381,22 +397,22 @@ export class HUD {
     [[-180, -60], [60, 180], [-300, 60], [180, -300]].forEach(([x, z]) =>
       rect(x - 42, z - 42, x + 42, z + 42, '#4e7d46'));
 
-    // Starfish Island + jembatan
+    // Pulau Kecil + jembatan
     rect(440, -92, 560, -68, '#8a8f9c');
     line(440, -80, 560, -80, 2, '#ffd166', [10 * scale, 8 * scale]);
     circle(STARFISH.x, STARFISH.z, STARFISH.r + 10, '#e8cf9a');
     circle(STARFISH.x, STARFISH.z, STARFISH.r, '#4e7d46');
-    circle(STARFISH.x, STARFISH.z, 34, '#57b8d6'); // kolam vila tengah
+    circle(STARFISH.x, STARFISH.z, 34, '#4a7a8a'); // kolam vila tengah
 
     // Grid jalan: casing terang lalu aspal, marka tengah di peta besar
-    ROADS.forEach((x) => line(x, -440, x, 440, 25, '#9aa0ae'));
-    ROADS.forEach((z) => line(-440, z, 440, z, 25, '#9aa0ae'));
+    ROADS.forEach((x) => line(x, -440, x, 440, 25, '#b8a888'));
+    ROADS.forEach((z) => line(-440, z, 440, z, 25, '#b8a888'));
     ROADS.forEach((x) => line(x, -440, x, 440, 22, '#2e323d'));
     ROADS.forEach((z) => line(-440, z, 440, z, 22, '#2e323d'));
     if (labels) {
       ROADS.forEach((x) => line(x, -440, x, 440, 1.4, 'rgba(255,209,102,.75)', [12 * scale, 10 * scale]));
       ROADS.forEach((z) => line(-440, z, 440, z, 1.4, 'rgba(255,209,102,.75)', [12 * scale, 10 * scale]));
-      // Jalan lingkar Starfish
+      // Jalan lingkar Pulau Kecil
       const [cx, cy] = transform(STARFISH.x, STARFISH.z);
       g.beginPath(); g.arc(cx, cy, 74 * scale, 0, Math.PI * 2);
       g.lineWidth = Math.max(2, 16 * scale); g.strokeStyle = '#2e323d'; g.stroke();
@@ -413,12 +429,12 @@ export class HUD {
         g.fillText(text, sx, sy);
       };
       const base = Math.max(13, 30 * scale);
-      label(402, 60, 'Ocean Beach', base, '#fff3d6');
-      label(-30, -300, 'Downtown', base * 1.15, '#dfe9ff');
-      label(272, 330, 'Pelabuhan', base, '#cfe8ff');
-      label(-240, 262, 'Bandara Leonida', base, '#e4ffd9');
-      label(STARFISH.x, STARFISH.z + 52, 'Starfish Island', base, '#ffe9b8');
-      label(0, 60, 'Vice Ayam City', base * 0.9, 'rgba(255,255,255,.85)');
+      label(402, 60, 'Pantai Timur', base, '#fff3d6');
+      label(-30, -300, 'Pusat Kota', base * 1.15, '#fff3d6');
+      label(272, 330, 'Pelabuhan Selatan', base, '#f0e2c4');
+      label(-240, 262, 'Bandara Kota Ayam', base, '#e8f0d0');
+      label(STARFISH.x, STARFISH.z + 52, 'Pulau Kecil', base, '#ffe9b8');
+      label(0, 60, 'Kota Ayam', base * 0.9, 'rgba(255,248,230,.9)');
     }
   }
 
@@ -447,7 +463,7 @@ export class HUD {
   _drawPolice(g, sx, sy, r) {
     const flash = Math.floor(performance.now() / 280) % 2 === 0;
     g.beginPath(); g.arc(sx, sy, r, 0, Math.PI * 2);
-    g.fillStyle = flash ? '#ff3355' : '#2e6bff'; g.fill();
+    g.fillStyle = flash ? '#c0392b' : '#31597f'; g.fill();
     g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
     g.beginPath(); g.arc(sx, sy, r * 0.42, 0, Math.PI * 2);
     g.fillStyle = '#fff'; g.fill();
@@ -463,12 +479,12 @@ export class HUD {
     g.lineTo(-size * 0.72, size * 0.85);
     g.closePath();
     g.fillStyle = '#ffffff'; g.fill();
-    g.lineWidth = 2.4; g.strokeStyle = '#ff2e88'; g.stroke();
+    g.lineWidth = 2.4; g.strokeStyle = '#2e2118'; g.stroke();
     g.restore();
   }
 
   _fitCanvas(canvas, cssW, cssH) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(64, Math.round(cssW * dpr));
     const h = Math.max(64, Math.round(cssH * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -509,7 +525,7 @@ export class HUD {
     g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
     // Air
     const water = g.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
-    water.addColorStop(0, '#14608c'); water.addColorStop(1, '#0a3552');
+    water.addColorStop(0, '#2e6b7a'); water.addColorStop(1, '#173d47');
     g.fillStyle = water; g.fillRect(0, 0, S, S);
     this._drawWorld(g, transform, scale, false);
 
@@ -519,7 +535,7 @@ export class HUD {
       const [wx, wy] = clampToEdge(...transform(wp.x, wp.z), R * 0.1);
       g.beginPath(); g.moveTo(cx, cy); g.lineTo(wx, wy);
       g.lineWidth = Math.max(2, S * 0.012);
-      g.strokeStyle = 'rgba(178,107,255,.9)';
+      g.strokeStyle = 'rgba(232,185,60,.95)';
       g.setLineDash([S * 0.035, S * 0.025]);
       g.stroke(); g.setLineDash([]);
     }
@@ -529,29 +545,29 @@ export class HUD {
       if (!m || m.x === undefined) return;
       const [sx, sy, edge] = clampToEdge(...transform(m.x, m.z), R * 0.11);
       g.globalAlpha = edge ? 0.82 : 1;
-      this._drawMarker(g, sx, sy, m.kind || 'mission', S * (edge ? 0.038 : 0.046));
+      this._drawMarker(g, sx, sy, m.kind || 'mission', S * (edge ? 0.03 : 0.036));
       g.globalAlpha = 1;
     });
     if (wp) {
       const [wx, wy] = clampToEdge(...transform(wp.x, wp.z), R * 0.1);
-      this._drawMarker(g, wx, wy, 'waypoint', S * 0.05);
+      this._drawMarker(g, wx, wy, 'waypoint', S * 0.038);
       const dist = Math.round(Math.hypot(wp.x - pos.x, wp.z - pos.z));
-      g.font = `800 ${Math.round(S * 0.062)}px "Segoe UI", sans-serif`;
+      g.font = `800 ${Math.round(S * 0.052)}px "Segoe UI", sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillStyle = 'rgba(0,0,0,.6)';
       g.fillText(dist + 'm', wx + 1, wy + S * 0.085 + 1);
-      g.fillStyle = '#e6ccff';
+      g.fillStyle = '#ffe9b8';
       g.fillText(dist + 'm', wx, wy + S * 0.085);
     }
     // Polisi kedip merah/biru
     (c.policePos || []).forEach((p) => {
       if (!p) return;
       const [sx, sy] = clampToEdge(...transform(p.x, p.z), R * 0.09);
-      this._drawPolice(g, sx, sy, S * 0.04);
+      this._drawPolice(g, sx, sy, S * 0.032);
     });
 
     // Panah pemain di tengah, selalu nunjuk ke atas layar
-    this._drawPlayerArrow(g, cx, cy, 0, S * 0.062);
+    this._drawPlayerArrow(g, cx, cy, 0, S * 0.055);
     g.restore();
 
     // Indikator utara (U = Utara, arah -Z)
@@ -560,9 +576,9 @@ export class HUD {
     const ux = cx + (nx - cx) / nd * (R - S * 0.085);
     const uy = cy + (ny - cy) / nd * (R - S * 0.085);
     g.beginPath(); g.arc(ux, uy, S * 0.062, 0, Math.PI * 2);
-    g.fillStyle = 'rgba(10,4,26,.78)'; g.fill();
-    g.lineWidth = 1.6; g.strokeStyle = 'rgba(143,243,255,.85)'; g.stroke();
-    g.fillStyle = '#8ff3ff';
+    g.fillStyle = 'rgba(38,28,18,.85)'; g.fill();
+    g.lineWidth = 1.6; g.strokeStyle = 'rgba(232,185,60,.9)'; g.stroke();
+    g.fillStyle = '#ffe9b8';
     g.font = `800 ${Math.round(S * 0.075)}px "Segoe UI", sans-serif`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('U', ux, uy + 1);
@@ -608,7 +624,7 @@ export class HUD {
     const wz = clamp(z, MAP_BOUNDS.minZ, MAP_BOUNDS.maxZ);
     this.waypoint = { x: wx, z: wz };
     if (this.cb.onWaypoint) this.cb.onWaypoint(wx, wz);
-    this.toast('📍 Waypoint dipasang, bos. Ikuti garis ungu di minimap!');
+    this.toast('📍 Waypoint dipasang, bos. Ikuti garis kuning di minimap!');
     this._drawBigmap();
   }
 
@@ -629,10 +645,10 @@ export class HUD {
     ];
 
     const water = g.createLinearGradient(0, 0, W, H);
-    water.addColorStop(0, '#155e8a'); water.addColorStop(0.55, '#0d4468');
-    water.addColorStop(1, '#082c47');
+    water.addColorStop(0, '#2e6b7a'); water.addColorStop(0.55, '#1d4a54');
+    water.addColorStop(1, '#122f36');
     g.fillStyle = water; g.fillRect(0, 0, W, H);
-    // Garis pantai neon tipis
+    // Garis pantai tipis
     this._drawWorld(g, transform, scale, true);
 
     const pos = c.playerPos || { x: 0, z: 0 };
@@ -642,15 +658,15 @@ export class HUD {
       const [wx, wy] = transform(wp.x, wp.z);
       g.beginPath(); g.moveTo(px, py); g.lineTo(wx, wy);
       g.lineWidth = Math.max(2.5, W * 0.004);
-      g.strokeStyle = 'rgba(178,107,255,.95)';
+      g.strokeStyle = 'rgba(232,185,60,.95)';
       g.setLineDash([W * 0.014, W * 0.01]);
       g.stroke(); g.setLineDash([]);
-      this._drawMarker(g, wx, wy, 'waypoint', W * 0.016);
+      this._drawMarker(g, wx, wy, 'waypoint', W * 0.0125);
     }
     (c.markers || []).forEach((m) => {
       if (!m || m.x === undefined) return;
       const [sx, sy] = transform(m.x, m.z);
-      this._drawMarker(g, sx, sy, m.kind || 'mission', W * 0.0145);
+      this._drawMarker(g, sx, sy, m.kind || 'mission', W * 0.011);
       if (m.label) {
         g.font = `700 ${Math.round(W * 0.015)}px "Segoe UI", sans-serif`;
         g.textAlign = 'center'; g.textBaseline = 'top';
@@ -663,18 +679,18 @@ export class HUD {
     (c.policePos || []).forEach((p) => {
       if (!p) return;
       const [sx, sy] = transform(p.x, p.z);
-      this._drawPolice(g, sx, sy, W * 0.013);
+      this._drawPolice(g, sx, sy, W * 0.01);
     });
     // Panah pemain sesuai heading dunia (0 = +Z = bawah peta)
     const heading = c.heading ?? c.camYaw ?? 0;
     const [px, py] = transform(pos.x, pos.z);
     const angle = Math.atan2(Math.sin(heading), -Math.cos(heading));
-    this._drawPlayerArrow(g, px, py, angle, W * 0.02);
+    this._drawPlayerArrow(g, px, py, angle, W * 0.016);
     // Lingkaran denyut di pemain
     const pulse = (performance.now() % 1400) / 1400;
     g.beginPath(); g.arc(px, py, W * 0.02 + pulse * W * 0.03, 0, Math.PI * 2);
     g.lineWidth = 2.5;
-    g.strokeStyle = `rgba(255,46,136,${0.75 * (1 - pulse)})`;
+    g.strokeStyle = `rgba(232,185,60,${0.75 * (1 - pulse)})`;
     g.stroke();
   }
 }

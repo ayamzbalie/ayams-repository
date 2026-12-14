@@ -1,8 +1,8 @@
 // ============================================================
-// VICE AYAM 3D — textures.js
+// VICE AYAM 3D — textures.js (tema kota Amerika klasik 90-an)
 // Semua tekstur prosedural pakai Canvas 2D, tanpa aset eksternal.
 // makeTextures() -> { asphalt, crosswalk, sidewalk, sand, grass,
-//   concrete, building[6], buildingEmissive[6], neon(teks,warna),
+//   concrete, building[6], buildingEmissive[6], neon(teks,warna)=papan nama cat,
 //   container(warna), carPaint(warna), roof, helipad, runway, bridge }
 // ============================================================
 import * as THREE from 'three';
@@ -49,7 +49,7 @@ function makeTex(w, h, draw) {
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
+  tex.anisotropy = 2; // hemat bandwidth GPU HP
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
@@ -121,84 +121,68 @@ function roundedRectPath(ctx, x, y, w, h, r) {
 // di ujung tile, tambalan & noda oli. Arah jalan = sumbu V (vertikal).
 // ------------------------------------------------------------
 function asphaltTexture() {
-  return makeTex(512, 512, (ctx, w, h) => {
+  return makeTex(256, 256, (ctx, w, h) => {
     const rng = mulberry32(1337);
-    ctx.fillStyle = '#33363b';
+    ctx.fillStyle = '#3b3a38';
     ctx.fillRect(0, 0, w, h);
-    // Variasi tambalan aspal besar.
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 10; i++) {
       ctx.globalAlpha = 0.10 + rng() * 0.12;
-      ctx.fillStyle = rng() > 0.5 ? '#26292e' : '#40444b';
-      ctx.fillRect(rng() * w, rng() * h, 60 + rng() * 180, 40 + rng() * 140);
+      ctx.fillStyle = rng() > 0.5 ? '#2e2d2b' : '#494743';
+      ctx.fillRect(rng() * w, rng() * h, 40 + rng() * 110, 30 + rng() * 90);
     }
     ctx.globalAlpha = 1;
-    speckle(ctx, w, h, rng, 9000, ['#22252a', '#454a52', '#565d66', '#2b2f35'], 1, 2.4, 0.55);
-    stains(ctx, w, h, rng, 10, 'rgba(10,10,12,1)', 90, 0.20);
-    cracks(ctx, w, h, rng, 7, '#1c1f24', 0.5);
-
-    // Bekas ban mengkilap di jalur roda.
+    speckle(ctx, w, h, rng, 4200, ['#2a2927', '#4e4c48', '#5c594f', '#33312e'], 1, 2.2, 0.55);
+    stains(ctx, w, h, rng, 6, 'rgba(12,11,10,1)', 60, 0.18);
+    cracks(ctx, w, h, rng, 5, '#242321', 0.5);
+    // Bekas ban di jalur roda.
     ctx.globalAlpha = 0.10;
-    ctx.fillStyle = '#15171b';
-    ctx.fillRect(w * 0.22, 0, 34, h);
-    ctx.fillRect(w * 0.68, 0, 34, h);
+    ctx.fillStyle = '#1c1b1a';
+    ctx.fillRect(w * 0.22, 0, 20, h);
+    ctx.fillRect(w * 0.68, 0, 20, h);
     ctx.globalAlpha = 1;
-
-    // Garis tepi putih.
-    ctx.fillStyle = 'rgba(235,238,240,0.85)';
-    ctx.fillRect(16, 0, 7, h);
-    ctx.fillRect(w - 23, 0, 7, h);
-
-    // Garis tengah putus-putus kuning Vice City.
-    ctx.fillStyle = 'rgba(255,196,40,0.92)';
-    for (let y = 96; y < h; y += 128) {
-      ctx.fillRect(w / 2 - 5, y, 10, 64);
-    }
-
-    // Zebra cross di ujung tile (y 0..84), agak aus.
-    ctx.fillStyle = 'rgba(240,242,244,0.88)';
-    for (let x = 34; x < w - 60; x += 62) {
-      ctx.fillRect(x, 8, 38, 68);
-    }
-    // Auskan zebra + marka dengan bintik aspal di atasnya.
-    speckle(ctx, w, 96, rng, 700, ['#33363b', '#26292e'], 1, 3, 0.5);
-    speckle(ctx, w, h, rng, 500, ['#33363b'], 1, 2.5, 0.35);
+    // Garis tepi putih standar saja; garis tengah & zebra digambar
+    // sebagai marka instanced di world.js (tidak ikut ter-repeat).
+    ctx.fillStyle = 'rgba(232,230,222,0.8)';
+    ctx.fillRect(7, 0, 4, h);
+    ctx.fillRect(w - 11, 0, 4, h);
+    speckle(ctx, w, h, rng, 350, ['#3b3a38'], 1, 2.2, 0.35);
   });
 }
 
 // Zebra cross berdiri sendiri (kalau world mau plane terpisah).
 function crosswalkTexture() {
-  return makeTex(512, 256, (ctx, w, h) => {
+  return makeTex(256, 128, (ctx, w, h) => {
     const rng = mulberry32(777);
-    ctx.fillStyle = '#33363b';
+    ctx.fillStyle = '#3b3a38';
     ctx.fillRect(0, 0, w, h);
-    speckle(ctx, w, h, rng, 4500, ['#22252a', '#454a52', '#565d66'], 1, 2.4, 0.55);
+    speckle(ctx, w, h, rng, 2200, ['#2a2927', '#4e4c48', '#5c594f'], 1, 2.4, 0.55);
     ctx.fillStyle = 'rgba(240,242,244,0.9)';
     for (let x = 26; x < w - 56; x += 66) {
       ctx.fillRect(x, 18, 42, h - 36);
     }
-    speckle(ctx, w, h, rng, 900, ['#33363b', '#26292e'], 1, 3, 0.45);
+    speckle(ctx, w, h, rng, 450, ['#3b3a38', '#2e2d2b'], 1, 3, 0.45);
   });
 }
 
 // Trotoar: slab beton 2x2 dengan nat, bintik, dan noda.
 function sidewalkTexture() {
-  return makeTex(512, 512, (ctx, w, h) => {
+  return makeTex(256, 256, (ctx, w, h) => {
     const rng = mulberry32(4242);
-    ctx.fillStyle = '#9aa0a3';
+    ctx.fillStyle = '#a49c8e';
     ctx.fillRect(0, 0, w, h);
     const slab = w / 2;
     for (let i = 0; i < 2; i++) {
       for (let j = 0; j < 2; j++) {
         const tone = 0.92 + rng() * 0.16;
-        ctx.fillStyle = shade('#9aa0a3', tone);
+        ctx.fillStyle = shade('#a49c8e', tone);
         ctx.fillRect(i * slab + 3, j * slab + 3, slab - 6, slab - 6);
       }
     }
-    speckle(ctx, w, h, rng, 8000, ['#7e858a', '#b4babe', '#8b9297', '#c2c7ca'], 1, 2.2, 0.5);
+    speckle(ctx, w, h, rng, 3800, ['#8a8274', '#bab2a2', '#98907e', '#c6bda9'], 1, 2.2, 0.5);
     stains(ctx, w, h, rng, 8, 'rgba(70,74,70,1)', 80, 0.16);
     cracks(ctx, w, h, rng, 5, '#6d7378', 0.55);
     // Nat antar slab.
-    ctx.fillStyle = '#5f666b';
+    ctx.fillStyle = '#6e675a';
     ctx.fillRect(0, slab - 3, w, 6);
     ctx.fillRect(slab - 3, 0, 6, h);
     ctx.fillRect(0, 0, w, 4);
@@ -213,7 +197,7 @@ function sidewalkTexture() {
 
 // Pasir pantai: krem hangat, riak angin, kerang & bintik gelap.
 function sandTexture() {
-  return makeTex(512, 512, (ctx, w, h) => {
+  return makeTex(256, 256, (ctx, w, h) => {
     const rng = mulberry32(90210);
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, '#ecd9a8');
@@ -235,7 +219,7 @@ function sandTexture() {
       ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    speckle(ctx, w, h, rng, 10000, ['#d3b67e', '#f4e3b4', '#c2a269', '#fff3d0'], 1, 2, 0.55);
+    speckle(ctx, w, h, rng, 4500, ['#d3b67e', '#f4e3b4', '#c2a269', '#fff3d0'], 1, 2, 0.55);
     // Kerang & batu kecil.
     for (let i = 0; i < 60; i++) {
       ctx.globalAlpha = 0.5 + rng() * 0.5;
@@ -250,17 +234,17 @@ function sandTexture() {
 
 // Rumput: dasar hijau + ribuan helai rumput miring.
 function grassTexture() {
-  return makeTex(512, 512, (ctx, w, h) => {
+  return makeTex(256, 256, (ctx, w, h) => {
     const rng = mulberry32(555);
-    ctx.fillStyle = '#3f7d33';
+    ctx.fillStyle = '#5a7a36'; // rumput agak kering khas kota panas
     ctx.fillRect(0, 0, w, h);
     // Bercak tanah / rumput kering.
     stains(ctx, w, h, rng, 12, 'rgba(122,110,52,1)', 90, 0.20);
     stains(ctx, w, h, rng, 10, 'rgba(28,74,30,1)', 100, 0.25);
     // Helai rumput.
-    const greens = ['#2f6626', '#4c9440', '#5cab4c', '#74c25e', '#38702c'];
+    const greens = ['#46632a', '#688a3c', '#7a9a48', '#93aa58', '#527034'];
     ctx.lineWidth = 1.6;
-    for (let i = 0; i < 9000; i++) {
+    for (let i = 0; i < 1600; i++) {
       const x = rng() * w, y = rng() * h;
       const len = 5 + rng() * 9;
       const lean = (rng() - 0.5) * 6;
@@ -284,9 +268,9 @@ function grassTexture() {
 
 // Beton polos: dinding, plaza, dermaga.
 function concreteTexture() {
-  return makeTex(512, 512, (ctx, w, h) => {
+  return makeTex(256, 256, (ctx, w, h) => {
     const rng = mulberry32(2024);
-    ctx.fillStyle = '#a8abad';
+    ctx.fillStyle = '#aaa294';
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 10; i++) {
       ctx.globalAlpha = 0.08 + rng() * 0.10;
@@ -294,7 +278,7 @@ function concreteTexture() {
       ctx.fillRect(rng() * w, rng() * h, 80 + rng() * 200, 60 + rng() * 160);
     }
     ctx.globalAlpha = 1;
-    speckle(ctx, w, h, rng, 9000, ['#8d9194', '#bfc2c3', '#9ea2a4'], 1, 2.2, 0.5);
+    speckle(ctx, w, h, rng, 4200, ['#918a7c', '#bfb8a9', '#a39b8b'], 1, 2.2, 0.5);
     stains(ctx, w, h, rng, 9, 'rgba(80,84,80,1)', 100, 0.18);
     cracks(ctx, w, h, rng, 6, '#787d80', 0.5);
     // Garis bekisting / sambungan panel.
@@ -314,138 +298,114 @@ function concreteTexture() {
 }
 
 // ------------------------------------------------------------
-// Gedung: 6 varian fasad + pasangan emissiveMap jendela menyala.
-// Varian: art-deco krem, hotel pink, kaca biru, bata, putih modern,
-// hotel ungu neon. Posisi jendela menyala sinkron antara map & emissive.
+// Gedung: 6 varian fasad kota Amerika klasik 90-an + emissiveMap
+// jendela menyala kuning hangat. Tekstur TILEABLE vertikal (tanpa
+// cornice/etalase yang ikut terulang di tengah gedung tinggi):
+// pola lantai+jendela berulang mulus di semua sisi box.
+// Varian: bata merah, beton krem, bata cokelat, stucco terakota,
+// kantor beton abu-krem, motel stucco hangat.
 // ------------------------------------------------------------
 const BUILDING_STYLES = [
-  { base: '#e8dcc4', trim: '#1f8a8a', glass: '#33565e', cols: 6, rows: 10, lit: 0.34, awning: true },
-  { base: '#f2a7bb', trim: '#ffffff', glass: '#4a3a52', cols: 7, rows: 11, lit: 0.42, awning: true },
-  { base: '#5d7f96', trim: '#bfe3f2', glass: '#9fd4ee', cols: 9, rows: 13, lit: 0.30, awning: false },
-  { base: '#9c5a44', trim: '#e8d8c8', glass: '#3c3436', cols: 6, rows: 9,  lit: 0.38, awning: false },
-  { base: '#eef0ee', trim: '#ff7b1c', glass: '#3d5a66', cols: 8, rows: 12, lit: 0.36, awning: false },
-  { base: '#6b4a8a', trim: '#ff2e88', glass: '#2c2140', cols: 7, rows: 11, lit: 0.48, awning: true },
+  { base: '#96543e', trim: '#e0cba6', glass: '#2e3a42', cols: 6, rows: 8,  lit: 0.34, brick: true },
+  { base: '#cdbb98', trim: '#8a5f3d', glass: '#37444c', cols: 7, rows: 9,  lit: 0.36, brick: false },
+  { base: '#7c5741', trim: '#d8c2a0', glass: '#2c3438', cols: 6, rows: 8,  lit: 0.38, brick: true },
+  { base: '#b57a52', trim: '#ecd9b8', glass: '#3a4046', cols: 7, rows: 9,  lit: 0.34, brick: false },
+  { base: '#b3aa99', trim: '#6e6252', glass: '#42525e', cols: 9, rows: 10, lit: 0.32, brick: false },
+  { base: '#d3b183', trim: '#9c4433', glass: '#3d4448', cols: 7, rows: 8,  lit: 0.40, brick: false },
 ];
 
 function buildingPair(style, seed) {
-  const W = 512, H = 512;
-  // Tentukan jendela mana yang menyala + warnanya sekali saja,
-  // dipakai bersama oleh map dan emissiveMap.
+  const W = 384, H = 384;
+  // Jendela menyala ditentukan sekali, dipakai map + emissiveMap.
+  // Semua kuning hangat (lampu ruangan), tidak ada neon pink/cyan.
   const rngPlan = mulberry32(seed);
+  const litCols = ['#ffd9a0', '#ffc98a', '#ffe9bb'];
   const litMap = [];
   for (let r = 0; r < style.rows; r++) {
     litMap.push([]);
     for (let c = 0; c < style.cols; c++) {
-      const lit = rngPlan() < style.lit;
-      const warm = rngPlan() > 0.28;
-      litMap[r].push(lit ? (warm ? '#ffd9a0' : '#bfe8ff') : null);
+      litMap[r].push(rngPlan() < style.lit ? litCols[(rngPlan() * 3) | 0] : null);
     }
   }
 
-  const marginX = 34, topY = 44, bottomY = H - 58;
+  const marginX = 26, topY = 18, bottomY = H - 18;
   const cellW = (W - marginX * 2) / style.cols;
   const cellH = (bottomY - topY) / style.rows;
-  const winW = cellW * 0.58, winH = cellH * 0.60;
+  const winW = cellW * 0.56, winH = cellH * 0.58;
 
   const map = makeTex(W, H, (ctx, w, h) => {
     const rng = mulberry32(seed + 1);
-    // Dinding dengan gradien cahaya vertikal.
     const g = ctx.createLinearGradient(0, 0, w, 0);
-    g.addColorStop(0, shade(style.base, 0.82));
+    g.addColorStop(0, shade(style.base, 0.86));
     g.addColorStop(0.25, style.base);
-    g.addColorStop(0.8, shade(style.base, 0.96));
-    g.addColorStop(1, shade(style.base, 0.74));
+    g.addColorStop(0.8, shade(style.base, 0.97));
+    g.addColorStop(1, shade(style.base, 0.78));
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
-    speckle(ctx, w, h, rng, 3500, [shade(style.base, 0.9), shade(style.base, 1.06)], 1, 2.4, 0.35);
-    stains(ctx, w, h, rng, 6, 'rgba(60,55,50,1)', 90, 0.10);
-
-    // Pilaster vertikal antar kolom jendela.
-    ctx.fillStyle = shade(style.base, 0.88);
+    if (style.brick) {
+      // Nat bata: garis horizontal rapat + sambungan vertikal berselang.
+      ctx.fillStyle = 'rgba(60,38,28,0.35)';
+      for (let y = 0; y < h; y += 9) ctx.fillRect(0, y, w, 1.6);
+      ctx.fillStyle = 'rgba(60,38,28,0.22)';
+      for (let y = 0, row = 0; y < h; y += 9, row++) {
+        for (let x = (row % 2) * 16; x < w; x += 32) ctx.fillRect(x, y, 1.6, 9);
+      }
+      speckle(ctx, w, h, rng, 1600, [shade(style.base, 0.88), shade(style.base, 1.1)], 2, 5, 0.3);
+    } else {
+      // Panel beton/stucco: sambungan panel besar + bintik halus.
+      ctx.fillStyle = 'rgba(80,70,58,0.28)';
+      for (let y = 0; y <= h; y += 64) ctx.fillRect(0, y - 1, w, 2.5);
+      for (let x = 0; x <= w; x += 96) ctx.fillRect(x - 1, 0, 2.5, h);
+      speckle(ctx, w, h, rng, 2200, [shade(style.base, 0.92), shade(style.base, 1.05)], 1, 2.4, 0.32);
+    }
+    stains(ctx, w, h, rng, 5, 'rgba(62,52,42,1)', 70, 0.10);
+    // Pilaster antar kolom + garis lantai (trim klasik, tidak menyala).
+    ctx.fillStyle = shade(style.base, 0.9);
     for (let c = 0; c <= style.cols; c++) {
-      ctx.fillRect(marginX + c * cellW - 3, topY - 8, 6, bottomY - topY + 16);
+      ctx.fillRect(marginX + c * cellW - 2.5, topY - 6, 5, bottomY - topY + 12);
     }
-    // Garis lantai horizontal.
-    ctx.fillStyle = shade(style.base, 0.90);
+    ctx.fillStyle = shade(style.trim, 0.92);
     for (let r = 0; r <= style.rows; r++) {
-      ctx.fillRect(marginX - 8, topY + r * cellH - 2, w - marginX * 2 + 16, 4);
+      ctx.fillRect(marginX - 7, topY + r * cellH - 1.6, w - marginX * 2 + 14, 3.2);
     }
-
-    // Cornice / lis atap warna trim.
-    ctx.fillStyle = style.trim;
-    ctx.fillRect(0, 0, w, 30);
-    ctx.fillStyle = shade(style.trim, 0.75);
-    ctx.fillRect(0, 30, w, 8);
-    // Strip neon vertikal di tepi (khas hotel Vice).
-    ctx.globalAlpha = 0.85;
-    ctx.fillStyle = style.trim;
-    ctx.fillRect(6, 38, 6, h - 96);
-    ctx.fillRect(w - 12, 38, 6, h - 96);
-    ctx.globalAlpha = 1;
-
-    // Jendela.
+    // Jendela berkusen dengan ambang (sill) terang.
     for (let r = 0; r < style.rows; r++) {
       for (let c = 0; c < style.cols; c++) {
         const x = marginX + c * cellW + (cellW - winW) / 2;
         const y = topY + r * cellH + (cellH - winH) / 2;
         const lit = litMap[r][c];
-        // Kusen.
-        ctx.fillStyle = shade(style.base, 0.62);
-        ctx.fillRect(x - 3, y - 3, winW + 6, winH + 6);
-        // Kaca: menyala hangat/dingin atau gelap memantulkan langit.
+        ctx.fillStyle = shade(style.base, 0.6);
+        ctx.fillRect(x - 2.5, y - 2.5, winW + 5, winH + 5);
+        ctx.fillStyle = style.trim;
+        ctx.fillRect(x - 3.5, y + winH + 2.5, winW + 7, 3);
         if (lit) {
           const wg = ctx.createLinearGradient(x, y, x, y + winH);
-          wg.addColorStop(0, mixColor(lit, '#ffffff', 0.35));
-          wg.addColorStop(1, shade(lit, 0.82));
+          wg.addColorStop(0, mixColor(lit, '#ffffff', 0.3));
+          wg.addColorStop(1, shade(lit, 0.8));
           ctx.fillStyle = wg;
         } else {
           const wg = ctx.createLinearGradient(x, y, x + winW, y + winH);
-          wg.addColorStop(0, mixColor(style.glass, '#cfe8f5', 0.45));
+          wg.addColorStop(0, mixColor(style.glass, '#c8d4d8', 0.4));
           wg.addColorStop(0.45, style.glass);
-          wg.addColorStop(1, shade(style.glass, 0.65));
+          wg.addColorStop(1, shade(style.glass, 0.62));
           ctx.fillStyle = wg;
         }
         ctx.fillRect(x, y, winW, winH);
-        // Palang tengah jendela + tirai acak.
-        ctx.fillStyle = 'rgba(30,30,34,0.55)';
-        ctx.fillRect(x + winW / 2 - 1.5, y, 3, winH);
-        if (rng() > 0.62) {
-          ctx.globalAlpha = 0.35;
-          ctx.fillStyle = '#f5efe2';
+        ctx.fillStyle = 'rgba(34,30,28,0.55)';
+        ctx.fillRect(x + winW / 2 - 1.2, y, 2.4, winH);
+        ctx.fillRect(x, y + winH / 2 - 1, winW, 2);
+        if (rng() > 0.64) { // tirai
+          ctx.globalAlpha = 0.32;
+          ctx.fillStyle = '#f2e8d5';
           ctx.fillRect(x, y, winW * (0.3 + rng() * 0.4), winH);
           ctx.globalAlpha = 1;
         }
-        // Unit AC di bawah sebagian jendela.
-        if (rng() > 0.72) {
-          ctx.fillStyle = '#c9ccce';
-          ctx.fillRect(x + winW * 0.2, y + winH + 4, winW * 0.6, 7);
-          ctx.fillStyle = 'rgba(90,94,97,0.8)';
-          ctx.fillRect(x + winW * 0.2, y + winH + 7, winW * 0.6, 2);
+        if (rng() > 0.74) { // unit AC jendela
+          ctx.fillStyle = '#c4beb2';
+          ctx.fillRect(x + winW * 0.2, y + winH + 5, winW * 0.6, 5.5);
+          ctx.fillStyle = 'rgba(90,84,74,0.8)';
+          ctx.fillRect(x + winW * 0.2, y + winH + 7.5, winW * 0.6, 1.6);
         }
-      }
-    }
-
-    // Lantai dasar: etalase kaca + pintu + awning bergaris.
-    ctx.fillStyle = shade(style.base, 0.70);
-    ctx.fillRect(0, bottomY, w, h - bottomY);
-    for (let c = 0; c < style.cols; c++) {
-      const x = marginX + c * cellW + 4;
-      const wg = ctx.createLinearGradient(x, bottomY, x, h);
-      wg.addColorStop(0, mixColor(style.glass, '#ffe2b0', 0.55));
-      wg.addColorStop(1, shade(style.glass, 0.8));
-      ctx.fillStyle = wg;
-      ctx.fillRect(x, bottomY + 14, cellW - 8, h - bottomY - 18);
-    }
-    if (style.awning) {
-      for (let x = 0; x < w; x += 32) {
-        ctx.fillStyle = ((x / 32) | 0) % 2 === 0 ? style.trim : '#ffffff';
-        ctx.beginPath();
-        ctx.moveTo(x, bottomY);
-        ctx.lineTo(x + 32, bottomY);
-        ctx.lineTo(x + 26, bottomY + 16);
-        ctx.lineTo(x + 6, bottomY + 16);
-        ctx.closePath();
-        ctx.fill();
       }
     }
   });
@@ -461,85 +421,54 @@ function buildingPair(style, seed) {
         const y = topY + r * cellH + (cellH - winH) / 2;
         ctx.fillStyle = lit;
         ctx.fillRect(x, y, winW, winH);
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        ctx.fillRect(x + winW / 2 - 1.5, y, 3, winH);
+        ctx.fillStyle = 'rgba(0,0,0,0.5)';
+        ctx.fillRect(x + winW / 2 - 1.2, y, 2.4, winH);
+        ctx.fillRect(x, y + winH / 2 - 1, winW, 2);
       }
     }
-    // Etalase lantai dasar ikut menyala.
-    ctx.fillStyle = '#ffca7a';
-    for (let c = 0; c < style.cols; c++) {
-      const x = marginX + c * cellW + 4;
-      ctx.fillRect(x, bottomY + 14, cellW - 8, h - bottomY - 18);
-    }
-    // Strip neon tepi + cornice menyala warna trim.
-    ctx.fillStyle = style.trim;
-    ctx.fillRect(6, 38, 6, h - 96);
-    ctx.fillRect(w - 12, 38, 6, h - 96);
-    ctx.fillRect(0, 24, w, 6);
   });
 
   return { map, emissive };
 }
 
 // ------------------------------------------------------------
-// Papan neon: teks menyala dengan glow + bingkai tabung neon
-// di atas papan gelap. Warna boleh string CSS atau hex number.
+// Papan nama toko klasik: huruf cat krem/kuning di papan gelap
+// berbingkai, bayangan cat sederhana. API tetap bernama neon()
+// supaya pemanggil lama tidak berubah; tampilannya bukan neon.
 // ------------------------------------------------------------
 function neonTexture(text, color) {
-  const label = String(text || 'VICE AYAM').toUpperCase();
-  const col = cssColor(color === undefined ? '#ff2e88' : color);
-  return makeTex(1024, 256, (ctx, w, h) => {
+  const label = String(text || 'TOKO AYAM').toUpperCase();
+  const col = cssColor(color === undefined ? '#e8b13c' : color);
+  return makeTex(384, 96, (ctx, w, h) => {
     const rng = mulberry32(label.length * 131 + 17);
-    // Papan belakang gelap semi transparan.
     ctx.clearRect(0, 0, w, h);
-    roundedRectPath(ctx, 10, 10, w - 20, h - 20, 36);
-    ctx.fillStyle = 'rgba(12,10,26,0.88)';
+    roundedRectPath(ctx, 4, 4, w - 8, h - 8, 14);
+    ctx.fillStyle = '#2e2a24'; // papan cokelat gelap
     ctx.fill();
-    speckle(ctx, w, h, rng, 500, ['#1c1838', '#0a0820'], 1, 2, 0.4);
-
-    // Bingkai tabung neon dua lapis (glow luar + inti terang).
-    for (const pass of [
-      { width: 14, alpha: 0.28, blur: 34 },
-      { width: 6, alpha: 0.95, blur: 22 },
-      { width: 2.5, alpha: 1, blur: 0 },
-    ]) {
-      ctx.save();
-      ctx.globalAlpha = pass.alpha;
-      ctx.strokeStyle = pass.blur === 0 ? mixColor(col, '#ffffff', 0.65) : col;
-      ctx.lineWidth = pass.width;
-      ctx.shadowColor = col;
-      ctx.shadowBlur = pass.blur;
-      roundedRectPath(ctx, 26, 26, w - 52, h - 52, 28);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Ukuran font menyesuaikan panjang teks.
-    let fontSize = 118;
+    speckle(ctx, w, h, rng, 260, ['#3a352c', '#241f1a'], 1, 2, 0.4);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 5;
+    roundedRectPath(ctx, 12, 12, w - 24, h - 24, 10);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(240,230,210,0.55)';
+    ctx.lineWidth = 1.6;
+    roundedRectPath(ctx, 20, 20, w - 40, h - 40, 8);
+    ctx.stroke();
+    let fontSize = 44;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    const setFont = (s) => { ctx.font = '900 ' + s + 'px "Arial Black", Arial, sans-serif'; };
+    const setFont = (sz) => { ctx.font = '900 ' + sz + 'px Arial, sans-serif'; };
     setFont(fontSize);
-    while (ctx.measureText(label).width > w - 150 && fontSize > 30) {
-      fontSize -= 6;
+    while (ctx.measureText(label).width > w - 70 && fontSize > 20) {
+      fontSize -= 4;
       setFont(fontSize);
     }
-
-    // Teks neon: beberapa lapis glow lalu inti putih.
-    for (const pass of [
-      { alpha: 0.35, blur: 46, fill: col },
-      { alpha: 0.75, blur: 28, fill: col },
-      { alpha: 1, blur: 16, fill: mixColor(col, '#ffffff', 0.35) },
-      { alpha: 1, blur: 0, fill: '#ffffff' },
-    ]) {
-      ctx.save();
-      ctx.globalAlpha = pass.alpha;
-      ctx.fillStyle = pass.fill;
-      ctx.shadowColor = col;
-      ctx.shadowBlur = pass.blur;
-      ctx.fillText(label, w / 2, h / 2 + 4);
-      ctx.restore();
-    }
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; // bayangan cat
+    ctx.fillText(label, w / 2 + 2.5, h / 2 + 3.5);
+    ctx.fillStyle = col;
+    ctx.fillText(label, w / 2, h / 2 + 1);
+    ctx.fillStyle = 'rgba(255,250,238,0.85)'; // highlight tipis huruf
+    ctx.fillText(label, w / 2, h / 2 - 0.8);
   });
 }
 
@@ -549,7 +478,7 @@ function neonTexture(text, color) {
 // ------------------------------------------------------------
 function containerTexture(color) {
   const base = cssColor(color === undefined ? '#c8432b' : color);
-  return makeTex(512, 256, (ctx, w, h) => {
+  return makeTex(384, 192, (ctx, w, h) => {
     const rng = mulberry32(6006);
     ctx.fillStyle = base;
     ctx.fillRect(0, 0, w, h);
@@ -594,7 +523,7 @@ function containerTexture(color) {
     ctx.fillText('AYAM CARGO', w / 2, 66);
     ctx.font = '700 22px "Courier New", monospace';
     ctx.globalAlpha = 0.75;
-    ctx.fillText('VCAY 1986-25 LEONIDA', w / 2, h - 36);
+    ctx.fillText('AYAM 1992-25 KOTA', w / 2, h - 36);
     ctx.restore();
     // Karat mengalir dari atas & noda bawah.
     for (let i = 0; i < 26; i++) {
@@ -615,8 +544,8 @@ function containerTexture(color) {
 // Cat mobil metalik: warna dasar + serpihan metalik + sheen diagonal.
 // ------------------------------------------------------------
 function carPaintTexture(color) {
-  const base = cssColor(color === undefined ? 0xff2e88 : color);
-  return makeTex(256, 256, (ctx, w, h) => {
+  const base = cssColor(color === undefined ? 0xb03030 : color);
+  return makeTex(128, 128, (ctx, w, h) => {
     const rng = mulberry32(1986);
     const g = ctx.createLinearGradient(0, 0, w, h);
     g.addColorStop(0, shade(base, 1.14));
@@ -638,7 +567,7 @@ function carPaintTexture(color) {
     }
     ctx.restore();
     // Serpihan metalik.
-    for (let i = 0; i < 4200; i++) {
+    for (let i = 0; i < 1600; i++) {
       ctx.globalAlpha = 0.10 + rng() * 0.35;
       ctx.fillStyle = rng() > 0.5 ? '#ffffff' : shade(base, 0.6);
       ctx.fillRect(rng() * w, rng() * h, 1.3, 1.3);
@@ -649,58 +578,57 @@ function carPaintTexture(color) {
 
 // Atap: kerikil aspal gelap, sambungan membran, tambalan tar.
 function roofTexture() {
-  return makeTex(512, 512, (ctx, w, h) => {
+  return makeTex(256, 256, (ctx, w, h) => {
     const rng = mulberry32(31415);
-    ctx.fillStyle = '#4a4c4e';
+    ctx.fillStyle = '#6e5f52'; // atap cokelat-abu
     ctx.fillRect(0, 0, w, h);
-    speckle(ctx, w, h, rng, 16000, ['#3a3c3e', '#5c5e60', '#6e7072', '#2f3133'], 1, 2.6, 0.6);
-    // Tambalan tar hitam.
-    for (let i = 0; i < 8; i++) {
-      ctx.globalAlpha = 0.35 + rng() * 0.3;
-      ctx.fillStyle = '#26282a';
-      ctx.fillRect(rng() * w, rng() * h, 50 + rng() * 130, 40 + rng() * 110);
+    speckle(ctx, w, h, rng, 7000, ['#5a4c40', '#7f6f5e', '#8f7f6c', '#4e4238'], 1, 2.4, 0.6);
+    for (let i = 0; i < 6; i++) { // tambalan tar cokelat tua
+      ctx.globalAlpha = 0.3 + rng() * 0.25;
+      ctx.fillStyle = '#453a30';
+      ctx.fillRect(rng() * w, rng() * h, 34 + rng() * 80, 26 + rng() * 70);
     }
     ctx.globalAlpha = 1;
-    stains(ctx, w, h, rng, 8, 'rgba(30,34,30,1)', 90, 0.22);
-    // Sambungan lembaran atap.
-    ctx.fillStyle = 'rgba(34,36,38,0.85)';
-    for (let x = 0; x <= w; x += 128) ctx.fillRect(x - 2, 0, 4, h);
-    for (let y = 0; y <= h; y += 128) ctx.fillRect(0, y - 2, w, 4);
-    ctx.fillStyle = 'rgba(140,142,144,0.5)';
-    for (let x = 64; x < w; x += 128) ctx.fillRect(x - 1, 0, 2, h);
+    stains(ctx, w, h, rng, 6, 'rgba(52,46,38,1)', 60, 0.2);
+    // Sambungan lembaran atap + garis sirap.
+    ctx.fillStyle = 'rgba(56,47,39,0.85)';
+    for (let x = 0; x <= w; x += 64) ctx.fillRect(x - 1.5, 0, 3, h);
+    for (let y = 0; y <= h; y += 64) ctx.fillRect(0, y - 1.5, w, 3);
+    ctx.fillStyle = 'rgba(150,134,114,0.45)';
+    for (let y = 16; y < h; y += 16) ctx.fillRect(0, y, w, 1.4);
   });
 }
 
 // Helipad: lingkaran kuning, huruf H putih, ring batas.
 function helipadTexture() {
-  return makeTex(512, 512, (ctx, w, h) => {
+  return makeTex(256, 256, (ctx, w, h) => {
     const rng = mulberry32(8080);
     ctx.fillStyle = '#3a3e42';
     ctx.fillRect(0, 0, w, h);
-    speckle(ctx, w, h, rng, 7000, ['#2e3236', '#4a4f54', '#585e63'], 1, 2.4, 0.5);
+    speckle(ctx, w, h, rng, 3200, ['#2e3236', '#4a4f54', '#585e63'], 1, 2.4, 0.5);
     stains(ctx, w, h, rng, 6, 'rgba(16,16,18,1)', 80, 0.2);
     const cx = w / 2, cy = h / 2;
     // Ring luar kuning.
     ctx.strokeStyle = '#ffc428';
-    ctx.lineWidth = 16;
+    ctx.lineWidth = 8;
     ctx.beginPath();
-    ctx.arc(cx, cy, 218, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 109, 0, Math.PI * 2);
     ctx.stroke();
     // Ring dalam putih tipis.
     ctx.strokeStyle = 'rgba(245,247,248,0.9)';
     ctx.lineWidth = 6;
     ctx.beginPath();
-    ctx.arc(cx, cy, 192, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 96, 0, Math.PI * 2);
     ctx.stroke();
     // Huruf H besar.
     ctx.fillStyle = '#f5f7f8';
-    ctx.fillRect(cx - 95, cy - 120, 52, 240);
-    ctx.fillRect(cx + 43, cy - 120, 52, 240);
-    ctx.fillRect(cx - 95, cy - 26, 190, 52);
+    ctx.fillRect(cx - 48, cy - 60, 26, 120);
+    ctx.fillRect(cx + 22, cy - 60, 26, 120);
+    ctx.fillRect(cx - 48, cy - 13, 96, 26);
     // Tanda sudut landasan.
     ctx.fillStyle = '#ffc428';
-    for (const [x, y] of [[26, 26], [w - 66, 26], [26, h - 66], [w - 66, h - 66]]) {
-      ctx.fillRect(x, y, 40, 40);
+    for (const [x, y] of [[13, 13], [w - 33, 13], [13, h - 33], [w - 33, h - 33]]) {
+      ctx.fillRect(x, y, 20, 20);
     }
     speckle(ctx, w, h, rng, 900, ['#3a3e42'], 1, 3, 0.4);
   });
@@ -709,69 +637,51 @@ function helipadTexture() {
 // Landasan pacu: aspal gelap, garis tengah, threshold, nomor landasan.
 // Arah landasan = sumbu V.
 function runwayTexture() {
-  return makeTex(512, 512, (ctx, w, h) => {
+  return makeTex(256, 256, (ctx, w, h) => {
     const rng = mulberry32(2709);
-    ctx.fillStyle = '#2f3236';
+    ctx.fillStyle = '#35332f';
     ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 8; i++) {
       ctx.globalAlpha = 0.10 + rng() * 0.1;
-      ctx.fillStyle = rng() > 0.5 ? '#26292d' : '#3b3f44';
-      ctx.fillRect(rng() * w, rng() * h, 70 + rng() * 160, 50 + rng() * 130);
+      ctx.fillStyle = rng() > 0.5 ? '#2b2a27' : '#423f3a';
+      ctx.fillRect(rng() * w, rng() * h, 44 + rng() * 100, 34 + rng() * 84);
     }
     ctx.globalAlpha = 1;
-    speckle(ctx, w, h, rng, 9000, ['#222529', '#42474d', '#51575e'], 1, 2.4, 0.5);
-    // Bekas ban pesawat di zona sentuh.
-    ctx.globalAlpha = 0.22;
-    ctx.fillStyle = '#14161a';
-    ctx.fillRect(w * 0.38, 0, 26, h);
-    ctx.fillRect(w * 0.58, 0, 26, h);
+    speckle(ctx, w, h, rng, 4200, ['#272623', '#4a4741', '#58544c'], 1, 2.2, 0.5);
+    ctx.globalAlpha = 0.2; // bekas ban zona sentuh
+    ctx.fillStyle = '#1a1917';
+    ctx.fillRect(w * 0.38, 0, 15, h);
+    ctx.fillRect(w * 0.58, 0, 15, h);
     ctx.globalAlpha = 1;
-    // Garis tepi putih.
-    ctx.fillStyle = 'rgba(240,242,244,0.9)';
-    ctx.fillRect(14, 0, 8, h);
-    ctx.fillRect(w - 22, 0, 8, h);
-    // Garis tengah putus-putus panjang.
-    for (let y = 150; y < h; y += 190) {
-      ctx.fillRect(w / 2 - 7, y, 14, 110);
-    }
-    // Threshold stripes di ujung tile.
-    for (let i = 0; i < 6; i++) {
-      ctx.fillRect(56 + i * 70, 16, 38, 96);
-    }
-    // Nomor landasan.
-    ctx.save();
-    ctx.translate(w / 2, 300);
-    ctx.rotate(Math.PI);
-    ctx.font = '900 92px Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(245,247,248,0.92)';
-    ctx.fillText('09', 0, 0);
-    ctx.restore();
-    speckle(ctx, w, h, rng, 700, ['#2f3236'], 1, 3, 0.4);
+    ctx.fillStyle = 'rgba(238,236,228,0.9)'; // garis tepi
+    ctx.fillRect(7, 0, 4.5, h);
+    ctx.fillRect(w - 12, 0, 4.5, h);
+    // Garis tengah putus-putus (satu dash per tile).
+    ctx.fillRect(w / 2 - 4, h * 0.18, 8, h * 0.64);
+    speckle(ctx, w, h, rng, 350, ['#35332f'], 1, 2.6, 0.4);
   });
 }
 
 // Dek jembatan: beton + aspal tengah, marka, sambungan ekspansi,
 // strip hazard di tepi. Arah jembatan = sumbu V.
 function bridgeTexture() {
-  return makeTex(512, 512, (ctx, w, h) => {
+  return makeTex(256, 256, (ctx, w, h) => {
     const rng = mulberry32(64080);
     ctx.fillStyle = '#8f9396';
     ctx.fillRect(0, 0, w, h);
-    speckle(ctx, w, h, rng, 6000, ['#7c8083', '#a2a6a8', '#93979a'], 1, 2.2, 0.5);
+    speckle(ctx, w, h, rng, 2800, ['#7c8083', '#a2a6a8', '#93979a'], 1, 2.2, 0.5);
     // Jalur aspal di tengah.
     ctx.fillStyle = '#34373c';
-    ctx.fillRect(64, 0, w - 128, h);
-    speckle(ctx, w, h, rng, 5000, ['#26292e', '#454a52'], 1, 2.4, 0.45);
+    ctx.fillRect(32, 0, w - 64, h);
+    speckle(ctx, w, h, rng, 2400, ['#26292e', '#454a52'], 1, 2.4, 0.45);
     stains(ctx, w, h, rng, 7, 'rgba(14,14,16,1)', 70, 0.18);
     // Garis tepi + garis tengah ganda kuning.
     ctx.fillStyle = 'rgba(238,240,242,0.9)';
-    ctx.fillRect(78, 0, 7, h);
-    ctx.fillRect(w - 85, 0, 7, h);
+    ctx.fillRect(39, 0, 4, h);
+    ctx.fillRect(w - 43, 0, 4, h);
     ctx.fillStyle = 'rgba(255,196,40,0.92)';
-    ctx.fillRect(w / 2 - 16, 0, 8, h);
-    ctx.fillRect(w / 2 + 8, 0, 8, h);
+    ctx.fillRect(w / 2 - 8, 0, 4.5, h);
+    ctx.fillRect(w / 2 + 4, 0, 4.5, h);
     // Sambungan ekspansi melintang.
     ctx.fillStyle = 'rgba(18,19,22,0.85)';
     ctx.fillRect(0, 0, w, 10);
@@ -784,26 +694,26 @@ function bridgeTexture() {
       ctx.fill();
     }
     // Strip hazard hitam-kuning di bahu jembatan.
-    for (const x0 of [0, w - 56]) {
+    for (const x0 of [0, w - 28]) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(x0, 0, 56, h);
+      ctx.rect(x0, 0, 28, h);
       ctx.clip();
-      for (let y = -56; y < h + 56; y += 56) {
+      for (let y = -28; y < h + 28; y += 28) {
         ctx.fillStyle = '#ffc428';
         ctx.beginPath();
         ctx.moveTo(x0, y);
-        ctx.lineTo(x0 + 56, y + 28);
-        ctx.lineTo(x0 + 56, y + 56);
-        ctx.lineTo(x0, y + 28);
+        ctx.lineTo(x0 + 28, y + 14);
+        ctx.lineTo(x0 + 28, y + 28);
+        ctx.lineTo(x0, y + 14);
         ctx.closePath();
         ctx.fill();
         ctx.fillStyle = '#1d1f23';
         ctx.beginPath();
-        ctx.moveTo(x0, y + 28);
-        ctx.lineTo(x0 + 56, y + 56);
+        ctx.moveTo(x0, y + 14);
+        ctx.lineTo(x0 + 28, y + 28);
         ctx.lineTo(x0 + 56, y + 84);
-        ctx.lineTo(x0, y + 56);
+        ctx.lineTo(x0, y + 28);
         ctx.closePath();
         ctx.fill();
       }
@@ -868,10 +778,10 @@ export function setWindowGlow(materials, f) {
   for (const mat of list) {
     if (!mat) continue;
     if (mat.emissive && mat.emissive.getHex() === 0x000000) {
-      mat.emissive.setHex(0xffffff);
+      mat.emissive.setHex(0xffdfae); // kuning hangat lampu ruangan
     }
     if ('emissiveIntensity' in mat) {
-      mat.emissiveIntensity = 0.08 + t * 1.5;
+      mat.emissiveIntensity = 0.05 + t * 1.15;
     }
   }
   return t;

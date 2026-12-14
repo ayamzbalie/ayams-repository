@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#12071f">
-<meta name="description" content="VICE AYAM 3D — open world Vice City style: ngebut, misi, radio synthwave, dan ayam emas. Gas, tuan muda!">
-<title>VICE AYAM 3D — Neon City Open World</title>
+<meta name="theme-color" content="#2b1d12">
+<meta name="description" content="VICE AYAM 3D — Kota Ayam Open World: ngebut, misi, radio, dan ayam emas. Gas, tuan muda!">
+<title>VICE AYAM 3D — Kota Ayam Open World</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A5%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">
@@ -19,11 +19,11 @@
 <!-- ================= LOADING ================= -->
 <div id="loading" class="overlay-screen">
   <div class="loading-inner">
-    <div class="loading-palm">🌴</div>
+    <div class="loading-palm">🐥</div>
     <h1 class="game-logo"><span class="logo-vice">VICE</span> <span class="logo-ayam">AYAM</span> <span class="logo-3d">3D</span></h1>
-    <p class="loading-tagline">Neon City nungguin lo, bos…</p>
+    <p class="loading-tagline">Kota Ayam — Open World. Nungguin lo, bos…</p>
     <div class="loading-track"><div id="loading-bar"></div></div>
-    <p id="loading-text">Nyiapin kota neon…</p>
+    <p id="loading-text">Nyiapin kota…</p>
     <p class="loading-tip">Tips: tekan <b>F</b> buat naik kendaraan, <b>R</b> ganti radio, <b>M</b> buka peta.</p>
   </div>
 </div>
@@ -32,12 +32,12 @@
 <div id="menu" class="overlay-screen hidden">
   <div class="menu-vignette"></div>
   <div class="menu-inner">
-    <p class="menu-eyebrow">★ LEONIDA · EST. 1986 ★</p>
+    <p class="menu-eyebrow">★ KOTA AYAM · OPEN WORLD ★</p>
     <h1 class="game-logo big"><span class="logo-vice">VICE</span> <span class="logo-ayam">AYAM</span> <span class="logo-3d">3D</span></h1>
-    <p class="menu-tagline">Open world neon: ngebut di Ocean Beach, sikat misi,<br>koleksi Ayam Emas, jangan sampai <i>WASTED</i>.</p>
+    <p class="menu-tagline">Kota Ayam — Open World: ngebut di Pantai Timur, sikat misi,<br>koleksi Ayam Emas, jangan sampai <i>WASTED</i>.</p>
     <nav class="menu-buttons">
       <button id="btn-play" class="btn-neon primary" type="button">▶&nbsp; GAS MAIN</button>
-      <button id="btn-continue" class="btn-neon" type="button">↻&nbsp; LANJUTKAN</button>
+      <button id="btn-continue" class="btn-neon" type="button" disabled title="Belum ada save — mulai dari GAS MAIN dulu">↻&nbsp; LANJUTKAN — Belum ada save</button>
       <button id="btn-howto" class="btn-neon" type="button">?&nbsp; CARA MAIN</button>
     </nav>
     <div id="howto" class="glass-panel hidden">
@@ -45,6 +45,7 @@
       <div class="howto-grid">
         <div><kbd>W A S D</kbd><span>Jalan / nyetir</span></div>
         <div><kbd>Mouse drag</kbd><span>Putar kamera</span></div>
+        <div><kbd>Scroll</kbd><span>Zoom kamera</span></div>
         <div><kbd>Klik kiri</kbd><span>Tembak / pukul</span></div>
         <div><kbd>Klik kanan</kbd><span>Bidik (aim)</span></div>
         <div><kbd>Shift</kbd><span>Lari / nitro</span></div>
@@ -58,7 +59,7 @@
         <div><kbd>H</kbd><span>HP / bursa saham</span></div>
         <div><kbd>P</kbd> / <kbd>Esc</kbd><span>Jeda</span></div>
       </div>
-      <p class="howto-note">Di HP: joystick kiri buat gerak/nyetir, tombol kanan buat aksi. Sikat misi kuning di peta, kabur dari bintang polisi, dan mampir Pay'n'Spray biar bintang ilang. Selamat bersenang-senang, tuan muda! 🐥</p>
+      <p class="howto-note">Di HP: joystick kiri buat gerak/nyetir, tombol kanan buat aksi. Sikat misi kuning di peta, kabur dari bintang polisi, dan mampir bengkel cat biar bintang ilang. Selamat bersenang-senang, tuan muda! 🐥</p>
     </div>
     <p class="menu-footer">VICE AYAM 3D · prosedural 100% · tanpa aset eksternal · 🐥</p>
   </div>
@@ -69,7 +70,7 @@
   <!-- Kiri atas: minimap + jam -->
   <div id="minimap-wrap">
     <canvas id="minimap" width="440" height="440"></canvas>
-    <div id="clock">17:30</div>
+    <div id="clock">10:00</div>
   </div>
 
   <!-- Tengah atas: objective -->
@@ -121,7 +122,7 @@
 <div id="bigmap-wrap" class="hidden">
   <div class="bigmap-frame glass-panel">
     <div class="bigmap-head">
-      <h2>🗺️ Peta Leonida</h2>
+      <h2>🗺️ Peta Kota Ayam</h2>
       <span class="bigmap-hint">Klik peta buat pasang waypoint · klik kanan buat hapus</span>
       <button id="btn-closemap" class="btn-close" type="button" aria-label="Tutup peta">✕</button>
     </div>
@@ -129,7 +130,7 @@
     <div class="bigmap-legend">
       <span><i class="dot mission"></i>Misi</span>
       <span><i class="dot shop"></i>Toko</span>
-      <span><i class="dot spray"></i>Pay'n'Spray</span>
+      <span><i class="dot spray"></i>Bengkel Cat</span>
       <span><i class="dot safe"></i>Safehouse</span>
       <span><i class="dot police"></i>Polisi</span>
       <span><i class="dot waypoint"></i>Waypoint</span>
@@ -141,7 +142,7 @@
 <div id="weapon-wheel" class="hidden"></div>
 
 <!-- ================= WASTED / BUSTED ================= -->
-<div id="wasted" class="hidden"><span class="wasted-text">WASTED</span><span class="overlay-sub">Lo tumbang di jalanan Leonida…</span></div>
+<div id="wasted" class="hidden"><span class="wasted-text">WASTED</span><span class="overlay-sub">Lo tumbang di jalanan Kota Ayam…</span></div>
 <div id="busted" class="hidden"><span class="busted-text">BUSTED</span><span class="overlay-sub">Ketangkep polisi, bos. Senjata disita sebagian.</span></div>
 
 <!-- ================= PAUSE ================= -->
@@ -160,7 +161,7 @@
   </div>
 </div>
 
-<!-- ================= SHOP (Ammu-Nation / Pay'n'Spray / properti — isi dirender main.js) ================= -->
+<!-- ================= SHOP (toko senjata / bengkel cat / properti — isi dirender main.js) ================= -->
 <div id="shop" class="panel-wrap hidden">
   <div class="glass-panel shop-panel">
     <div class="panel-head">
@@ -180,7 +181,7 @@
       <button id="btn-closewardrobe" class="btn-close" type="button" aria-label="Tutup lemari">✕</button>
     </div>
     <div id="wardrobe-items"></div>
-    <p class="panel-foot">Ganti gaya, tetap ayam paling kece se-Leonida.</p>
+    <p class="panel-foot">Ganti gaya, tetap ayam paling kece se-Kota Ayam.</p>
   </div>
 </div>
 
@@ -204,7 +205,7 @@
 <div id="phone" class="panel-wrap hidden">
   <div class="glass-panel phone-panel">
     <div class="panel-head">
-      <h2>📱 Bursa Leonida</h2>
+      <h2>📱 Bursa Kota Ayam</h2>
       <button id="btn-closephone" class="btn-close" type="button" aria-label="Tutup HP">✕</button>
     </div>
     <div id="phone-money"></div>

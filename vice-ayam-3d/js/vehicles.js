@@ -1,4 +1,4 @@
-// VICE AYAM 3D — vehicles.js
+// AYAM KOTA 3D — vehicles.js
 // VehicleManager: model prosedural 9 tipe + fisika arcade darat/heli/boat.
 // Konvensi kontrak: model menghadap +Z lokal, forward = (sin h, 0, cos h),
 // group.rotation.y = heading. Steer positif = heading bertambah (belok ke +X lokal).
@@ -9,8 +9,27 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp01 = (v) => clamp(v, 0, 1);
 const ZERO_CTRL = { throttle: 0, steer: 0, brake: 0, handbrake: 0, nitro: 0, up: 0, down: 0, yaw: 0 };
 
-const PALETTE = [0xd7263d, 0x1b9aaa, 0xffc53d, 0x7b2ff7, 0x06d6a0, 0xef476f, 0x118ab2,
-  0xf4f1de, 0x22223b, 0xff7b00, 0x90e0a8, 0xff5d8f, 0x4cc9f0, 0xb8b8b8, 0x5a189a, 0x2a9d8f];
+const PALETTE = [0xa61c1c, 0x274c77, 0xe8dcc3, 0x3a6b4f, 0x1c1c1e, 0xc7511f,
+  0x7a1f2b, 0x2e5f6e, 0xd9a441, 0x5c4a32, 0x8a8d91, 0x24382e, 0x6b2737, 0x37505c];
+// Nama tampil generik per tipe (menimpa nama config agar tema konsisten).
+const DISPLAY_NAMES = {
+  hypercar: 'Sport GT V8', muscle: 'Muscle V8 Klasik', suv: 'SUV Keluarga',
+  moto: 'Motor Sport 900', police: 'Mobil Polisi Kota', swat: 'Truk SWAT',
+  taxi: 'Taksi Kota Kuning', heli: 'Heli Wisata', boat: 'Speedboat Pantai',
+};
+// Warna cat dari luar (config/traffic/spray) dijinakkan ke rona klasik:
+// saturasi & terang dibatasi, ungu/magenta digeser ke merah marun.
+const _hslTmp = {};
+function classicColor(color) {
+  const c = new THREE.Color(color);
+  c.getHSL(_hslTmp);
+  let h = _hslTmp.h;
+  if (h > 0.72 && h < 0.97) h = 0.985; // ungu/pink -> merah
+  const neutral = _hslTmp.s < 0.12; // putih/krem/hitam/abu tetap apa adanya
+  const lMax = neutral ? 0.92 : 0.52, lMin = neutral ? 0.08 : 0.2;
+  c.setHSL(h, Math.min(_hslTmp.s, 0.52), Math.min(lMax, Math.max(lMin, _hslTmp.l)));
+  return c.getHex();
+}
 
 // Dimensi fisik/visual per tipe (meter). radius = lingkaran tabrakan antar kendaraan.
 const DIMS = {
@@ -28,20 +47,22 @@ const DIMS = {
 // Fallback bila VEHICLE_DEFS di config belum lengkap untuk suatu tipe.
 const FALLBACK_DEFS = {
   hypercar: { name: 'Ayam GT Hyper', kind: 'car', maxSpeed: 64, accel: 24, brake: 30, handling: 1.15, grip: 0.95, health: 130, color: 0xd7263d, price: 250000 },
-  muscle:   { name: 'Vice Muscle V8', kind: 'car', maxSpeed: 50, accel: 19, brake: 24, handling: 0.85, grip: 0.75, health: 170, color: 0x7b2ff7, price: 45000 },
-  suv:      { name: 'Palm SUV', kind: 'car', maxSpeed: 43, accel: 15, brake: 22, handling: 0.8, grip: 0.85, health: 220, color: 0x2a9d8f, price: 38000 },
-  moto:     { name: 'Neon Moto 900', kind: 'moto', maxSpeed: 58, accel: 23, brake: 26, handling: 1.25, grip: 0.8, health: 80, color: 0xff7b00, price: 18000 },
-  police:   { name: 'Mobil Polisi Leonida', kind: 'car', maxSpeed: 54, accel: 20, brake: 27, handling: 1.0, grip: 0.9, health: 190, color: 0xf4f1de, price: 0 },
+  muscle:   { name: 'Muscle V8 Klasik', kind: 'car', maxSpeed: 50, accel: 19, brake: 24, handling: 0.85, grip: 0.75, health: 170, color: 0xc7511f, price: 45000 },
+  suv:      { name: 'SUV Keluarga', kind: 'car', maxSpeed: 43, accel: 15, brake: 22, handling: 0.8, grip: 0.85, health: 220, color: 0x3a6b4f, price: 38000 },
+  moto:     { name: 'Motor Sport 900', kind: 'moto', maxSpeed: 58, accel: 23, brake: 26, handling: 1.25, grip: 0.8, health: 80, color: 0xa61c1c, price: 18000 },
+  police:   { name: 'Mobil Polisi Kota', kind: 'car', maxSpeed: 54, accel: 20, brake: 27, handling: 1.0, grip: 0.9, health: 190, color: 0xf4f1de, price: 0 },
   swat:     { name: 'Truk SWAT', kind: 'car', maxSpeed: 37, accel: 12, brake: 20, handling: 0.65, grip: 0.9, health: 420, color: 0x1d2733, price: 0 },
-  taxi:     { name: 'Taksi Vice', kind: 'car', maxSpeed: 42, accel: 15, brake: 23, handling: 0.9, grip: 0.85, health: 150, color: 0xffc53d, price: 12000 },
-  heli:     { name: 'Heli Ayam Air', kind: 'heli', maxSpeed: 56, accel: 17, brake: 14, handling: 1.0, grip: 0.8, health: 260, color: 0x118ab2, price: 400000 },
-  boat:     { name: 'Speedboat Ocean', kind: 'boat', maxSpeed: 31, accel: 11, brake: 8, handling: 0.85, grip: 0.7, health: 170, color: 0xf4f1de, price: 60000 },
+  taxi:     { name: 'Taksi Kota Kuning', kind: 'car', maxSpeed: 42, accel: 15, brake: 23, handling: 0.9, grip: 0.85, health: 150, color: 0xffc53d, price: 12000 },
+  heli:     { name: 'Heli Wisata', kind: 'heli', maxSpeed: 56, accel: 17, brake: 14, handling: 1.0, grip: 0.8, health: 260, color: 0xa63a2e, price: 400000 },
+  boat:     { name: 'Speedboat Pantai', kind: 'boat', maxSpeed: 31, accel: 11, brake: 8, handling: 0.85, grip: 0.7, health: 170, color: 0xf4f1de, price: 60000 },
 };
 
 // Normalisasi def dari config: terima maxSpeed m/s atau km/h, accel m/s^2 atau
 // faktor kecil, handling/grip faktor 0..1 atau nilai absolut.
 function normalizeDef(type) {
   const raw = { ...FALLBACK_DEFS[type], ...((VEHICLE_DEFS && VEHICLE_DEFS[type]) || {}) };
+  // Hormati nama config yang sudah generik; ganti hanya bila masih bertema lama.
+  if (!raw.name || /vice|leonida|neon/i.test(raw.name)) raw.name = DISPLAY_NAMES[type] || raw.name;
   let maxSpeed = Number(raw.maxSpeed) || 40;
   if (maxSpeed > 90) maxSpeed /= 3.6; // km/h -> m/s
   let accel = Number(raw.accel) || 15;
@@ -87,7 +108,7 @@ const MAT = {
   darkMetal: () => stdMat(0x2c313a, 0.45, 0.7),
 };
 const _unitBox = new THREE.BoxGeometry(1, 1, 1); _unitBox.userData.shared = true;
-const _unitSphere = new THREE.SphereGeometry(0.5, 20, 14); _unitSphere.userData.shared = true;
+const _unitSphere = new THREE.SphereGeometry(0.5, 14, 10); _unitSphere.userData.shared = true;
 const _cylCache = new Map();
 function cylGeo(rTop, rBot, len, seg) {
   const key = `${rTop.toFixed(3)}|${rBot.toFixed(3)}|${len.toFixed(3)}|${seg}`;
@@ -158,8 +179,13 @@ function extrudeTop(parent, points, height, yBase, mat, bevel = 0.08) {
   parent.add(m); return m;
 }
 
-// Tekstur label prosedural (POLICE / TAXI / SWAT / papan nama).
+// Tekstur label prosedural (POLICE / TAXI / SWAT / papan nama), di-cache per teks+warna.
+const _labelTexCache = new Map();
+const _sharedTextures = new Set(); // tekstur bersama: jangan di-dispose saat kendaraan dihapus
 function labelTexture(text, bg, fg, w = 512, h = 128) {
+  const key = `${text}|${bg}|${fg}|${w}x${h}`;
+  const cached = _labelTexCache.get(key);
+  if (cached) return cached;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
@@ -168,6 +194,8 @@ function labelTexture(text, bg, fg, w = 512, h = 128) {
   g.fillText(text, w / 2, h / 2 + 2);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  _labelTexCache.set(key, tex);
+  _sharedTextures.add(tex);
   return tex;
 }
 function checkerTexture() {
@@ -200,8 +228,8 @@ function makeWheel(parent, x, z, r, width, steerable, rear) {
   pivot.position.set(x, r, z);
   const spin = new THREE.Group();
   pivot.add(spin);
-  cyl(spin, r, r, width, 0, 0, 0, MAT.tire(), 0, 0, Math.PI / 2, 22);
-  cyl(spin, r * 0.58, r * 0.58, width + 0.03, 0, 0, 0, MAT.darkMetal(), 0, 0, Math.PI / 2, 18);
+  cyl(spin, r, r, width, 0, 0, 0, MAT.tire(), 0, 0, Math.PI / 2, 16);
+  cyl(spin, r * 0.58, r * 0.58, width + 0.03, 0, 0, 0, MAT.darkMetal(), 0, 0, Math.PI / 2, 12);
   for (let i = 0; i < 3; i++) {
     box(spin, width + 0.05, r * 1.5, r * 0.3, 0, 0, 0, MAT.chrome(), (i * Math.PI) / 3, 0, 0);
   }
@@ -212,7 +240,7 @@ function makeWheel(parent, x, z, r, width, steerable, rear) {
 function wheelArches(parent, dims, y) {
   for (const sx of [1, -1]) for (const sz of [1, -1]) {
     cyl(parent, dims.wheelR + 0.1, dims.wheelR + 0.1, 0.07,
-      sx * (dims.W / 2 - 0.015), y, sz * dims.wheelbase / 2, MAT.black(), 0, 0, Math.PI / 2, 20);
+      sx * (dims.W / 2 - 0.015), y, sz * dims.wheelbase / 2, MAT.black(), 0, 0, Math.PI / 2, 14);
   }
 }
 function addWheels(parent, dims, width = 0.3) {
@@ -226,7 +254,7 @@ function addWheels(parent, dims, width = 0.3) {
 
 // Knalpot + api nitro (cone emissive/additive, skala berkedip saat nitro aktif).
 const _flameMat = new THREE.MeshBasicMaterial({ color: 0xff8c1a, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
-const _flameCoreMat = new THREE.MeshBasicMaterial({ color: 0x53c7ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+const _flameCoreMat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
 function addExhaust(parent, parts, x, y, z) {
   cyl(parent, 0.055, 0.065, 0.34, x, y, z, MAT.chrome(), Math.PI / 2, 0, 0, 12);
   cyl(parent, 0.045, 0.045, 0.05, x, y, z - 0.18, MAT.black(), Math.PI / 2, 0, 0, 12);
@@ -276,6 +304,7 @@ function lightbar(parent, parts, y, z, w = 1.25) {
   box(parent, w * 0.46, 0.15, 0.3, w * 0.25, y + 0.1, z, parts.sirenBlue);
   const light = new THREE.PointLight(0xff2233, 0, 30, 1.8);
   light.position.set(0, y + 0.45, z);
+  light.visible = false; // hanya sirine terdekat yang dinyalakan di update()
   parent.add(light);
   parts.sirenLight = light;
 }
@@ -400,7 +429,7 @@ function buildTaxi(root, ctx) {
     p.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2;
     root.add(p);
   }
-  sideLabel(root, 'TAKSI VICE', '#ffc53d', '#191919', dims.W / 2 + 0.02, 0.72, -0.1, 1.8, 0.3);
+  sideLabel(root, 'TAKSI KOTA', '#ffc53d', '#191919', dims.W / 2 + 0.02, 0.72, -0.1, 1.8, 0.3);
   // papan TAXI menyala di atap
   const signTex = labelTexture('TAXI', '#fff6d8', '#191919', 256, 96);
   parts.signMat = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffe9a8, emissiveMap: signTex, emissiveIntensity: 0.55, roughness: 0.5 });
@@ -712,8 +741,11 @@ class ParticlePool {
     this.points.renderOrder = 20;
     scene.add(this.points);
     this.cursor = 0;
+    this._dirty = false;
+    this._alive = 0;
   }
   spawn(x, y, z, vx, vy, vz, life, color, drag = 0.6, buoy = 0, grav = 0) {
+    this._dirty = true;
     const i = this.cursor;
     this.cursor = (this.cursor + 1) % this.count;
     const it = this.items[i];
@@ -724,12 +756,15 @@ class ParticlePool {
     this.positions[i * 3] = x; this.positions[i * 3 + 1] = y; this.positions[i * 3 + 2] = z;
   }
   update(dt) {
+    if (!this._dirty && this._alive === 0) return; // pool kosong: nol kerja per frame
+    let alive = 0;
     for (let i = 0; i < this.count; i++) {
       const it = this.items[i];
       if (it.life <= 0) continue;
       it.life -= dt;
       const j = i * 3;
       if (it.life <= 0) { this.positions[j + 1] = -999; this.colors[j] = this.colors[j + 1] = this.colors[j + 2] = 0; continue; }
+      alive++;
       const d = Math.exp(-it.drag * dt);
       it.vx *= d; it.vz *= d;
       it.vy = it.vy * d + (it.buoy - it.grav) * dt;
@@ -740,6 +775,8 @@ class ParticlePool {
       const fade = f < 0.7 ? f / 0.7 : 1;
       this.colors[j] = it.r * fade; this.colors[j + 1] = it.g * fade; this.colors[j + 2] = it.b * fade;
     }
+    this._alive = alive;
+    this._dirty = false;
     this.points.geometry.attributes.position.needsUpdate = true;
     this.points.geometry.attributes.color.needsUpdate = true;
   }
@@ -747,7 +784,7 @@ class ParticlePool {
 
 // ---------- pool jejak ban (skid mark memudar) ----------
 class SkidPool {
-  constructor(scene, count = 280) {
+  constructor(scene, count = 150) {
     this.items = [];
     const geo = new THREE.PlaneGeometry(0.3, 1);
     geo.rotateX(-Math.PI / 2); // panjang segmen sepanjang Z
@@ -784,6 +821,10 @@ class SkidPool {
 
 // ---------- VehicleManager ----------
 const _tmpColor = new THREE.Color();
+const _basisTmp = { fx: 0, fz: 1, sx: 1, sz: 0 };
+const _resolveTmp = new THREE.Vector3();
+const _samplesLong = [{ off: 0, r: 1 }, { off: 0, r: 1 }];
+const _samplesShort = [{ off: 0, r: 1 }];
 export class VehicleManager {
   constructor(scene, textures, world) {
     this.scene = scene;
@@ -794,22 +835,32 @@ export class VehicleManager {
     this._pendingDamage = []; // damage ledakan berantai tertunda
     this._crashCooldown = 0;
     this._lastCtx = null;
-    this._smoke = new ParticlePool(scene, 650, 1.7, 0.34, false);
-    this._sparks = new ParticlePool(scene, 450, 0.34, 0.95, true);
-    this._skids = new SkidPool(scene, 280);
+    this._smoke = new ParticlePool(scene, 380, 1.7, 0.34, false);
+    this._sparks = new ParticlePool(scene, 260, 0.34, 0.95, true);
+    this._skids = new SkidPool(scene, 150);
     this._flash = new THREE.PointLight(0xffa63d, 0, 42, 1.7);
     this._flash.position.set(0, -50, 0);
+    this._flash.visible = false;
     scene.add(this._flash);
   }
 
   // ----- helper dunia -----
   _ground(x, z) {
-    const g = this.world && this.world.groundHeight ? this.world.groundHeight(x, z) : undefined;
+    let g;
+    try { g = this.world && this.world.groundHeight ? this.world.groundHeight(x, z) : undefined; }
+    catch (e) { if (!this._worldErrLogged) { this._worldErrLogged = true; console.error('[vehicles] world.groundHeight error:', e); } }
     return (typeof g === 'number' && Number.isFinite(g)) ? g : (CONFIG ? CONFIG.groundY : 1);
   }
   _isWater(x, z) {
-    if (this.world && this.world.isWater) return !!this.world.isWater(x, z);
+    try {
+      if (this.world && this.world.isWater) return !!this.world.isWater(x, z);
+    } catch (e) { if (!this._worldErrLogged) { this._worldErrLogged = true; console.error('[vehicles] world.isWater error:', e); } }
     return this._ground(x, z) < 0.3;
+  }
+  _damageProp(x, z, r) {
+    if (!this.world || !this.world.damagePropAt) return;
+    try { this.world.damagePropAt(x, z, r); }
+    catch (e) { if (!this._worldErrLogged) { this._worldErrLogged = true; console.error('[vehicles] world.damagePropAt error:', e); } }
   }
   _nightFactor(ctx) {
     if (ctx && typeof ctx.nightFactor === 'number') return clamp01(ctx.nightFactor);
@@ -821,7 +872,9 @@ export class VehicleManager {
   }
   _basis(veh) {
     const s = Math.sin(veh.heading), c = Math.cos(veh.heading);
-    return { fx: s, fz: c, sx: c, sz: -s }; // forward & samping (+X lokal)
+    const b = _basisTmp; // objek bersama: pemanggil wajib destructure seketika
+    b.fx = s; b.fz = c; b.sx = c; b.sz = -s; // forward & samping (+X lokal)
+    return b;
   }
   _paintMaterial(colorHex) {
     let map = null;
@@ -829,7 +882,7 @@ export class VehicleManager {
       try {
         const css = '#' + new THREE.Color(colorHex).getHexString();
         const tex = this.textures.carPaint(css);
-        if (tex && tex.isTexture) map = tex;
+        if (tex && tex.isTexture) { map = tex; _sharedTextures.add(tex); }
       } catch (e) { map = null; }
     }
     return new THREE.MeshStandardMaterial({
@@ -839,6 +892,10 @@ export class VehicleManager {
 
   // ----- spawn / remove / nearest -----
   spawn(type, x, z, heading = 0, opts = {}) {
+    if (!opts || typeof opts !== 'object') opts = {};
+    if (!Number.isFinite(x)) x = 0;
+    if (!Number.isFinite(z)) z = 0;
+    if (!Number.isFinite(heading)) heading = 0;
     if (!DIMS[type]) type = 'muscle';
     const dims = DIMS[type];
     const norm = normalizeDef(type);
@@ -850,7 +907,8 @@ export class VehicleManager {
       else if (opts.parked && norm.raw.color !== undefined && Math.random() < 0.4) color = norm.raw.color;
       else color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
     }
-    const colorHex = new THREE.Color(color).getHex();
+    const special = type === 'police' || type === 'taxi' || type === 'swat' || opts.police;
+    const colorHex = special ? new THREE.Color(color).getHex() : classicColor(color);
     const paintMat = this._paintMaterial(colorHex);
     const glassMat = new THREE.MeshStandardMaterial({ color: 0x101a26, roughness: 0.12, metalness: 0.85 });
     const { root, parts } = buildModel(type, opts, paintMat, glassMat);
@@ -892,7 +950,7 @@ export class VehicleManager {
       _paintMat: paintMat, _glassMat: glassMat,
       _paintBase: new THREE.Color(paintMat.map ? 0xffffff : colorHex),
       _steerVis: 0, _pitch: 0, _roll: 0, _rotorSpeed: 0,
-      _emitAcc: 0, _wakeAcc: 0, _skidAcc: 0, _impactCooldown: 0,
+      _emitAcc: 0, _wakeAcc: 0, _skidAcc: 0, _impactCooldown: 0, _lodAcc: 0, _stepDt: 0, _distP: 0, _wantSpot: false,
       _wreckTimer: 0, _prevGround: ground, _slopeVel: 0, _accelSm: 0,
     };
     this.vehicles.push(veh);
@@ -911,7 +969,7 @@ export class VehicleManager {
       for (const m of mats) {
         if (m === _flameMat || m === _flameCoreMat) continue;
         if (_matCacheHas(m)) continue;
-        if (m.map && m.map !== _checkerTex) m.map.dispose();
+        if (m.map && m.map !== _checkerTex && !_sharedTextures.has(m.map)) m.map.dispose();
         m.dispose();
       }
     });
@@ -922,7 +980,8 @@ export class VehicleManager {
   }
 
   nearest(pos, maxDist) {
-    let best = null, bestD = maxDist;
+    if (!pos || !Number.isFinite(pos.x) || !Number.isFinite(pos.z)) return null;
+    let best = null, bestD = Number.isFinite(maxDist) ? maxDist : 1e9;
     for (const veh of this.vehicles) {
       if (veh.dead || veh.exploded) continue;
       const dx = veh.pos.x - pos.x, dz = veh.pos.z - pos.z;
@@ -934,10 +993,11 @@ export class VehicleManager {
 
   // ----- warna / perbaikan / kerusakan / ledakan -----
   _setColor(veh, c) {
-    const hex = new THREE.Color(c).getHex();
+    if (!veh || !veh._paintMat) return;
+    const special = veh.type === 'police' || veh.type === 'taxi' || veh.type === 'swat' || veh.police;
+    const hex = special ? new THREE.Color(c).getHex() : classicColor(c);
     veh.color = hex;
     const fresh = this._paintMaterial(hex);
-    if (veh._paintMat.map && veh._paintMat.map !== fresh.map) veh._paintMat.map.dispose();
     veh._paintMat.map = fresh.map;
     veh._paintMat.color.copy(fresh.color);
     veh._paintMat.needsUpdate = true;
@@ -980,13 +1040,13 @@ export class VehicleManager {
     veh.nitroActive = false; veh.sirenOn = false; veh._wreckTimer = 0;
     const p = veh.pos;
     // bola api + asap + flash cahaya
-    for (let i = 0; i < 90; i++) {
+    for (let i = 0; i < 48; i++) {
       const a = rand(0, Math.PI * 2), sp = rand(3, 15), up = rand(1, 11);
       _tmpColor.setHSL(rand(0.02, 0.11), 1, rand(0.45, 0.68));
       this._sparks.spawn(p.x, p.y + 0.8, p.z, Math.cos(a) * sp, up, Math.sin(a) * sp,
         rand(0.35, 1.1), _tmpColor, 1.4, 0, 14);
     }
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 24; i++) {
       const a = rand(0, Math.PI * 2), sp = rand(0.5, 4.5);
       const g = rand(0.08, 0.3);
       _tmpColor.setRGB(g, g, g);
@@ -995,10 +1055,11 @@ export class VehicleManager {
     }
     this._flash.position.set(p.x, p.y + 2.2, p.z);
     this._flash.intensity = 420;
+    this._flash.visible = true;
     // gelombang kejut: bus untuk pemain/properti + damage berantai tertunda
     const radius = 9.5, damage = 78;
     if (bus) bus.emit('explosion', { x: p.x, y: p.y + 1, z: p.z, radius, damage });
-    if (this.world && this.world.damagePropAt) this.world.damagePropAt(p.x, p.z, radius);
+    this._damageProp(p.x, p.z, radius);
     for (const other of this.vehicles) {
       if (other === veh || other.exploded) continue;
       const d = Math.hypot(other.pos.x - p.x, other.pos.z - p.z);
@@ -1013,7 +1074,7 @@ export class VehicleManager {
       }
     }
     const cb = (ctx && ctx.onExplode) || (this._lastCtx && this._lastCtx.onExplode);
-    if (cb) cb(veh);
+    if (cb) { try { cb(veh); } catch (e) { console.error('[vehicles] onExplode error:', e); } }
     // bangkai gosong, terlempar sedikit
     veh._glassMat.color.setHex(0x050505);
     veh.velY = Math.max(veh.velY, 3.4);
@@ -1060,9 +1121,11 @@ export class VehicleManager {
   // Pakai world.resolveCollisions(pos, radius) sesuai kontrak; fallback manual
   // membaca world.colliders bila method tidak ada.
   _resolvePoint(x, y, z, radius) {
-    const p = V3(x, y, z);
+    const p = _resolveTmp.set(x, y, z); // pemanggil membaca x/z seketika
     if (this.world && this.world.resolveCollisions) {
-      this.world.resolveCollisions(p, radius);
+      try { this.world.resolveCollisions(p, radius); }
+      catch (e) { if (!this._worldErrLogged) { this._worldErrLogged = true; console.error('[vehicles] world.resolveCollisions error:', e); } }
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.z)) p.set(x, y, z);
       return p;
     }
     if (this.world && Array.isArray(this.world.colliders)) {
@@ -1097,9 +1160,13 @@ export class VehicleManager {
     const dims = veh._dims;
     const { fx, fz } = this._basis(veh);
     // Kendaraan panjang: dua titik sampel (depan/belakang), sisanya satu lingkaran.
-    const samples = dims.L > 5.4
-      ? [{ off: dims.L / 2 - 1.15, r: dims.W / 2 + 0.18 }, { off: -(dims.L / 2 - 1.15), r: dims.W / 2 + 0.18 }]
-      : [{ off: 0, r: Math.min(veh.radius, dims.W / 2 + 0.55) }];
+    const samples = dims.L > 5.4 ? _samplesLong : _samplesShort;
+    if (dims.L > 5.4) {
+      samples[0].off = dims.L / 2 - 1.15; samples[0].r = dims.W / 2 + 0.18;
+      samples[1].off = -(dims.L / 2 - 1.15); samples[1].r = dims.W / 2 + 0.18;
+    } else {
+      samples[0].off = 0; samples[0].r = Math.min(veh.radius, dims.W / 2 + 0.55);
+    }
     let corrX = 0, corrZ = 0; // total koreksi semua iterasi = arah normal tabrakan
     for (let iter = 0; iter < 2; iter++) {
       let stepX = 0, stepZ = 0;
@@ -1128,10 +1195,8 @@ export class VehicleManager {
     if (impact > 2.2) {
       this._emitCrash(veh, impact);
       const hitX = veh.pos.x - nx * veh.radius, hitZ = veh.pos.z - nz * veh.radius;
-      this._sparksAt(hitX, veh.pos.y + 0.55, hitZ, Math.min(22, 4 + impact * 1.4), 3 + impact * 0.45);
-      if (this.world && this.world.damagePropAt && impact > 5.5) {
-        this.world.damagePropAt(hitX, hitZ, 1.6);
-      }
+      this._sparksAt(hitX, veh.pos.y + 0.55, hitZ, Math.min(12, 3 + impact), 3 + impact * 0.45);
+      if (impact > 5.5) this._damageProp(hitX, hitZ, 1.6);
     }
     if (impact > 4 && veh._impactCooldown <= 0) {
       veh._impactCooldown = 0.25;
@@ -1145,7 +1210,7 @@ export class VehicleManager {
   // ----- fisika darat (mobil + motor) -----
   _stepLand(veh, dt) {
     const norm = veh._norm, dims = veh._dims;
-    const c = (veh.driver && !veh.dead) ? veh.controls : ZERO_CTRL;
+    const c = (veh.driver && !veh.dead && veh.controls) ? veh.controls : ZERO_CTRL;
     const throttle = clamp(c.throttle || 0, -1, 1);
     const steer = clamp(c.steer || 0, -1, 1);
     const brake = clamp(c.brake || 0, 0, 1);
@@ -1303,14 +1368,14 @@ export class VehicleManager {
     const burnout = onGround && throttle > 0.7 && Math.abs(vf) < 3.5 && handbrake > 0;
     if ((veh.drifting || burnout || (handbrake > 0 && Math.abs(vf) > 7)) && !water) {
       veh._skidAcc += dt;
-      if (veh._skidAcc > 0.016) {
+      if (veh._skidAcc > 0.034) {
         veh._skidAcc = 0;
         for (const w of veh._parts.wheels) {
           if (!w.rear && veh.type !== 'moto') continue;
           const wx = veh.pos.x + b.fx * w.z + b.sx * w.x;
           const wz = veh.pos.z + b.fz * w.z + b.sz * w.x;
           this._skids.spawn(wx, newGround + 0.035, wz, veh.heading, Math.abs(vf) * dt * 2.4 + 0.55, veh.type === 'moto' ? 0.17 : 0.3);
-          if (Math.random() < 0.75) this._smokePuff(wx, newGround + 0.3, wz, 0.25, 1.1, rand(0.7, 1.3), rand(0.72, 0.9));
+          if (Math.random() < 0.4) this._smokePuff(wx, newGround + 0.3, wz, 0.25, 1.1, rand(0.7, 1.3), rand(0.72, 0.9));
         }
       }
     }
@@ -1319,7 +1384,7 @@ export class VehicleManager {
   // ----- fisika heli -----
   _stepHeli(veh, dt, ctx) {
     const norm = veh._norm;
-    const c = (veh.driver && !veh.dead) ? veh.controls : ZERO_CTRL;
+    const c = (veh.driver && !veh.dead && veh.controls) ? veh.controls : ZERO_CTRL;
     const throttle = clamp(c.throttle || 0, -1, 1); // pitch maju/mundur
     const steer = clamp(c.steer || 0, -1, 1); // roll / strafe
     const yawIn = clamp(c.yaw || 0, -1, 1);
@@ -1404,7 +1469,7 @@ export class VehicleManager {
     if (veh._parts.rotor) veh._parts.rotor.rotation.y += veh._rotorSpeed * dt;
     if (veh._parts.tailRotor) veh._parts.tailRotor.rotation.x += veh._rotorSpeed * 3.4 * dt;
     if (veh._rotorSpeed > 14 && altitude < 9 && !veh.exploded) {
-      veh._wakeAcc += dt * (9 - altitude) * 2.4;
+      veh._wakeAcc += dt * (9 - altitude) * 1.2;
       while (veh._wakeAcc > 1) {
         veh._wakeAcc -= 1;
         const a = rand(0, Math.PI * 2), r = rand(1.5, 4.6);
@@ -1419,7 +1484,7 @@ export class VehicleManager {
   // ----- fisika boat -----
   _stepBoat(veh, dt, ctx) {
     const norm = veh._norm, dims = veh._dims;
-    const c = (veh.driver && !veh.dead) ? veh.controls : ZERO_CTRL;
+    const c = (veh.driver && !veh.dead && veh.controls) ? veh.controls : ZERO_CTRL;
     const throttle = clamp(c.throttle || 0, -1, 1);
     const steer = clamp(c.steer || 0, -1, 1);
     const ground = this._ground(veh.pos.x, veh.pos.z);
@@ -1504,7 +1569,7 @@ export class VehicleManager {
 
     // wake foam di buritan + cipratan haluan
     if (waterHere && Math.abs(vf) > 2.5) {
-      veh._wakeAcc += dt * Math.abs(vf) * 2.6;
+      veh._wakeAcc += dt * Math.abs(vf) * 1.5;
       while (veh._wakeAcc > 1) {
         veh._wakeAcc -= 1;
         const sideOff = rand(-0.85, 0.85);
@@ -1530,10 +1595,12 @@ export class VehicleManager {
       const a = list[i];
       for (let j = i + 1; j < list.length; j++) {
         const b = list[j];
+        if (!a._stepDt && !b._stepDt) continue; // dua-duanya LOD diam
         if (a.exploded && b.exploded) continue;
         if (Math.abs(a.pos.y - b.pos.y) > 3.4) continue; // heli melintas di atas mobil
         const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z;
         const rr = (a.radius + b.radius) * 0.92;
+        if (dx > rr || dx < -rr || dz > rr || dz < -rr) continue;
         const d2 = dx * dx + dz * dz;
         if (d2 >= rr * rr || d2 < 1e-6) continue;
         const d = Math.sqrt(d2);
@@ -1559,7 +1626,7 @@ export class VehicleManager {
           const faster = Math.abs(a.speed) > Math.abs(b.speed) ? a : b;
           this._emitCrash(faster, closing);
           this._sparksAt((a.pos.x + b.pos.x) / 2, Math.max(a.pos.y, b.pos.y) + 0.6,
-            (a.pos.z + b.pos.z) / 2, Math.min(20, 3 + closing * 1.2), 2.5 + closing * 0.4);
+            (a.pos.z + b.pos.z) / 2, Math.min(12, 3 + closing), 2.5 + closing * 0.4);
         }
         if (closing > 5) {
           const base = (closing - 4) * 1.9;
@@ -1587,7 +1654,7 @@ export class VehicleManager {
     const darken = veh.exploded ? 0.1 : lerp(0.42, 1, clamp01(frac));
     veh._paintMat.color.copy(veh._paintBase).multiplyScalar(darken);
 
-    const c = veh.driver ? veh.controls : ZERO_CTRL;
+    const c = (veh.driver && veh.controls) ? veh.controls : ZERO_CTRL;
     const braking = veh.driver && ((c.brake || 0) > 0.05 || (c.handbrake || 0) > 0.05);
     parts.headMat.emissiveIntensity = veh.exploded ? 0 : 0.45 + night * 2.5;
     parts.tailMat.emissiveIntensity = veh.exploded ? 0 : 0.55 + night * 0.8 + (braking ? 2.8 : 0);
@@ -1600,15 +1667,11 @@ export class VehicleManager {
     parts.navRed.emissiveIntensity = veh.exploded ? 0 : navBlink;
     parts.navGreen.emissiveIntensity = veh.exploded ? 0 : navBlink;
 
-    // spotlight: kendaraan pemain di malam hari; searchlight heli polisi AI juga
-    if (parts.spot) {
-      const isHeli = veh.kind === 'heli';
-      const wantSpot = !veh.exploded && night > 0.12 &&
-        (veh.driver === 'player' || (isHeli && veh.police && veh.driver === 'ai'));
-      parts.spot.visible = wantSpot;
-      parts.spot.intensity = wantSpot ? (isHeli ? 340 : 175) * (0.35 + night * 0.65) : 0;
-      if (parts.searchCone) parts.searchCone.visible = wantSpot;
-    }
+    // spotlight: kendaraan pemain di malam hari; searchlight heli polisi AI juga.
+    // Di sini hanya mencatat permintaan; update() memberlakukan budget maks 2 spotlight.
+    veh._wantSpot = !!parts.spot && !veh.exploded && night > 0.12 &&
+      (veh.driver === 'player' || (veh.kind === 'heli' && veh.police && veh.driver === 'ai'));
+    veh._spotNight = night;
 
     // sirine bergantian merah/biru (PointLight diatur di update: hanya terdekat)
     const sirenActive = !veh.exploded && !veh.dead &&
@@ -1641,12 +1704,12 @@ export class VehicleManager {
     const engineY = veh.pos.y + veh.height * 0.72;
     let smokeRate = 0, fireRate = 0;
     if (veh.exploded) {
-      if (veh._wreckTimer < 11) { smokeRate = 13; fireRate = 15 * (1 - veh._wreckTimer / 11); }
-      else smokeRate = 2.5;
+      if (veh._wreckTimer < 11) { smokeRate = 8; fireRate = 9 * (1 - veh._wreckTimer / 11); }
+      else smokeRate = 1.5;
     } else if (veh.dying || frac < 0.25) {
-      smokeRate = 20; fireRate = 17;
+      smokeRate = 12; fireRate = 10;
     } else if (frac < 0.5) {
-      smokeRate = 5 + (0.5 - frac) * 34;
+      smokeRate = 3 + (0.5 - frac) * 20;
     }
     veh._emitAcc += dt * (smokeRate + fireRate);
     while (veh._emitAcc > 1) {
@@ -1660,16 +1723,16 @@ export class VehicleManager {
     }
     // asap knalpot tipis saat gas di kecepatan rendah + percikan nitro
     if (veh.driver && !veh.exploded && veh.kind !== 'heli' && (c.throttle || 0) > 0.35 && Math.abs(veh.speed) < 9) {
-      if (Math.random() < dt * 9) {
+      if (Math.random() < dt * 5) {
         for (const e of parts.exhausts) {
           this._smokePuff(veh.pos.x + fx * e.z + sx * e.x, veh.pos.y + e.y, veh.pos.z + fz * e.z + sz * e.x,
             0.08, 0.7, rand(0.5, 0.9), rand(0.45, 0.62));
         }
       }
     }
-    if (veh.nitroActive && Math.random() < dt * 26) {
+    if (veh.nitroActive && Math.random() < dt * 14) {
       for (const e of parts.exhausts) {
-        _tmpColor.setRGB(0.35, 0.75, 1);
+        _tmpColor.setRGB(1, 0.62, 0.2);
         this._sparks.spawn(veh.pos.x + fx * e.z + sx * e.x, veh.pos.y + e.y, veh.pos.z + fz * e.z + sz * e.x,
           -fx * rand(6, 11), rand(-0.4, 0.4), -fz * rand(6, 11), rand(0.18, 0.34), _tmpColor, 1.2, 0, 0);
       }
@@ -1677,12 +1740,18 @@ export class VehicleManager {
   }
 
   // ctx: {playerPos, onExplode(veh), waveHeight(x,z,t)?, hour?, nightFactor?}
+  // LOD: kendaraan dekat/pemain di-step tiap frame; yang jauh di-akumulasi
+  // (10 Hz di 170-340m, 4 Hz di atasnya); parkir diam jauh tidak di-step sama
+  // sekali. Budget lampu: maks 2 spotlight + 1 pointlight sirine + flash ledakan.
   update(dt, ctx) {
-    if (!(dt > 0)) return;
+    if (!(dt > 0) || !Number.isFinite(dt)) return;
     dt = Math.min(dt, 0.05);
     this.time += dt;
     this._lastCtx = ctx || this._lastCtx;
     this._crashCooldown = Math.max(0, this._crashCooldown - dt);
+    const night = this._nightFactor(ctx);
+    const playerPos = (ctx && ctx.playerPos) ||
+      (state && state.inVehicle && state.inVehicle.pos) || null;
 
     // damage ledakan berantai yang tertunda
     for (let i = this._pendingDamage.length - 1; i >= 0; i--) {
@@ -1694,50 +1763,100 @@ export class VehicleManager {
       }
     }
 
-    // substep fisika agar tabrakan stabil di dt besar
-    const steps = Math.min(3, Math.max(1, Math.ceil(dt / (1 / 60))));
-    const sdt = dt / steps;
-    for (let s = 0; s < steps; s++) {
-      for (const veh of this.vehicles) {
-        veh._impactCooldown = Math.max(0, veh._impactCooldown - sdt);
+    // Tentukan jatah step per kendaraan (LOD jarak).
+    for (const veh of this.vehicles) {
+      if (!Number.isFinite(veh.pos.x) || !Number.isFinite(veh.pos.z) || !Number.isFinite(veh.heading)) {
+        veh._stepDt = 0; veh._distP = 1e9; continue; // posisi rusak: jangan racuni fisika lain
+      }
+      const dist = playerPos
+        ? Math.hypot(veh.pos.x - playerPos.x, veh.pos.z - playerPos.z) : 0;
+      veh._distP = dist;
+      const isPlayerVeh = veh.driver === 'player' || (state && state.inVehicle === veh);
+      if (isPlayerVeh || dist < 170) {
+        veh._lodAcc = 0;
+        veh._stepDt = dt;
+      } else {
+        const still = Math.abs(veh.speed || 0) < 0.05 && veh.vel.lengthSq() < 0.01 &&
+          !veh.dying && Math.abs(veh.velY || 0) < 0.01;
+        if (still && !veh.driver) {
+          veh._stepDt = 0; veh._lodAcc = 0; // parkir jauh: diam total
+        } else {
+          veh._lodAcc += dt;
+          const interval = dist < 340 ? 0.1 : 0.25;
+          if (veh._lodAcc >= interval) { veh._stepDt = Math.min(veh._lodAcc, 0.25); veh._lodAcc = 0; }
+          else veh._stepDt = 0;
+        }
+      }
+      veh.group.visible = dist < 540 || isPlayerVeh; // cull gambar yang sangat jauh
+    }
+
+    // Fisika per kendaraan dengan substep <= 1/30 agar tabrakan stabil.
+    for (const veh of this.vehicles) {
+      const stepDt = veh._stepDt;
+      if (!stepDt) continue;
+      veh._impactCooldown = Math.max(0, veh._impactCooldown - stepDt);
+      const steps = Math.min(8, Math.max(1, Math.ceil(stepDt / (1 / 30))));
+      const sdt = stepDt / steps;
+      for (let k = 0; k < steps; k++) {
         if (veh.kind === 'heli') this._stepHeli(veh, sdt, ctx);
         else if (veh.kind === 'boat') this._stepBoat(veh, sdt, ctx);
         else this._stepLand(veh, sdt);
       }
-      this._collidePairs();
     }
+    this._collidePairs();
 
-    const night = this._nightFactor(ctx);
-    const playerPos = (ctx && ctx.playerPos) ||
-      (state && state.inVehicle && state.inVehicle.pos) || null;
+    // Visual hanya yang cukup dekat; sirine terdekat + budget spotlight.
     let nearestSiren = null, nearestSirenD = 78;
+    const spotCandidates = [];
     const wrecks = [];
     for (const veh of this.vehicles) {
-      this._visuals(veh, dt, night);
-      if (veh._sirenActive && veh._parts.sirenLight && playerPos) {
-        const d = Math.hypot(veh.pos.x - playerPos.x, veh.pos.z - playerPos.z);
-        if (d < nearestSirenD) { nearestSirenD = d; nearestSiren = veh; }
+      const isPlayerVeh = veh.driver === 'player' || (state && state.inVehicle === veh);
+      if (veh._distP <= 360 || isPlayerVeh) {
+        this._visuals(veh, dt, night);
+        if (veh._wantSpot) spotCandidates.push(veh);
+        if (veh._sirenActive && veh._parts.sirenLight && playerPos && veh._distP < nearestSirenD) {
+          nearestSirenD = veh._distP; nearestSiren = veh;
+        }
+      } else {
+        veh._wantSpot = false;
+        veh._sirenActive = false;
+        if (veh._parts.spot) veh._parts.spot.visible = false;
+        if (veh._parts.searchCone) veh._parts.searchCone.visible = false;
       }
       if (veh.exploded && !veh.occupied) {
         veh._wreckTimer += dt;
         if (veh._wreckTimer > 28) wrecks.push(veh);
       }
     }
-    // hanya sirine terdekat yang menyalakan PointLight (hemat performa)
+    // Budget spotlight: maks 2 aktif, kendaraan pemain prioritas.
+    spotCandidates.sort((a, b) => (b.driver === 'player') - (a.driver === 'player') || a._distP - b._distP);
+    for (let i = 0; i < spotCandidates.length; i++) {
+      const veh = spotCandidates[i];
+      const on = i < 2;
+      veh._parts.spot.visible = on;
+      veh._parts.spot.intensity = on
+        ? (veh.kind === 'heli' ? 340 : 175) * (0.35 + (veh._spotNight || 0) * 0.65) : 0;
+      if (veh._parts.searchCone) veh._parts.searchCone.visible = on;
+    }
+    // Hanya sirine terdekat yang menyalakan PointLight (hemat performa).
     for (const veh of this.vehicles) {
       const light = veh._parts.sirenLight;
       if (!light) continue;
       if (veh === nearestSiren) {
+        light.visible = true;
         light.intensity = 52;
         light.color.setHex(veh._sirenPhase ? 0xff2233 : 0x2266ff);
       } else {
         light.intensity = 0;
+        light.visible = false;
       }
     }
     for (const veh of wrecks) this.remove(veh);
 
-    this._flash.intensity *= Math.exp(-9 * dt);
-    if (this._flash.intensity < 1) this._flash.intensity = 0;
+    if (this._flash.visible) {
+      this._flash.intensity *= Math.exp(-9 * dt);
+      if (this._flash.intensity < 1) { this._flash.intensity = 0; this._flash.visible = false; }
+    }
     this._smoke.update(dt);
     this._sparks.update(dt);
     this._skids.update(dt);

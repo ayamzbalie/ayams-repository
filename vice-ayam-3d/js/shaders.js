@@ -1,6 +1,6 @@
 // ============================================================
 // VICE AYAM 3D — shaders.js
-// Sky dome GLSL (gradien pagi/siang/sunset ungu-oranye Miami/
+// Sky dome GLSL (gradien pagi/siang cerah hangat, sunset oranye-cokelat,
 // malam berbintang + matahari & bulan bergerak) dan ocean GLSL
 // (vertex waves, specular matahari, foam dekat pantai).
 // createSky()  -> { mesh, update(hour, t), sunDir, sunColor,
@@ -18,22 +18,23 @@ function smoothstep(a, b, x) {
 
 // ------------------------------------------------------------
 // Palet langit per jam: [jam, warna atas, warna horizon, warna bawah]
-// Sunset khas Miami: ungu di atas, oranye-pink membara di horizon.
+// Kota Amerika klasik: siang biru cerah hangat, sunset oranye-cokelat,
+// malam biru tua. Tanpa ungu-pink / neon.
 // ------------------------------------------------------------
 const SKY_KEYS = [
   // jam,   top,        horizon,    bottom
-  [0.0,  '#060a24', '#14204a', '#05070f'], // tengah malam
-  [4.5,  '#070c28', '#182452', '#05070f'], // dini hari
-  [5.8,  '#2a2a5e', '#7a4a72', '#14102a'], // fajar awal
-  [6.6,  '#4a6bb0', '#ff9a5c', '#2a2438'], // matahari terbit
-  [8.0,  '#3d8fd1', '#bfe6f2', '#5d7d8a'], // pagi cerah
-  [12.0, '#2b7fd4', '#cfeef7', '#6d8f9c'], // siang bolong
-  [16.0, '#3578c8', '#f2d9a8', '#6d7d84'], // sore
-  [17.5, '#4a5aa8', '#ffb35c', '#4a3a4e'], // golden hour (jam mulai game)
-  [18.7, '#3d2a72', '#ff6a3d', '#2e1e3e'], // sunset ungu-oranye Miami
-  [19.6, '#1c1a4a', '#8a3d6e', '#14102a'], // senja akhir
-  [20.8, '#0a0f30', '#24305e', '#070a16'], // malam turun
-  [24.0, '#060a24', '#14204a', '#05070f'], // balik ke tengah malam
+  [0.0,  '#060d1e', '#12203c', '#04060c'], // tengah malam biru tua
+  [4.5,  '#081226', '#16263f', '#04060c'], // dini hari
+  [5.8,  '#2c3e5e', '#b07a4e', '#1c1712'], // fajar awal hangat
+  [6.6,  '#4a74a8', '#f09a54', '#3a2c22'], // matahari terbit oranye
+  [8.0,  '#3d84c4', '#cfe0d8', '#6d7d72'], // pagi cerah hangat
+  [12.0, '#3378c2', '#d8e8dc', '#7d8f84'], // siang bolong
+  [16.0, '#3a72b4', '#ecd3a0', '#7d7a68'], // sore keemasan
+  [17.5, '#4a6a9e', '#f2a85c', '#5e4632'], // golden hour oranye-cokelat
+  [18.7, '#3c4e6e', '#e06a34', '#3e2a20'], // sunset oranye-cokelat
+  [19.6, '#1c2a44', '#8a5232', '#18120e'], // senja akhir
+  [20.8, '#0a1428', '#1e2e4a', '#060a12'], // malam turun
+  [24.0, '#060d1e', '#12203c', '#04060c'], // balik ke tengah malam
 ].map(([hour, top, horizon, bottom]) => ({
   hour,
   top: new THREE.Color(top),
@@ -110,7 +111,7 @@ const SKY_FRAG = /* glsl */ `
   float fbm(vec2 p) {
     float v = 0.0;
     float amp = 0.55;
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 2; i++) {
       v += amp * noise2(p);
       p = p * 2.13 + vec2(17.3, 9.1);
       amp *= 0.5;
@@ -155,7 +156,7 @@ const SKY_FRAG = /* glsl */ `
     float sunLow = 1.0 - clamp(abs(uSunDir.y) * 1.6, 0.0, 1.0);
     col += uSunColor * pow(azim, 3.0) * band * (0.18 + 0.55 * sunLow) * (1.0 - uNight * 0.85);
 
-    // Awan tipis berlapis, diwarnai horizon (pink saat sunset).
+    // Awan tipis berlapis, diwarnai horizon (oranye saat sunset).
     if (elev > 0.015) {
       vec2 cuv = dir.xz / (elev + 0.18);
       float cl = fbm(cuv * 1.35 + vec2(uTime * 0.006, uTime * 0.002));
@@ -186,7 +187,7 @@ const SKY_FRAG = /* glsl */ `
     // Bintang malam, memudar dekat horizon & dekat bulan.
     float starMask = uNight * smoothstep(0.02, 0.30, elev)
                    * (1.0 - clamp(moonGlow * 2.2, 0.0, 1.0));
-    col += vec3(0.9, 0.94, 1.0) * stars(dir, uTime) * starMask;
+    if (uNight > 0.02) col += vec3(0.9, 0.94, 1.0) * stars(dir, uTime) * starMask;
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -196,9 +197,9 @@ export function createSky() {
   const uniforms = {
     uTime: { value: 0 },
     uNight: { value: 0 },
-    uTop: { value: new THREE.Color('#4a5aa8') },
-    uHorizon: { value: new THREE.Color('#ffb35c') },
-    uBottom: { value: new THREE.Color('#4a3a4e') },
+    uTop: { value: new THREE.Color('#3d84c4') },
+    uHorizon: { value: new THREE.Color('#cfe0d8') },
+    uBottom: { value: new THREE.Color('#6d7d72') },
     uSunDir: { value: new THREE.Vector3(0, 1, 0) },
     uMoonDir: { value: new THREE.Vector3(0, -1, 0) },
     uSunColor: { value: new THREE.Color('#ffd9a0') },
@@ -214,7 +215,7 @@ export function createSky() {
     fog: false,
   });
 
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 40, 20), material);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 24, 12), material);
   mesh.name = 'sky-dome';
   mesh.frustumCulled = false;
   mesh.renderOrder = -100;
@@ -278,7 +279,7 @@ export function createSky() {
     },
   };
 
-  sky.update(17.5, 0);
+  sky.update(10, 0); // pagi cerah, sama dengan CONFIG.startHour
   return sky;
 }
 
@@ -358,7 +359,7 @@ const OCEAN_FRAG = /* glsl */ `
     return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
   }
 
-  // Jarak bertanda ke daratan: kotak pulau utama + lingkaran Starfish.
+  // Jarak bertanda ke daratan: kotak pulau utama + lingkaran pulau elit.
   float shoreDist(vec2 p) {
     vec2 dBox = abs(p) - vec2(440.0, 440.0);
     float sdMain = length(max(dBox, 0.0)) + min(max(dBox.x, dBox.y), 0.0);
@@ -377,16 +378,16 @@ const OCEAN_FRAG = /* glsl */ `
     float rippleFade = exp(-dist * 0.004);
     vec3 normal = normalize(vNormal + vec3(r1 * 0.055, 0.0, r2 * 0.055) * rippleFade);
 
-    // Warna dasar: biru toska Miami, dangkal lebih cerah dekat pantai.
+    // Warna dasar: biru kehijauan natural, dangkal lebih cerah dekat pantai.
     float sd = shoreDist(p);
     float shallow = 1.0 - smoothstep(0.0, 90.0, max(sd, 0.0));
-    vec3 deepCol = mix(vec3(0.015, 0.20, 0.34), vec3(0.004, 0.03, 0.09), uNight);
-    vec3 shallowCol = mix(vec3(0.10, 0.62, 0.66), vec3(0.02, 0.10, 0.16), uNight);
+    vec3 deepCol = mix(vec3(0.02, 0.17, 0.27), vec3(0.004, 0.03, 0.08), uNight);
+    vec3 shallowCol = mix(vec3(0.14, 0.44, 0.44), vec3(0.02, 0.09, 0.14), uNight);
     vec3 col = mix(deepCol, shallowCol, shallow * 0.85);
 
     // Fresnel: pantulan langit di sudut landai.
     float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.0);
-    vec3 skyReflect = mix(vec3(0.45, 0.72, 0.88), vec3(0.05, 0.08, 0.20), uNight);
+    vec3 skyReflect = mix(vec3(0.42, 0.62, 0.74), vec3(0.04, 0.07, 0.16), uNight);
     // Semburat sunset di pantulan searah matahari.
     vec3 flatView = normalize(vec3(viewDir.x, 0.0, viewDir.z) + vec3(0.0001));
     vec3 flatSun = normalize(vec3(uSunDir.x, 0.0, uSunDir.z) + vec3(0.0001));
@@ -398,8 +399,8 @@ const OCEAN_FRAG = /* glsl */ `
     vec3 lightDir = normalize(uSunDir);
     vec3 halfVec = normalize(lightDir + viewDir);
     float spec = pow(max(dot(normal, halfVec), 0.0), 240.0);
-    float glitter = noise2(p * 2.6 + vec2(uTime * 1.7, -uTime * 1.3));
-    glitter = smoothstep(0.72, 0.98, glitter);
+    // Glitter murah: sinus frekuensi tinggi, tanpa noise per-fragment.
+    float glitter = smoothstep(0.75, 1.0, sin(p.x * 2.3 + uTime * 1.7) * sin(p.y * 2.1 - uTime * 1.3));
     col += uSunColor * spec * (1.6 + glitter * 2.2) * (1.0 - uNight * 0.75);
 
     // Kilau bulan di malam hari (arah berlawanan matahari).
@@ -410,13 +411,13 @@ const OCEAN_FRAG = /* glsl */ `
 
     // Foam pantai: pita berbusa yang bergerak menyapu bibir pantai.
     float foamBand = 1.0 - smoothstep(0.0, 16.0, max(sd, 0.0));
-    float sweep = sin(sd * 0.85 - uTime * 1.6 + noise2(p * 0.08) * 5.0);
-    float foamNoise = noise2(p * 0.55 + vec2(uTime * 0.35, -uTime * 0.22));
+    // Satu noise saja untuk foam (anti-lag); sisanya sinus murah.
+    float foamNoise = noise2(p * 0.4 + vec2(uTime * 0.3, -uTime * 0.2));
+    float sweep = sin(sd * 0.85 - uTime * 1.6 + foamNoise * 5.0);
     float foam = foamBand * smoothstep(0.15, 0.85, sweep * 0.5 + 0.5)
-               * smoothstep(0.32, 0.72, foamNoise);
+               * smoothstep(0.3, 0.7, foamNoise);
     // Foam di puncak gelombang saat laut agak berombak.
-    float crestFoam = smoothstep(0.30, 0.42, vCrest)
-                    * smoothstep(0.55, 0.85, noise2(p * 0.35 - uTime * 0.15));
+    float crestFoam = smoothstep(0.3, 0.42, vCrest) * smoothstep(0.5, 0.85, foamNoise);
     foam = clamp(foam + crestFoam * 0.6, 0.0, 1.0);
     vec3 foamCol = mix(vec3(0.96, 0.99, 1.0), vec3(0.35, 0.42, 0.55), uNight);
     col = mix(col, foamCol, foam * 0.9);
@@ -446,7 +447,7 @@ export function createOcean(size) {
   });
 
   // Segmen cukup rapat untuk ombak besar; riak kecil dari fragment.
-  const geometry = new THREE.PlaneGeometry(oceanSize, oceanSize, 200, 200);
+  const geometry = new THREE.PlaneGeometry(oceanSize, oceanSize, 96, 96) // 9rb vertex, cukup untuk ombak besar;
   geometry.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'ocean';

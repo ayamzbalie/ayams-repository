@@ -1,4 +1,4 @@
-// VICE AYAM 3D — weapons.js
+// AYAM KOTA 3D — weapons.js
 // 6 slot senjata: melee, hitscan (tracer/muzzle/impact/recoil), shotgun pellets,
 // RPG proyektil + ledakan, reload, drive-by, model senjata di tangan.
 // API: class WeaponManager{ constructor(scene); current; ammo; owned;
@@ -11,11 +11,11 @@ import { WEAPON_DEFS, bus, state, clamp, rand } from './config.js';
 
 const FALLBACK_DEFS = [
   { id: 'fists', name: 'Tangan Kosong', slot: 1, damage: 12, fireRate: 2.2, range: 2.2, mag: 0, reloadSec: 0, price: 0, ammoPrice: 0, auto: false, spread: 0, pellets: 1, explosive: false, melee: true },
-  { id: 'pistol', name: 'Pistol', slot: 2, damage: 18, fireRate: 4, range: 90, mag: 12, reloadSec: 1.1, price: 400, ammoPrice: 50, auto: false, spread: 0.012, pellets: 1, explosive: false, melee: false },
-  { id: 'smg', name: 'SMG', slot: 3, damage: 11, fireRate: 11, range: 70, mag: 32, reloadSec: 1.6, price: 1200, ammoPrice: 120, auto: true, spread: 0.035, pellets: 1, explosive: false, melee: false },
-  { id: 'shotgun', name: 'Shotgun', slot: 4, damage: 9, fireRate: 1.1, range: 35, mag: 6, reloadSec: 2.4, price: 900, ammoPrice: 100, auto: false, spread: 0.07, pellets: 8, explosive: false, melee: false },
-  { id: 'rifle', name: 'Rifle', slot: 5, damage: 26, fireRate: 7, range: 160, mag: 30, reloadSec: 2.0, price: 2500, ammoPrice: 200, auto: true, spread: 0.008, pellets: 1, explosive: false, melee: false },
-  { id: 'rpg', name: 'RPG', slot: 6, damage: 120, fireRate: 0.7, range: 140, mag: 1, reloadSec: 2.8, price: 6000, ammoPrice: 800, auto: false, spread: 0.004, pellets: 1, explosive: true, melee: false },
+  { id: 'pistol', name: 'Pistol 9mm', slot: 2, damage: 18, fireRate: 4, range: 90, mag: 12, reloadSec: 1.1, price: 400, ammoPrice: 50, auto: false, spread: 0.012, pellets: 1, explosive: false, melee: false },
+  { id: 'smg', name: 'SMG Kompak', slot: 3, damage: 11, fireRate: 11, range: 70, mag: 32, reloadSec: 1.6, price: 1200, ammoPrice: 120, auto: true, spread: 0.035, pellets: 1, explosive: false, melee: false },
+  { id: 'shotgun', name: 'Shotgun Pompa', slot: 4, damage: 9, fireRate: 1.1, range: 35, mag: 6, reloadSec: 2.4, price: 900, ammoPrice: 100, auto: false, spread: 0.07, pellets: 8, explosive: false, melee: false },
+  { id: 'rifle', name: 'Rifle Serbu', slot: 5, damage: 26, fireRate: 7, range: 160, mag: 30, reloadSec: 2.0, price: 2500, ammoPrice: 200, auto: true, spread: 0.008, pellets: 1, explosive: false, melee: false },
+  { id: 'rpg', name: 'Peluncur Roket', slot: 6, damage: 120, fireRate: 0.7, range: 140, mag: 1, reloadSec: 2.8, price: 6000, ammoPrice: 800, auto: false, spread: 0.004, pellets: 1, explosive: true, melee: false },
 ];
 
 function defs() {
@@ -23,7 +23,11 @@ function defs() {
   // Normalisasi: pastikan 6 slot urut slot 1..6 dan semua field ada.
   const byId = {};
   for (const d of src) byId[d.id] = d;
-  return FALLBACK_DEFS.map((fb) => ({ ...fb, ...(byId[fb.id] || {}) }))
+  return FALLBACK_DEFS.map((fb) => {
+    const merged = { ...fb, ...(byId[fb.id] || {}) };
+    if (!merged.name || /vice|leonida|neon/i.test(merged.name)) merged.name = fb.name;
+    return merged;
+  })
     .sort((a, b) => (a.slot || 99) - (b.slot || 99));
 }
 
@@ -31,6 +35,7 @@ const _v1 = new THREE.Vector3();
 const _v2 = new THREE.Vector3();
 const _v3 = new THREE.Vector3();
 const _q = new THREE.Quaternion();
+const _burstColor = new THREE.Color();
 
 export class WeaponManager {
   constructor(scene) {
@@ -59,7 +64,10 @@ export class WeaponManager {
     this._buildEffects();
   }
 
-  get def() { return this.defs[this.current]; }
+  get def() {
+    const i = Number.isFinite(this.current) ? Math.min(Math.max(0, this.current | 0), this.defs.length - 1) : 0;
+    return this.defs[i];
+  }
   get currentId() { return this.def.id; }
 
   // ---------- kepemilikan / amunisi ----------
@@ -69,7 +77,7 @@ export class WeaponManager {
     const wasOwned = !!this.owned[id];
     this.owned[id] = true;
     if (!d.melee) {
-      this.ammo[id] = (this.ammo[id] || 0) + Math.max(0, Math.floor(ammo));
+      this.ammo[id] = (this.ammo[id] || 0) + Math.max(0, Math.floor(Number(ammo) || 0));
       if (this.magAmmo[id] <= 0) this._loadMag(d);
     }
     if (!wasOwned && this.def.melee && !d.melee) this.switchTo(this.defs.indexOf(d));
@@ -82,7 +90,7 @@ export class WeaponManager {
     if (!save) return;
     this.owned = { fists: true };
     for (const d of this.defs) { this.ammo[d.id] = 0; this.magAmmo[d.id] = 0; }
-    const w = save.weapons || {};
+    const w = (save.weapons && typeof save.weapons === 'object') ? save.weapons : {};
     for (const d of this.defs) {
       const e = w[d.id];
       if (e && e.owned) {
@@ -94,7 +102,7 @@ export class WeaponManager {
     let idx = 0;
     if (typeof save.currentWeapon === 'string') idx = this.defs.findIndex((d) => d.id === save.currentWeapon);
     else if (typeof save.currentWeapon === 'number') idx = save.currentWeapon;
-    if (idx < 0 || !this.owned[this.defs[idx].id]) idx = 0;
+    if (!Number.isFinite(idx) || idx < 0 || idx >= this.defs.length || !this.owned[this.defs[idx].id]) idx = 0;
     this.current = idx;
     this.reloading = 0; this.cooldown = 0;
     this._refreshModel();
@@ -132,10 +140,10 @@ export class WeaponManager {
   switchTo(i) {
     let idx = i;
     if (typeof i === 'string') idx = this.defs.findIndex((d) => d.id === i);
-    if (idx == null || idx < 0 || idx >= this.defs.length) return false;
+    if (!Number.isFinite(idx) || idx < 0 || idx >= this.defs.length) return false;
     const d = this.defs[idx];
     if (!this.owned[d.id]) {
-      if (this.toastTimer <= 0) { bus.emit('toast', `${d.name} belum punya, bos. Mampir Ammu-Nation dulu!`); this.toastTimer = 1.2; }
+      if (this.toastTimer <= 0) { bus.emit('toast', `${d.name} belum punya, bos. Mampir toko senjata dulu!`); this.toastTimer = 1.2; }
       return false;
     }
     if (idx === this.current) return true;
@@ -150,6 +158,8 @@ export class WeaponManager {
   }
 
   next(dir = 1) {
+    if (!Number.isFinite(dir) || dir === 0) dir = 1;
+    dir = dir > 0 ? 1 : -1;
     const n = this.defs.length;
     for (let step = 1; step <= n; step++) {
       const idx = ((this.current + dir * step) % n + n) % n;
@@ -214,31 +224,31 @@ export class WeaponManager {
     const dark = new THREE.MeshStandardMaterial({ color: 0x22242a, roughness: 0.45, metalness: 0.75 });
     const steel = new THREE.MeshStandardMaterial({ color: 0x8a919c, roughness: 0.3, metalness: 0.9 });
     const wood = new THREE.MeshStandardMaterial({ color: 0x7a4a22, roughness: 0.8, metalness: 0.05 });
-    const neon = new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xff2e88, emissiveIntensity: 1.6, roughness: 0.4 });
+    const accent = new THREE.MeshStandardMaterial({ color: 0x2a1c08, emissive: 0xd98a2b, emissiveIntensity: 0.85, roughness: 0.4 });
     const box = (w, h, l, mat, x = 0, y = 0, z = 0, rx = 0) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, l), mat);
-      m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true; g.add(m); return m;
+      m.position.set(x, y, z); m.rotation.x = rx; g.add(m); return m;
     };
     const cyl = (r, l, mat, x = 0, y = 0, z = 0) => {
       const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 12), mat);
-      m.rotation.x = Math.PI / 2; m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
+      m.rotation.x = Math.PI / 2; m.position.set(x, y, z); g.add(m); return m;
     };
     // Konvensi kontrak: model menghadap +Z, laras ke +Z.
     if (d.id === 'fists') {
       // Tongkat baseball di tangan (melee selain tinju kosong).
       const bat = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.02, 0.72, 10), wood);
-      bat.position.set(0, 0.1, 0.22); bat.rotation.x = 1.15; bat.castShadow = true; g.add(bat);
-      box(0.05, 0.05, 0.05, neon, 0, -0.02, 0.02);
+      bat.position.set(0, 0.1, 0.22); bat.rotation.x = 1.15; g.add(bat);
+      box(0.05, 0.05, 0.05, accent, 0, -0.02, 0.02);
     } else if (d.id === 'pistol') {
       box(0.045, 0.07, 0.24, dark, 0, 0.03, 0.1);
       box(0.04, 0.13, 0.06, dark, 0, -0.06, 0.0, 0.25);
-      box(0.012, 0.03, 0.012, neon, 0, 0.085, 0.21);
+      box(0.012, 0.03, 0.012, accent, 0, 0.085, 0.21);
     } else if (d.id === 'smg') {
       box(0.055, 0.09, 0.46, dark, 0, 0.02, 0.16);
       cyl(0.018, 0.16, steel, 0, 0.03, 0.46);
       box(0.04, 0.2, 0.055, dark, 0, -0.13, 0.14, 0.15);
       box(0.04, 0.11, 0.05, dark, 0, -0.07, -0.02, 0.3);
-      box(0.06, 0.02, 0.3, neon, 0, 0.075, 0.16);
+      box(0.06, 0.02, 0.3, accent, 0, 0.075, 0.16);
     } else if (d.id === 'shotgun') {
       cyl(0.026, 0.62, steel, 0, 0.035, 0.26);
       cyl(0.02, 0.5, dark, 0, -0.015, 0.22);
@@ -251,7 +261,7 @@ export class WeaponManager {
       box(0.04, 0.22, 0.06, dark, 0, -0.14, 0.18, 0.28);    // magasin lengkung
       box(0.045, 0.1, 0.22, dark, 0, -0.01, -0.16, 0.1);    // popor
       cyl(0.028, 0.14, dark, 0, 0.1, 0.2);                   // scope
-      box(0.055, 0.018, 0.4, neon, 0, 0.07, 0.3);
+      box(0.055, 0.018, 0.4, accent, 0, 0.07, 0.3);
     } else if (d.id === 'rpg') {
       cyl(0.075, 0.95, new THREE.MeshStandardMaterial({ color: 0x3d4a2f, roughness: 0.6, metalness: 0.3 }), 0, 0.06, 0.18);
       const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.075, 0.18, 14, 1, true), dark);
@@ -259,7 +269,7 @@ export class WeaponManager {
       box(0.04, 0.14, 0.05, dark, 0, -0.08, 0.28, 0.2);
       box(0.04, 0.11, 0.05, dark, 0, -0.06, -0.05, 0.3);
       box(0.02, 0.09, 0.02, steel, 0, 0.17, 0.42);
-      box(0.16, 0.02, 0.02, neon, 0, 0.14, 0.1);
+      box(0.16, 0.02, 0.02, accent, 0, 0.14, 0.1);
     }
     const muzzle = new THREE.Object3D();
     const muzzleZ = { fists: 0.5, pistol: 0.24, smg: 0.56, shotgun: 0.6, rifle: 0.8, rpg: 0.68 }[d.id] || 0.4;
@@ -281,7 +291,7 @@ export class WeaponManager {
     // Tracer: box tipis aditif yang direntangkan dari laras ke titik kena.
     this.tracers = [];
     const tracerGeo = new THREE.BoxGeometry(0.035, 0.035, 1);
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 24; i++) {
       const mat = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
       const m = new THREE.Mesh(tracerGeo, mat);
       m.visible = false; m.frustumCulled = false;
@@ -291,7 +301,7 @@ export class WeaponManager {
     this.tracerIdx = 0;
 
     // Partikel impact/asap: satu Points pool.
-    const N = 900;
+    const N = 420;
     this.pCount = N;
     this.pPos = new Float32Array(N * 3);
     this.pCol = new Float32Array(N * 3);
@@ -325,13 +335,14 @@ export class WeaponManager {
     this.scene.add(this.flash);
     this.flashLife = 0;
     this.flashLight = new THREE.PointLight(0xffb45e, 0, 18, 1.8);
+    this.flashLight.visible = false; // lampu mati tidak boleh ikut dihitung shader
     this.scene.add(this.flashLight);
 
     // Selongsong terpental.
     this.shells = [];
     const shellGeo = new THREE.CylinderGeometry(0.012, 0.012, 0.045, 6);
     const shellMat = new THREE.MeshStandardMaterial({ color: 0xd8a83c, roughness: 0.35, metalness: 0.85 });
-    for (let i = 0; i < 24; i++) {
+    for (let i = 0; i < 14; i++) {
       const m = new THREE.Mesh(shellGeo, shellMat);
       m.visible = false; this.scene.add(m);
       this.shells.push({ mesh: m, vel: new THREE.Vector3(), rot: new THREE.Vector3(), life: 0 });
@@ -353,7 +364,7 @@ export class WeaponManager {
   }
 
   _burst(pos, count, colorHex, speed, life, gravity = -9, up = 0.4) {
-    const c = new THREE.Color(colorHex);
+    const c = _burstColor.setHex(colorHex);
     for (let n = 0; n < count; n++) {
       const i = this.pIdx++ % this.pCount;
       const i3 = i * 3;
@@ -380,6 +391,7 @@ export class WeaponManager {
     this.flashLife = 0.055;
     this.flashLight.position.copy(pos);
     this.flashLight.intensity = 26 * scale;
+    this.flashLight.visible = true;
   }
 
   _ejectShell(from, dir) {
@@ -405,7 +417,7 @@ export class WeaponManager {
       const f = Math.max(0, this.flashLife / 0.055);
       this.flash.material.opacity = f;
       this.flashLight.intensity = 26 * f;
-      if (this.flashLife <= 0) { this.flash.visible = false; this.flashLight.intensity = 0; }
+      if (this.flashLife <= 0) { this.flash.visible = false; this.flashLight.intensity = 0; this.flashLight.visible = false; }
     }
     let dirty = false;
     for (let i = 0; i < this.pCount; i++) {
@@ -437,12 +449,17 @@ export class WeaponManager {
     }
   }
 
+  _safeDamage(target, amount) {
+    if (!target || typeof target.damage !== 'function') return;
+    try { target.damage(amount); } catch (e) { console.error('[weapons] target.damage error:', e); }
+  }
+
   // ---------- menembak ----------
   _reportShot(ctx, kind, crimeAmount) {
     const p = ctx.playerPos || this._lastPlayerPos;
     bus.emit('gunshot', { x: p.x, z: p.z, id: this.currentId });
     if (this.crimeTimer <= 0) { bus.emit('crime', crimeAmount); this.crimeTimer = 0.9; }
-    if (ctx.onShoot) ctx.onShoot(kind);
+    if (ctx.onShoot) { try { ctx.onShoot(kind); } catch (e) { console.error('[weapons] onShoot error:', e); } }
   }
 
   _rayHit(origin, dir, range, targets) {
@@ -487,12 +504,12 @@ export class WeaponManager {
         const falloff = clamp(1 - (dist / (d.range || 80)) * 0.45, 0.45, 1);
         const headshot = end.y > (target.pos.y + (target.radius || 0.6) * 0.55) && target.kind !== 'vehicle';
         const dmg = d.damage * falloff * (headshot ? 1.8 : 1);
-        if (target.damage) target.damage(dmg);
-        this._burst(end, target.kind === 'vehicle' ? 7 : 9,
+        this._safeDamage(target, dmg);
+        this._burst(end, target.kind === 'vehicle' ? 5 : 6,
           target.kind === 'vehicle' ? 0xffc46b : 0xff4d5e, 3.2, 0.45, -8);
       } else {
-        this._burst(end, 5, 0xffd9a0, 2.2, 0.35, -7); // percikan impact dinding/tanah
-        this._burst(end, 3, 0x9a9a9a, 0.8, 0.6, 1.5, 0.8); // debu
+        this._burst(end, 3, 0xffd9a0, 2.2, 0.35, -7); // percikan impact dinding/tanah
+        this._burst(end, 2, 0x9a9a9a, 0.8, 0.6, 1.5, 0.8); // debu
       }
     }
     const recoil = { pistol: 0.55, smg: 0.32, shotgun: 1.5, rifle: 0.7 }[d.id] || 0.5;
@@ -506,7 +523,7 @@ export class WeaponManager {
     this.swingSide *= -1;
     this.swingTimer = 0.32;
     bus.emit('recoil', 0.18);
-    if (ctx.onShoot) ctx.onShoot('melee');
+    if (ctx.onShoot) { try { ctx.onShoot('melee'); } catch (e) { console.error('[weapons] onShoot error:', e); } }
     const reach = 2.2;
     const p = ctx.playerPos || origin;
     let hitAny = false;
@@ -518,9 +535,9 @@ export class WeaponManager {
       _v1.normalize();
       _v2.set(dir.x, 0, dir.z).normalize();
       if (dist > 0.4 && _v1.dot(_v2) < 0.25) continue; // harus di depan
-      if (t.damage) t.damage(d.damage * (t.kind === 'vehicle' ? 0.35 : 1));
+      this._safeDamage(t, d.damage * (t.kind === 'vehicle' ? 0.35 : 1));
       _v3.copy(t.pos); _v3.y += 0.4;
-      this._burst(_v3, 8, t.kind === 'vehicle' ? 0xffc46b : 0xffe08a, 2.6, 0.4, -8);
+      this._burst(_v3, 5, t.kind === 'vehicle' ? 0xffc46b : 0xffe08a, 2.6, 0.4, -8);
       hitAny = true;
     }
     if (hitAny && this.crimeTimer <= 0) { bus.emit('crime', 1); this.crimeTimer = 1.2; }
@@ -550,8 +567,6 @@ export class WeaponManager {
       new THREE.ConeGeometry(0.09, 0.42, 10),
       new THREE.MeshBasicMaterial({ color: 0xffa63e, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
     flame.rotation.x = -Math.PI / 2; flame.position.z = -0.48; group.add(flame);
-    const light = new THREE.PointLight(0xff9a4e, 14, 16, 1.8);
-    group.add(light);
     group.position.copy(muzzle).addScaledVector(dir, 0.5);
     group.lookAt(_v1.copy(group.position).add(dir));
     this.scene.add(group);
@@ -567,9 +582,9 @@ export class WeaponManager {
   _explodeRocket(proj) {
     const pos = proj.group.position.clone();
     const radius = 9;
-    this._burst(pos, 70, 0xffa63e, 11, 0.8, -4);
-    this._burst(pos, 40, 0xff5533, 7, 1.1, -2);
-    this._burst(pos, 30, 0x555555, 3.5, 1.6, 2.5, 1);
+    this._burst(pos, 36, 0xffa63e, 11, 0.8, -4);
+    this._burst(pos, 22, 0xff5533, 7, 1.1, -2);
+    this._burst(pos, 16, 0x555555, 3.5, 1.6, 2.5, 1);
     this._muzzleFlash(pos, 5);
     // Damage area ke target yang diketahui saat ditembakkan + target terakhir.
     const seen = new Set();
@@ -579,7 +594,7 @@ export class WeaponManager {
       const dist = t.pos.distanceTo(pos);
       if (dist <= radius + (t.radius || 0)) {
         const fall = clamp(1 - dist / (radius + 2), 0.15, 1);
-        if (t.damage) t.damage(proj.damage * fall);
+        this._safeDamage(t, proj.damage * fall);
       }
     }
     bus.emit('explosion', { x: pos.x, y: pos.y, z: pos.z, radius, damage: proj.damage });
@@ -597,9 +612,9 @@ export class WeaponManager {
       p.flame.scale.set(1, rand(0.8, 1.5), 1);
       p.smokeTimer -= dt;
       if (p.smokeTimer <= 0) {
-        p.smokeTimer = 0.016;
+        p.smokeTimer = 0.04;
         _v2.copy(p.group.position).addScaledVector(p.vel, -0.012);
-        this._burst(_v2, 2, 0xcccccc, 0.5, 0.9, 1.8, 0.6);
+        this._burst(_v2, 1, 0xcccccc, 0.5, 0.9, 1.8, 0.6);
       }
       let boom = p.life <= 0 || p.group.position.y <= 1.05;
       if (!boom) {
@@ -613,7 +628,8 @@ export class WeaponManager {
 
   // ---------- update utama ----------
   update(dt, ctx = {}) {
-    dt = Math.min(dt || 0, 0.05);
+    if (!ctx || typeof ctx !== 'object') ctx = {};
+    dt = Math.min(Math.max(0, Number(dt) || 0), 0.05);
     this.cooldown = Math.max(0, this.cooldown - dt);
     this.crimeTimer = Math.max(0, this.crimeTimer - dt);
     this.toastTimer = Math.max(0, this.toastTimer - dt);
@@ -673,10 +689,13 @@ export class WeaponManager {
     if (this.cooldown > 0 || this.reloading > 0) return;
 
     // Arah & asal tembakan (fallback dari heading pemain).
-    const origin = ctx.origin ? ctx.origin.clone()
-      : (ctx.playerPos ? ctx.playerPos.clone().add(new THREE.Vector3(0, 1.45, 0)) : new THREE.Vector3(0, 2, 0));
+    const asVec = (v) => (v && typeof v.clone === 'function') ? v.clone()
+      : new THREE.Vector3((v && v.x) || 0, (v && v.y) || 0, (v && v.z) || 0);
+    const origin = ctx.origin ? asVec(ctx.origin)
+      : (ctx.playerPos ? asVec(ctx.playerPos).add(new THREE.Vector3(0, 1.45, 0)) : new THREE.Vector3(0, 2, 0));
     let dir;
-    if (ctx.direction && ctx.direction.lengthSq() > 0.0001) dir = ctx.direction.clone().normalize();
+    const dirVec = ctx.direction ? asVec(ctx.direction) : null;
+    if (dirVec && dirVec.lengthSq() > 0.0001) dir = dirVec.normalize();
     else {
       const h = ctx.heading ?? ctx.camYaw ?? 0;
       dir = new THREE.Vector3(Math.sin(h), 0, Math.cos(h));

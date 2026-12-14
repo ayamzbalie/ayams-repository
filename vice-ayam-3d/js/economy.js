@@ -1,4 +1,4 @@
-// VICE AYAM 3D — economy.js
+// AYAM KOTA 3D — economy.js
 // Economy: properti, bisnis pasif (income tiap 60 dtk), bursa mini 6 emiten random walk.
 // Save: saveGame/loadGame/exportSaveCode/importSaveCode (base64 JSON + checksum).
 // Catatan saldo: Economy mengubah state.money & save.money langsung, lalu emit bus
@@ -7,30 +7,40 @@ import { PROPERTIES, BUSINESSES, SAVE_KEY, defaultSave, bus, state, clamp, forma
 
 export const STOCK_DEFS = [
   { symbol: 'AYAM', name: 'Ayam Goreng Nusantara', base: 1250, vol: 0.035, drift: 0.0012 },
-  { symbol: 'VICE', name: 'Vice Neon Entertainment', base: 3400, vol: 0.05, drift: 0.0008 },
-  { symbol: 'NEON', name: 'Neon Sign & Lighting', base: 860, vol: 0.045, drift: 0.0005 },
-  { symbol: 'PALM', name: 'Palm Beach Resorts', base: 2100, vol: 0.028, drift: 0.001 },
-  { symbol: 'LEON', name: 'Leonida Motors', base: 5600, vol: 0.04, drift: 0.0006 },
+  { symbol: 'CLUB', name: 'Garuda Nightlife Group', base: 3400, vol: 0.05, drift: 0.0008 },
+  { symbol: 'SIGN', name: 'Papan Reklame & Lampu Kota', base: 860, vol: 0.045, drift: 0.0005 },
+  { symbol: 'PALM', name: 'Palm Court Resorts', base: 2100, vol: 0.028, drift: 0.001 },
+  { symbol: 'AUTO', name: 'Garuda Motors', base: 5600, vol: 0.04, drift: 0.0006 },
   { symbol: 'COCO', name: 'Coco Tropical Drinks', base: 640, vol: 0.06, drift: 0.0015 },
 ];
+// Simbol lama (save versi sebelumnya) dipetakan ke simbol baru agar portofolio tidak hilang.
+const LEGACY_SYMBOLS = { VICE: 'CLUB', NEON: 'SIGN', LEON: 'AUTO' };
 
 const NEWS = [
-  { text: '🐔 AYAM viral gara-gara ayam neon raksasa, sahamnya terbang!', symbol: 'AYAM', shock: 0.16 },
+  { text: '🐔 AYAM viral gara-gara patung ayam raksasa di alun-alun, sahamnya terbang!', symbol: 'AYAM', shock: 0.16 },
   { text: '🌴 PALM kebanjiran turis musim panas, investor sumringah.', symbol: 'PALM', shock: 0.11 },
-  { text: '🚗 LEON recall 10 ribu mobil, sahamnya nyungsep.', symbol: 'LEON', shock: -0.14 },
-  { text: '🥥 COCO launching rasa baru, antrean mengular di Ocean Beach!', symbol: 'COCO', shock: 0.13 },
-  { text: '🎰 VICE kena razia klub malam, pasar panik dikit.', symbol: 'VICE', shock: -0.12 },
-  { text: '💡 NEON dapat proyek lampu kota Vice Ayam!', symbol: 'NEON', shock: 0.1 },
+  { text: '🚗 AUTO recall 10 ribu mobil, sahamnya nyungsep.', symbol: 'AUTO', shock: -0.14 },
+  { text: '🥥 COCO launching rasa baru, antrean mengular di pantai timur!', symbol: 'COCO', shock: 0.13 },
+  { text: '🎰 CLUB kena razia klub malam, pasar panik dikit.', symbol: 'CLUB', shock: -0.12 },
+  { text: '💡 SIGN dapat proyek lampu jalan kota!', symbol: 'SIGN', shock: 0.1 },
   { text: '🐔 Flu ayam lewat doang, AYAM tetap santuy.', symbol: 'AYAM', shock: -0.07 },
   { text: '🌴 Badai kecil di pantai, PALM koreksi sehat.', symbol: 'PALM', shock: -0.08 },
 ];
 
 export class Economy {
   constructor(save) {
-    this.save = save || defaultSave();
-    this.save.properties = this.save.properties || [];
-    this.save.businesses = this.save.businesses || [];
-    this.save.stocks = this.save.stocks || {};
+    this.save = (save && typeof save === 'object' && !Array.isArray(save)) ? save : defaultSave();
+    if (!Array.isArray(this.save.properties)) this.save.properties = [];
+    if (!Array.isArray(this.save.businesses)) this.save.businesses = [];
+    if (!this.save.stocks || typeof this.save.stocks !== 'object') this.save.stocks = {};
+    for (const [oldSym, newSym] of Object.entries(LEGACY_SYMBOLS)) {
+      if (this.save.stocks[oldSym] && !this.save.stocks[newSym]) this.save.stocks[newSym] = this.save.stocks[oldSym];
+      delete this.save.stocks[oldSym];
+      if (this.save.stockPrices && this.save.stockPrices[oldSym] && !this.save.stockPrices[newSym]) {
+        this.save.stockPrices[newSym] = this.save.stockPrices[oldSym];
+      }
+      if (this.save.stockPrices) delete this.save.stockPrices[oldSym];
+    }
     if (state && typeof state.money === 'number' && typeof this.save.money === 'number') {
       // Saldo live di state; save mengikuti.
       this.save.money = state.money;
@@ -75,8 +85,8 @@ export class Economy {
   }
 
   // ---------- properti & bisnis ----------
-  ownsProperty(id) { return this.save.properties.includes(id); }
-  ownsBusiness(id) { return this.save.businesses.includes(id); }
+  ownsProperty(id) { return Array.isArray(this.save.properties) && this.save.properties.includes(id); }
+  ownsBusiness(id) { return Array.isArray(this.save.businesses) && this.save.businesses.includes(id); }
 
   buyProperty(id) {
     const def = (PROPERTIES || []).find((p) => p.id === id);
@@ -121,12 +131,15 @@ export class Economy {
 
   buyStock(symbol, qty) {
     const s = this._stock(symbol);
-    qty = Math.floor(qty || 0);
+    qty = Math.floor(Number(qty) || 0);
     if (!s || qty <= 0) return false;
     const cost = s.price * qty;
     if (this.money < cost) {
       bus.emit('toast', `Saldo kurang buat beli ${qty} lot ${symbol} (${formatMoney(cost)}), bos.`);
       return false;
+    }
+    if (!this.save.stocks[symbol] || typeof this.save.stocks[symbol] !== 'object') {
+      this.save.stocks[symbol] = { qty: 0, avg: 0 };
     }
     const hold = this.save.stocks[symbol];
     hold.avg = hold.qty > 0 ? (hold.avg * hold.qty + cost) / (hold.qty + qty) : s.price;
@@ -139,7 +152,7 @@ export class Economy {
 
   sellStock(symbol, qty) {
     const s = this._stock(symbol);
-    qty = Math.floor(qty || 0);
+    qty = Math.floor(Number(qty) || 0);
     if (!s || qty <= 0) return false;
     const hold = this.save.stocks[symbol];
     if (!hold || hold.qty < qty) {
@@ -215,7 +228,7 @@ export class Economy {
 
   // ---------- update ----------
   update(dt) {
-    dt = Math.min(dt || 0, 0.1);
+    dt = Math.min(Math.max(0, Number(dt) || 0), 0.1);
     // Bisnis pasif: income tiap 60 detik permainan.
     this.incomeTimer -= dt;
     if (this.incomeTimer <= 0) {
@@ -263,7 +276,10 @@ function sanitizeSave(raw) {
   save.outfit = Math.max(0, Math.floor(num(raw.outfit, 0)));
   save.wanted = clamp(Math.floor(num(raw.wanted, 0)), 0, 5);
   save.playSec = Math.max(0, num(raw.playSec, 0));
-  if (raw.currentWeapon != null) save.currentWeapon = raw.currentWeapon;
+  if (typeof raw.currentWeapon === 'string') save.currentWeapon = raw.currentWeapon;
+  else if (typeof raw.currentWeapon === 'number' && Number.isFinite(raw.currentWeapon)) {
+    save.currentWeapon = Math.max(0, Math.floor(raw.currentWeapon));
+  }
   if (raw.weapons && typeof raw.weapons === 'object') {
     save.weapons = {};
     for (const [id, e] of Object.entries(raw.weapons)) {
@@ -274,7 +290,9 @@ function sanitizeSave(raw) {
     if (!save.weapons.fists) save.weapons.fists = { owned: true, ammo: 0 };
   }
   for (const key of ['properties', 'businesses', 'missionsDone', 'stuntsDone', 'ayamFound']) {
-    if (Array.isArray(raw[key])) save[key] = [...new Set(raw[key])];
+    if (Array.isArray(raw[key])) {
+      save[key] = [...new Set(raw[key].filter((v) => typeof v === 'string' || (typeof v === 'number' && Number.isFinite(v))))];
+    }
   }
   if (raw.stocks && typeof raw.stocks === 'object') {
     save.stocks = {};
@@ -330,7 +348,8 @@ export function deleteSave() {
   try { localStorage.removeItem(SAVE_KEY); return true; } catch (e) { return false; }
 }
 
-const CODE_PREFIX = 'VICEAYAM1';
+const CODE_PREFIX = 'AYAMKOTA1';
+const LEGACY_CODE_PREFIX = 'VICEAYAM1'; // kode save lama tetap bisa diimpor
 
 export function exportSaveCode(save) {
   const clean = sanitizeSave(save) || defaultSave();
@@ -348,7 +367,7 @@ export function exportSaveCode(save) {
 export function importSaveCode(code) {
   if (!code || typeof code !== 'string') return null;
   const parts = code.trim().replace(/\s+/g, '').split('.');
-  if (parts.length !== 3 || parts[0] !== CODE_PREFIX) return null;
+  if (parts.length !== 3 || (parts[0] !== CODE_PREFIX && parts[0] !== LEGACY_CODE_PREFIX)) return null;
   const payload = parts[1];
   if (checksum(payload) !== parts[2].toLowerCase()) return null; // kode rusak / diubah
   try {

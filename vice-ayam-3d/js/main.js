@@ -25,7 +25,39 @@ if (isTouch) document.body.classList.add('touch');
 let save = defaultSave();
 let renderer, scene, camera, sun, hemi, sky, ocean, world, vehicles, entities;
 let weapons, missions, economy, audio, hud, touch;
-let camYaw = Math.PI, camPitch = 0.32, camDist = 11;
+let camYaw = Math.PI, camPitch = 0.28, camDist = 7.5, zoomDist = 7.5;
+// Siklus hari lambat & mulai pagi cerah biar karakter jelas terlihat.
+// Ikuti config bila sudah masuk akal, selain itu pakai nilai aman ini.
+const DAY_LENGTH_SEC = Math.max(CONFIG.dayLengthSec || 0, 1200);
+const START_HOUR = (CONFIG.startHour >= 8 && CONFIG.startHour <= 12) ? CONFIG.startHour : 10;
+// Vektor kerja yang dipakai ulang tiap frame (anti alokasi per-frame).
+const _camDir = new THREE.Vector3(), _origin = new THREE.Vector3();
+const _look = new THREE.Vector3(), _camPos = new THREE.Vector3();
+const _sunDirFallback = { x: 0.4, y: 0.85, z: 0.3 };
+// Subsistem non-kritis dibungkus try/catch: satu modul error TIDAK boleh
+// membekukan kamera/jam/HUD (akar bug QA: exception berulang di tengah
+// step() membuat updateCamera + jam di akhir step tidak pernah tercapai).
+const _errLogAt = {};
+function safe(name, fn) {
+  try { return fn(); } catch (err) {
+    const now = performance.now();
+    if (!_errLogAt[name] || now - _errLogAt[name] > 5000) {
+      _errLogAt[name] = now;
+      console.error('[vice-ayam] subsistem "' + name + '" error (dilewati):', err);
+    }
+    return undefined;
+  }
+}
+let _clockText = '';
+function updateClockEl() {
+  const hh = Math.floor(state.hour) % 24;
+  const mm = Math.floor((state.hour - Math.floor(state.hour)) * 60);
+  const text = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+  if (text === _clockText) return;
+  _clockText = text;
+  const el = clockEl();
+  if (el) el.textContent = text;
+}
 let keys = {}, firing = false, aiming = false, panelOpen = null;
 let extraTargets = [], autosaveT = 0, districtT = 0, lastDistrict = '';
 let menuT = 0, recoilKick = 0, shake = 0, started = false;
@@ -40,26 +72,28 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 
 // ---------------- inisialisasi bertahap ----------------
 async function init() {
-  setLoading(8, 'Nyiapin renderer neon…');
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75));
+  setLoading(8, 'Nyiapin mesin kota…');
+  // Anti-lag: HP tanpa antialias + pixelRatio cap 1.25, desktop cap 1.5.
+  renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isTouch ? 1.25 : 1.5));
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = isTouch ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   renderer.domElement.id = 'game';
   document.body.prepend(renderer.domElement);
   scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0x2a1540, 220, 1150);
+  scene.fog = new THREE.Fog(0xa8c4d8, 240, 1200);
   camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 4200);
   camera.position.set(380, 60, -420);
 
-  hemi = new THREE.HemisphereLight(0xffd9ec, 0x24304d, 0.75);
+  hemi = new THREE.HemisphereLight(0xfff2d9, 0x5a4a33, 0.85);
   scene.add(hemi);
   sun = new THREE.DirectionalLight(0xffe3b3, 2.0);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
-  sun.shadow.camera.left = -70; sun.shadow.camera.right = 70;
-  sun.shadow.camera.top = 70; sun.shadow.camera.bottom = -70;
+  const shadowSize = isTouch ? 512 : 1024;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
+  sun.shadow.camera.left = -58; sun.shadow.camera.right = 58;
+  sun.shadow.camera.top = 58; sun.shadow.camera.bottom = -58;
   sun.shadow.camera.far = 420;
   scene.add(sun); scene.add(sun.target);
   await nextFrame();
@@ -70,7 +104,7 @@ async function init() {
   ocean = createOcean(4200); scene.add(ocean.mesh);
   await nextFrame();
 
-  setLoading(42, 'Ngebangun 5 distrik Leonida…');
+  setLoading(42, 'Ngebangun distrik Kota Ayam…');
   world = new World(scene, textures);
   await nextFrame();
 
@@ -117,7 +151,9 @@ async function init() {
     $('loading').classList.add('hidden');
     $('menu').classList.remove('hidden');
     state.mode = 'menu';
-    if (!hasSave()) $('btn-continue').style.opacity = '.45';
+    state.hour = START_HOUR;
+    updateClockEl();
+    refreshContinueButton();
   }, 350);
   requestAnimationFrame(loop);
 }
@@ -158,37 +194,77 @@ function collectSave() {
 function doSave(silent) {
   collectSave();
   const ok = saveGame(save);
+  if (ok) refreshContinueButton();
   if (!silent) bus.emit('toast', ok ? '💾 Game tersimpan, bos.' : 'Gagal menyimpan.');
   return ok;
 }
+function refreshContinueButton() {
+  const btn = $('btn-continue');
+  if (!btn) return;
+  const has = safe('hasSave', () => hasSave());
+  btn.disabled = !has;
+  btn.textContent = has ? '↻  LANJUTKAN' : '↻  LANJUTKAN — Belum ada save';
+  btn.title = has ? 'Lanjut dari save terakhir' : 'Belum ada save — mulai dari GAS MAIN dulu';
+}
 
 // ---------------- mulai / menu ----------------
+// Snap kamera LANGSUNG ke belakang karakter (tanpa lerp dari kamera menu
+// radius 330 yang bikin tampilan aerial berdetik-detik).
+function snapCamera() {
+  if (!camera || !entities) return;
+  const veh = state.inVehicle;
+  const target = veh ? veh.pos : entities.player.pos;
+  camDist = veh ? Math.max(zoomDist, 10.5) : zoomDist;
+  camera.position.set(
+    target.x - Math.sin(camYaw) * Math.cos(camPitch) * camDist,
+    Math.max(target.y + 2.0 + Math.sin(camPitch) * camDist, 1.4),
+    target.z - Math.cos(camYaw) * Math.cos(camPitch) * camDist,
+  );
+  camera.lookAt(target.x, target.y + 1.7, target.z);
+}
+function ensurePlayerStanding() {
+  const p = entities.player;
+  p.group.visible = true;
+  p.group.scale.setScalar(1.12);
+  const b = p.parts && p.parts.blend;
+  if (b) { b.sit = 0; b.dead = 0; b.swim = 0; }
+  if (p.parts) {
+    p.parts.body.rotation.set(0, 0, 0);
+    p.parts.hips.position.y = 0.9;
+  }
+  p.group.rotation.y = p.heading;
+}
 function startGame(fresh) {
-  audio.init(); audio.resume();
+  safe('audio-init', () => { audio.init(); audio.resume(); });
+  exitVehicle(true); // keluar kendaraan DULU, jangan menimpa posisi spawn
   if (fresh) {
     save = defaultSave();
     missions = new MissionManager(scene, save);
     economy = new Economy(save);
     entities.clearWanted();
-    entities.respawnAt(356, -206, Math.PI);
+    entities.respawnAt(348, -206, Math.PI);
     applySaveToState(false);
     state.health = 100; state.armor = 0; state.money = 500;
-    camYaw = Math.PI;
   } else {
     const s = loadGame();
     if (s) { save = s; missions = new MissionManager(scene, save); economy = new Economy(save); }
     applySaveToState(true);
-    camYaw = entities.player.heading;
   }
-  exitVehicle(true);
+  ensurePlayerStanding();
+  camYaw = entities.player.heading;
+  camPitch = 0.28;
+  zoomDist = 7.5;
+  state.hour = START_HOUR; // pagi cerah: karakter & jalanan jelas terlihat
+  updateClockEl();
   $('menu').classList.add('hidden');
   $('pause').classList.add('hidden');
   $('hud').classList.remove('hidden');
   state.mode = 'playing';
   started = true;
+  snapCamera();
   touch.setMode('foot');
-  hud.toast(fresh ? 'Selamat datang di Leonida, tuan muda! Ikuti pilar kuning buat misi pertama.' : 'Lanjut lagi, bos. Kota nungguin lo.');
-  bus.emit('objective', 'Jelajahi kota, sikat misi, atau ngebut di Ocean Beach 🌴');
+  hud.toast(fresh ? 'Selamat datang di Kota Ayam, tuan muda! Ikuti penanda kuning buat misi pertama.' : 'Lanjut lagi, bos. Kota nungguin lo.');
+  bus.emit('objective', 'Jelajahi kota, sikat misi, atau ngebut di Pantai Timur 🌴');
 }
 function quitToMenu() {
   doSave(true);
@@ -198,6 +274,7 @@ function quitToMenu() {
   $('hud').classList.add('hidden');
   $('menu').classList.remove('hidden');
   closePanels();
+  refreshContinueButton();
 }
 function togglePause(force) {
   if (state.mode !== 'playing' && state.mode !== 'paused') return;
@@ -237,7 +314,7 @@ const hudCallbacks = {
   onClosePhone: () => { panelOpen = null; },
   onWaypoint: (x, z) => {
     state.waypoint = (x === null || x === undefined) ? null : { x, z };
-    if (state.waypoint) hud.toast('📍 Waypoint dipasang. Ikuti garis ungu di minimap.');
+    if (state.waypoint) hud.toast('📍 Waypoint dipasang. Ikuti garis kuning di minimap.');
   },
   onMapToggle: () => {},
 };
@@ -263,7 +340,7 @@ function shopItem(html, onClick, disabled) {
 }
 function openAmmu() {
   openPanel('shop');
-  $('shop-title').textContent = '🔫 Ammu-Nation';
+  $('shop-title').textContent = '🔫 Toko Senjata Ayam';
   const wrap = $('shop-items'); wrap.innerHTML = '';
   for (const def of WEAPON_DEFS.slice(1)) {
     const owned = weapons.owned[def.id];
@@ -291,7 +368,7 @@ function openAmmu() {
 }
 function openSpray() {
   openPanel('shop');
-  $('shop-title').textContent = "🎨 Pay'n'Spray & Mod Shop";
+  $('shop-title').textContent = '🎨 Bengkel Cat & Modif';
   const wrap = $('shop-items'); wrap.innerHTML = '';
   const veh = state.inVehicle;
   wrap.appendChild(shopItem(`🔧 Perbaiki kendaraan + hapus bintang — $250`, () => {
@@ -302,8 +379,8 @@ function openSpray() {
     hud.toast("✨ Kinclong! Bintang polisi ilang.");
     closePanels();
   }, !veh || state.money < 250));
-  const colors = ['#ff2e88', '#00e5ff', '#ffe600', '#7c4dff', '#00e676', '#ff6d00', '#f5f5f5', '#111111'];
-  const names = ['Pink Vice', 'Cyan Neon', 'Kuning Leonida', 'Ungu Sunset', 'Hijau Palm', 'Oranye Api', 'Putih Krim', 'Hitam Malam'];
+  const colors = ['#b03a2e', '#2e6b46', '#d9a441', '#5a4632', '#31597f', '#c65a1e', '#e8ddc8', '#1c1c1e'];
+  const names = ['Merah Bata', 'Hijau Tentara', 'Kuning Mustard', 'Cokelat Tanah', 'Biru Denim', 'Oranye Karat', 'Putih Krim', 'Hitam Aspal'];
   colors.forEach((c, i) => {
     wrap.appendChild(shopItem(`<span class="swatch" style="background:${c}"></span> Cat ${names[i]} — $120`, () => {
       if (!veh) { hud.toast('Bawa kendaraan lo masuk dulu, bos.'); return; }
@@ -321,7 +398,7 @@ function openSpray() {
 }
 function openPropertyShop() {
   openPanel('shop');
-  $('shop-title').textContent = '🏠 Properti & Bisnis Leonida';
+  $('shop-title').textContent = '🏠 Properti & Bisnis Kota Ayam';
   const wrap = $('shop-items'); wrap.innerHTML = '';
   for (const p of PROPERTIES) {
     const owned = economy.ownsProperty(p.id);
@@ -340,7 +417,7 @@ function openPropertyShop() {
 }
 function renderWardrobe() {
   const wrap = $('wardrobe-items'); wrap.innerHTML = '';
-  const names = ['Teal Pastel Vice', 'Pink Neon', 'Kemeja Palma', 'Jas Putih Kage', 'Ungu Sunset', 'Hitam Stealth'];
+  const names = ['Jaket Hijau Tentara', 'Kemeja Cokelat Oranye', 'Hitam Jalanan', 'Kuning Mustard', 'Denim Biru', 'Setelan Krem'];
   names.forEach((n, i) => {
     const b = shopItem(`${state.outfit === i ? '✅' : '👔'} ${n}`, () => {
       state.outfit = i; entities.player.setOutfit(i); doSave(true); renderWardrobe();
@@ -384,6 +461,7 @@ function enterVehicle(veh) {
   entities.player.group.visible = veh.kind === 'moto';
   camYaw = veh.heading;
   touch.setMode(veh.kind === 'heli' ? 'heli' : veh.kind === 'boat' ? 'boat' : 'car');
+  snapCamera();
   audio.setRadioActive(true);
   audio.setRadio(state.radio);
   bus.emit('vehicleEnter', veh);
@@ -406,7 +484,9 @@ function exitVehicle(silent) {
     veh.pos.z - Math.sin(veh.heading) * side,
   );
   p.heading = veh.heading;
-  if (!silent) bus.emit('vehicleExit', veh);
+  ensurePlayerStanding();
+  camYaw = veh.heading;
+  if (!silent) { snapCamera(); bus.emit('vehicleExit', veh); }
   touch.setMode('foot');
   audio.setRadioActive(false);
   audio.setEngine({ active: false });
@@ -416,8 +496,8 @@ function exitVehicle(silent) {
 function nearestInteraction() {
   const p = state.inVehicle ? state.inVehicle.pos : entities.player.pos;
   const spots = [
-    { kind: 'ammu', x: SHOP_POINTS.ammu.x, z: SHOP_POINTS.ammu.z, label: 'F — Masuk Ammu-Nation 🔫' },
-    ...SHOP_POINTS.spray.map((s) => ({ kind: 'spray', x: s.x, z: s.z, label: "F — Pay'n'Spray & Mod Shop 🎨" })),
+    { kind: 'ammu', x: SHOP_POINTS.ammu.x, z: SHOP_POINTS.ammu.z, label: 'F — Masuk Toko Senjata 🔫' },
+    ...SHOP_POINTS.spray.map((s) => ({ kind: 'spray', x: s.x, z: s.z, label: 'F — Bengkel Cat & Modif 🎨' })),
     ...PROPERTIES.map((pr) => ({ kind: 'property', x: pr.x, z: pr.z, label: economy.ownsProperty(pr.id) ? `F — Safehouse ${pr.name} (save+wardrobe)` : `F — Beli ${pr.name} ${formatMoney(pr.price)}` })),
     ...BUSINESSES.map((b) => ({ kind: 'property', x: b.x, z: b.z, label: economy.ownsBusiness(b.id) ? `💼 ${b.name} (milikmu)` : `F — Beli bisnis ${b.name} ${formatMoney(b.price)}` })),
   ];
@@ -466,6 +546,11 @@ function cycleCamera() {
 // ---------------- input ----------------
 function bindInput() {
   addEventListener('keydown', (e) => {
+    const tag = e.target && e.target.tagName;
+    if (tag === 'TEXTAREA' || tag === 'INPUT') {
+      if (e.key === 'Escape') closePanels();
+      return; // jangan telan ketikan kode save sebagai input game
+    }
     const k = e.key.toLowerCase();
     keys[k] = true;
     if ([' ', 'tab', 'arrowup', 'arrowdown'].includes(k)) e.preventDefault();
@@ -498,38 +583,49 @@ function bindInput() {
     keys[e.key.toLowerCase()] = false;
     if (e.key.toLowerCase() === 'tab') hud.hideWeaponWheel();
   });
+  addEventListener('blur', () => { keys = {}; firing = false; aiming = false; });
+  // Scroll = zoom kamera (ganti senjata tetap Q/E/angka/Tab).
   addEventListener('wheel', (e) => {
-    if (state.mode === 'playing' && !panelOpen) weapons.next(e.deltaY > 0 ? 1 : -1);
-  }, { passive: true });
+    if (state.mode !== 'playing' || panelOpen || hud.mapOpen) return;
+    e.preventDefault();
+    zoomDist = clamp(zoomDist + Math.sign(e.deltaY) * 0.9, 4, 15);
+  }, { passive: false });
   addEventListener('contextmenu', (e) => e.preventDefault());
 
-  // mouse: drag putar kamera, klik kiri tembak, klik kanan bidik
-  let dragging = false, moved = 0, lx = 0, ly = 0, downAt = 0;
-  const el = renderer.domElement;
-  el.addEventListener('pointerdown', (e) => {
-    audio.init(); audio.resume();
-    if (e.pointerType === 'touch') { lx = e.clientX; ly = e.clientY; dragging = true; moved = 0; return; }
+  // Mouse/sentuh: drag putar kamera, klik kiri tembak, klik kanan bidik.
+  // Listener di WINDOW (bukan hanya canvas) supaya overlay HUD/panel
+  // transparan tidak menelan drag; klik pada tombol/panel diabaikan.
+  let dragging = false, moved = 0, lx = 0, ly = 0;
+  const isUiTarget = (e) => {
+    const t = e.target;
+    return !!(t && t.closest && t.closest(
+      'button, .panel-wrap, .overlay-screen, #bigmap-wrap, #touch-ui, textarea, input, a'));
+  };
+  addEventListener('pointerdown', (e) => {
+    if (state.mode !== 'playing' || panelOpen || hud.mapOpen || isUiTarget(e)) return;
+    safe('audio-init', () => { audio.init(); audio.resume(); });
+    if (e.pointerType === 'touch') { lx = e.clientX; ly = e.clientY; dragging = true; _dragging = true; moved = 0; return; }
     if (e.button === 2) { aiming = true; return; }
     if (e.button === 0) {
-      dragging = true; moved = 0; lx = e.clientX; ly = e.clientY; downAt = performance.now();
+      dragging = true; _dragging = true; moved = 0; lx = e.clientX; ly = e.clientY;
       firing = true;
     }
   });
   addEventListener('pointermove', (e) => {
-    if (!dragging) return;
+    if (!dragging || state.mode !== 'playing') return;
     const dx = e.clientX - lx, dy = e.clientY - ly;
     lx = e.clientX; ly = e.clientY;
     moved += Math.abs(dx) + Math.abs(dy);
-    if (state.mode === 'playing') {
-      camYaw -= dx * 0.0052;
-      camPitch = clamp(camPitch + dy * 0.004, -0.12, 1.15);
-    }
+    if (moved > 8) firing = false; // lagi muter kamera, jangan ikut nembak
+    camYaw -= dx * 0.0052;
+    camPitch = clamp(camPitch + dy * 0.004, -0.12, 1.15);
   });
-  addEventListener('pointerup', (e) => {
+  const endPointer = (e) => {
     if (e.button === 2) aiming = false;
-    if (e.button === 0) { firing = false; dragging = false; }
-    if (e.pointerType === 'touch') dragging = false;
-  });
+    if (e.button === 0 || e.pointerType === 'touch') { firing = false; dragging = false; _dragging = false; }
+  };
+  addEventListener('pointerup', endPointer);
+  addEventListener('pointercancel', endPointer);
 }
 
 function bindBus() {
@@ -566,8 +662,11 @@ function onWasted() {
     state.armor = 0;
     entities.clearWanted();
     entities.respawnAt(SHOP_POINTS.hospital.x + 8, SHOP_POINTS.hospital.z + 8, Math.PI);
+    ensurePlayerStanding();
+    camYaw = Math.PI;
     state.health = 100;
     state.mode = 'playing';
+    snapCamera();
     hud.toast('🏥 Bangun di rumah sakit. Biaya perawatan kepotong 10%.');
     doSave(true);
   }, 3200);
@@ -585,8 +684,11 @@ function onBusted() {
     weapons.switchTo(weapons.owned.pistol ? 1 : 0);
     entities.clearWanted();
     entities.respawnAt(SHOP_POINTS.policeStation.x + 10, SHOP_POINTS.policeStation.z + 10, Math.PI);
+    ensurePlayerStanding();
+    camYaw = Math.PI;
     state.health = 100;
     state.mode = 'playing';
+    snapCamera();
     hud.toast('🚓 Bebas bersyarat. Senjata berat disita, denda 15%.');
     doSave(true);
   }, 3200);
@@ -599,31 +701,46 @@ function onResize() {
 }
 
 // ---------------- update per langkah fisika ----------------
+// Urutan penting: jam di-update PALING AWAL dari state.hour yang sama
+// dengan sky, dan updateCamera+HUD di akhir SELALU jalan karena semua
+// subsistem di tengah dibungkus safe() (exception tidak membekukan game).
 function step(dt) {
-  // jam dunia
-  state.hour = (state.hour + dt * 24 / CONFIG.dayLengthSec) % 24;
+  if (state.mode === 'paused') { updateClockEl(); return; }
+  // jam dunia (sumber tunggal untuk sky + HUD)
+  state.hour = (state.hour + dt * 24 / DAY_LENGTH_SEC) % 24;
+  updateClockEl();
   const t = performance.now() / 1000;
-  sky.update(state.hour, t);
-  ocean.update(t, sky.sunDir, sky.nightFactor);
+  safe('sky', () => { sky.update(state.hour, t); ocean.update(t, sky.sunDir, sky.nightFactor); });
+  const sunDir = sky.sunDir || _sunDirFallback;
+  const ambient = typeof sky.ambient === 'number' ? sky.ambient : 0.85;
   const focus = state.inVehicle ? state.inVehicle.pos : entities.player.pos;
   sky.mesh.position.set(focus.x, 0, focus.z);
-  sun.position.set(focus.x + sky.sunDir.x * 220, Math.max(28, sky.sunDir.y * 220), focus.z + sky.sunDir.z * 220);
+  sun.position.set(focus.x + sunDir.x * 220, Math.max(28, sunDir.y * 220), focus.z + sunDir.z * 220);
   sun.target.position.set(focus.x, 0, focus.z);
-  sun.intensity = lerp(0.12, 2.1, clamp(sky.sunDir.y * 1.6, 0, 1));
-  sun.color.copy(sky.sunColor);
-  hemi.intensity = lerp(0.32, 0.85, sky.ambient);
-  scene.fog.color.setHSL(0.78, 0.55, lerp(0.05, 0.42, sky.ambient));
-  scene.fog.near = lerp(150, 260, sky.ambient);
-  scene.fog.far = lerp(760, 1250, sky.ambient);
+  sun.intensity = lerp(0.12, 2.1, clamp(sunDir.y * 1.6, 0, 1));
+  if (sky.sunColor) sun.color.copy(sky.sunColor);
+  hemi.intensity = lerp(0.34, 0.9, ambient);
+  // Kabut hangat ala kota gurun/pantai sore: biru pucat siang, gelap malam.
+  scene.fog.color.setHSL(0.58, 0.32, lerp(0.07, 0.6, ambient));
+  scene.fog.near = lerp(150, 260, ambient);
+  scene.fog.far = lerp(760, 1250, ambient);
 
   if (state.mode === 'menu') {
     menuT += dt;
     const a = menuT * 0.07;
     camera.position.set(Math.sin(a) * 330, 92 + Math.sin(menuT * 0.23) * 26, Math.cos(a) * 330 - 60);
     camera.lookAt(120, 12, -120);
-    world.update(dt, camera.position, state.hour);
-    vehicles.update(dt, { playerPos: camera.position, waveHeight: (x, z) => ocean.waveHeight(x, z, t), nightFactor: sky.nightFactor });
-    entities.update(dt, { input: { moveX: 0, moveZ: 0 }, camYaw: 0, driving: true, waveHeight: (x, z) => ocean.waveHeight(x, z, t) });
+    safe('world', () => world.update(dt, camera.position, state.hour));
+    safe('vehicles', () => vehicles.update(dt, {
+      playerPos: camera.position,
+      waveHeight: (x, z) => ocean.waveHeight(x, z, t),
+      nightFactor: sky.nightFactor,
+    }));
+    // driving:false + tanpa kendaraan = karakter berdiri idle, bukan pose duduk.
+    safe('entities', () => entities.update(dt, {
+      input: { moveX: 0, moveZ: 0 }, camYaw: 0, driving: false,
+      waveHeight: (x, z) => ocean.waveHeight(x, z, t),
+    }));
     return;
   }
   if (state.mode !== 'playing') return;
@@ -632,116 +749,117 @@ function step(dt) {
   const ti = touch.input;
   const fwd = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
   const side = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
-  const touchFwd = clamp(-(ti.moveZ || 0), -1, 1);
-  const touchSide = clamp(ti.moveX || 0, -1, 1);
-  const moveZ = clamp(fwd + touchFwd, -1, 1);
-  const moveX = clamp(side + touchSide, -1, 1);
-  const sprint = !!(keys.shift || ti.sprint);
-  const jump = !!(keys[' '] || ti.jump);
+  const inputBlocked = !!panelOpen || hud.mapOpen; // lagi di toko/peta: jangan jalan
+  const moveZ = inputBlocked ? 0 : clamp(fwd + clamp(-(ti.moveZ || 0), -1, 1), -1, 1);
+  const moveX = inputBlocked ? 0 : clamp(side + clamp(ti.moveX || 0, -1, 1), -1, 1);
+  const sprint = !inputBlocked && !!(keys.shift || ti.sprint);
+  const jump = !inputBlocked && !!(keys[' '] || ti.jump);
   const veh = state.inVehicle;
 
-  if (veh) {
-    const c = veh.controls;
-    c.throttle = moveZ;
-    c.steer = -moveX; // D = kanan layar = steer negatif (konvensi vehicles.js)
-    c.brake = (keys[' '] || ti.brake) ? 1 : (moveZ < 0 && veh.speed > 2 ? 1 : 0);
-    c.handbrake = !!(keys[' '] || ti.brake);
-    c.nitro = !!(keys.shift || ti.nitro);
-    c.up = (keys.shift || ti.up) ? 1 : 0;
-    c.down = (keys[' '] || ti.down) ? 1 : 0;
-    c.yaw = ((keys.q ? 1 : 0) - (keys.e ? 1 : 0)) + (veh.kind === 'heli' ? -moveX * 0 : 0);
-    if (veh.kind === 'heli') { c.throttle = moveZ; c.steer = moveX; }
-    // pemain menempel di kendaraan
-    entities.player.pos.copy(veh.pos);
-    entities.player.heading = veh.heading;
-    audio.setEngine({
-      active: true, rpm01: veh.rpm01 ?? clamp(Math.abs(veh.speed) / (veh.maxSpeed || 40), 0, 1),
-      speed: veh.speed, type: veh.type,
-    });
-    audio.skid(!!veh.drifting, veh.drifting ? 0.8 : 0);
-  } else {
-    audio.setEngine({ active: false });
-    audio.skid(false, 0);
-  }
-  if (ti.interact) { ti.interact = false; doInteract(); }
+  safe('vehicle-input', () => {
+    if (veh) {
+      const c = veh.controls;
+      c.throttle = moveZ;
+      c.steer = -moveX; // D = kanan layar = steer negatif (konvensi vehicles.js)
+      c.brake = (keys[' '] || ti.brake) ? 1 : (moveZ < 0 && veh.speed > 2 ? 1 : 0);
+      c.handbrake = !!(keys[' '] || ti.brake);
+      c.nitro = !!(keys.shift || ti.nitro);
+      c.up = (keys.shift || ti.up) ? 1 : 0;
+      c.down = (keys[' '] || ti.down) ? 1 : 0;
+      c.yaw = (keys.q ? 1 : 0) - (keys.e ? 1 : 0);
+      if (veh.kind === 'heli') { c.throttle = moveZ; c.steer = moveX; }
+      entities.player.pos.copy(veh.pos);
+      entities.player.heading = veh.heading;
+      audio.setEngine({
+        active: true, rpm01: veh.rpm01 ?? clamp(Math.abs(veh.speed) / (veh.maxSpeed || 40), 0, 1),
+        speed: veh.speed, type: veh.type,
+      });
+      audio.skid(!!veh.drifting, veh.drifting ? 0.8 : 0);
+    } else {
+      audio.setEngine({ active: false });
+      audio.skid(false, 0);
+    }
+  });
+  if (ti.interact) { ti.interact = false; safe('interact', () => doInteract()); }
 
-  entities.update(dt, {
+  safe('entities', () => entities.update(dt, {
     input: { moveX, moveZ, sprint, jump },
     camYaw, driving: !!veh,
     waveHeight: (x, z) => ocean.waveHeight(x, z, t),
-  });
-  vehicles.update(dt, {
+  }));
+  safe('vehicles', () => vehicles.update(dt, {
     playerPos: focus, waveHeight: (x, z) => ocean.waveHeight(x, z, t),
     nightFactor: sky.nightFactor, hour: state.hour,
     onExplode: (v) => { if (state.inVehicle === v) { exitVehicle(true); entities.damagePlayer(35); } },
-  });
-  world.update(dt, focus, state.hour);
+  }));
+  safe('world', () => world.update(dt, focus, state.hour));
 
-  // --- senjata ---
-  const camDir = new THREE.Vector3();
-  camera.getWorldDirection(camDir);
-  const origin = (veh ? veh.pos.clone().add(new THREE.Vector3(0, 1.6, 0))
-    : entities.player.pos.clone().add(new THREE.Vector3(0, 1.55, 0)));
-  weapons.update(dt, {
-    firing: (firing || ti.fire) && !panelOpen,
-    aiming: aiming || ti.aim,
-    origin, direction: camDir,
-    targets: [...entities.getTargets(), ...extraTargets],
-    inVehicle: !!veh, playerPos: entities.player.pos,
-    reload: !!keys.r && !veh ? false : false, // R = radio; reload otomatis
-    onShoot: () => entities.player.playAnim && entities.player.playAnim('shoot'),
+  safe('weapons', () => {
+    camera.getWorldDirection(_camDir);
+    _origin.copy(veh ? veh.pos : entities.player.pos);
+    _origin.y += veh ? 1.6 : 1.55;
+    weapons.update(dt, {
+      firing: (firing || ti.fire) && !panelOpen,
+      aiming: aiming || ti.aim,
+      origin: _origin, direction: _camDir,
+      targets: [...entities.getTargets(), ...extraTargets],
+      inVehicle: !!veh, playerPos: entities.player.pos,
+      reload: false, // R = radio; reload otomatis
+      onShoot: () => entities.player.playAnim && entities.player.playAnim('shoot'),
+    });
+    state.weaponIndex = weapons.current;
   });
-  state.weaponIndex = weapons.current;
 
-  // --- misi & ekonomi ---
   extraTargets = [];
-  missions.update(dt, {
+  safe('missions', () => missions.update(dt, {
     playerPos: focus, inVehicle: !!veh, vehicleType: veh ? veh.type : null,
     speed: veh ? veh.speed : entities.player.speed || 0,
     vehicles, extraTargets,
     addMoney: (n) => { state.money = Math.round(state.money + n); },
     setWaypoint: (x, z) => { state.waypoint = { x, z }; },
     clearWaypoint: () => { state.waypoint = null; },
-  });
-  economy.update(dt);
-  audio.update(dt);
+  }));
+  safe('economy', () => economy.update(dt));
+  safe('audio', () => audio.update(dt));
 
-  // --- distrik & prompt ---
+  // --- distrik & prompt (di-throttle) ---
   districtT -= dt;
   if (districtT <= 0) {
     districtT = 0.6;
-    const d = world.districtAt(focus.x, focus.z);
-    if (d && d !== lastDistrict) { lastDistrict = d; state.district = d; hud.districtBanner(d); }
-    const spot = nearestInteraction();
-    const nearVeh = !veh && vehicles.nearest(entities.player.pos, 5.5);
-    const prompt = $('interact-prompt');
-    if (spot && !panelOpen) { prompt.textContent = spot.label; prompt.classList.remove('hidden'); }
-    else if (nearVeh) { prompt.textContent = `F — Naik ${nearVeh.def.name}`; prompt.classList.remove('hidden'); }
-    else if (veh && veh.type === 'taxi') { prompt.textContent = 'T — Mulai Taxi Driver 🚕'; prompt.classList.remove('hidden'); }
-    else if (veh && (veh.type === 'police' || veh.type === 'swat')) { prompt.textContent = 'T — Mode Vigilante 🚓'; prompt.classList.remove('hidden'); }
-    else prompt.classList.add('hidden');
+    safe('district-prompt', () => {
+      const d = world.districtAt(focus.x, focus.z);
+      if (d && d !== lastDistrict) { lastDistrict = d; state.district = d; hud.districtBanner(d); }
+      const spot = nearestInteraction();
+      const nearVeh = !veh && vehicles.nearest(entities.player.pos, 5.5);
+      const prompt = $('interact-prompt');
+      if (spot && !panelOpen) { prompt.textContent = spot.label; prompt.classList.remove('hidden'); }
+      else if (nearVeh) { prompt.textContent = `F — Naik ${nearVeh.def.name}`; prompt.classList.remove('hidden'); }
+      else if (veh && veh.type === 'taxi') { prompt.textContent = 'T — Mulai Taxi Driver 🚕'; prompt.classList.remove('hidden'); }
+      else if (veh && (veh.type === 'police' || veh.type === 'swat')) { prompt.textContent = 'T — Mode Vigilante 🚓'; prompt.classList.remove('hidden'); }
+      else prompt.classList.add('hidden');
+    });
   }
 
-  // autosave
   autosaveT += dt;
-  if (autosaveT > 20) { autosaveT = 0; doSave(true); }
-  if (panelOpen === 'phone') renderPhoneThrottled(dt);
+  if (autosaveT > 20) { autosaveT = 0; safe('autosave', () => doSave(true)); }
+  if (panelOpen === 'phone') safe('phone', () => renderPhoneThrottled(dt));
 
-  updateCamera(dt);
-  hud.update(dt, {
+  // --- kamera + HUD + jam: SELALU jalan apa pun yang error di atas ---
+  safe('camera', () => updateCamera(dt));
+  const markers = safe('markers', () => (missions.getMarkers ? missions.getMarkers() : [])) || [];
+  safe('hud', () => hud.update(dt, {
     playerPos: focus, heading: veh ? veh.heading : entities.player.heading, camYaw,
     health: state.health, armor: state.armor, money: state.money, wanted: state.wanted,
     weaponName: weapons.def.name, ammo: weapons.ammoText(),
     speedKmh: veh ? Math.abs(veh.speed) * 3.6 : 0,
     altitude: veh && veh.kind === 'heli' ? veh.pos.y : null,
     inVehicle: !!veh, waypoint: state.waypoint,
-    markers: missions.getMarkers ? missions.getMarkers() : [],
+    markers,
     policePos: entities.police.map((p) => p.veh ? p.veh.pos : p.pos).filter(Boolean),
     district: state.district, hour: state.hour,
     aiming: aiming || ti.aim,
-  });
-  const hh = Math.floor(state.hour), mm = Math.floor((state.hour - hh) * 60);
-  if (clockEl()) clockEl().textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+  }));
+  updateClockEl();
 }
 
 let phoneT = 0;
@@ -751,8 +869,8 @@ function updateCamera(dt) {
   const veh = state.inVehicle;
   const target = veh ? veh.pos : entities.player.pos;
   const speedBoost = veh ? clamp(Math.abs(veh.speed) / 55, 0, 1) : 0;
-  if (!keys.w && veh && Math.abs(veh.speed) > 6) {
-    // kamera perlahan menyelaraskan diri ke arah kendaraan
+  if (veh && Math.abs(veh.speed) > 6 && !draggingCamera()) {
+    // kamera perlahan menyelaraskan diri ke arah kendaraan saat melaju
     camYaw = angleLerp(camYaw, veh.heading, dt * 1.6);
   }
   recoilKick = Math.max(0, recoilKick - dt * 0.25);
@@ -762,20 +880,32 @@ function updateCamera(dt) {
 
   if (state.cameraMode === 2 && veh) {
     // hood / first-person
-    const f = new THREE.Vector3(Math.sin(veh.heading), 0, Math.cos(veh.heading));
-    camera.position.copy(veh.pos).addScaledVector(f, veh.kind === 'heli' ? 2.4 : 1.1);
-    camera.position.y += veh.kind === 'heli' ? 1.6 : 1.25;
-    const look = camera.position.clone().add(new THREE.Vector3(
-      Math.sin(camYaw) * Math.cos(camPitch), -Math.sin(camPitch) + recoilKick, Math.cos(camYaw) * Math.cos(camPitch)));
-    camera.lookAt(look);
+    _camPos.set(
+      veh.pos.x + Math.sin(veh.heading) * (veh.kind === 'heli' ? 2.4 : 1.1),
+      veh.pos.y + (veh.kind === 'heli' ? 1.6 : 1.25),
+      veh.pos.z + Math.cos(veh.heading) * (veh.kind === 'heli' ? 2.4 : 1.1),
+    );
+    camera.position.copy(_camPos);
+    _look.set(
+      camera.position.x + Math.sin(camYaw) * Math.cos(camPitch),
+      camera.position.y - Math.sin(camPitch) + recoilKick,
+      camera.position.z + Math.cos(camYaw) * Math.cos(camPitch),
+    );
+    camera.lookAt(_look);
   } else {
-    const baseDist = state.cameraMode === 1 ? 6.5 : (veh ? 12.5 : 10);
-    camDist = lerp(camDist, baseDist + speedBoost * 3.5 - ((aiming || touch.input.aim) ? 3.2 : 0), dt * 5);
+    // Jarak dasar: scroll zoom (4–15 m); mode dekat membatasi, kendaraan
+    // minimal 10,5 m + menjauh saat ngebut; membidik mendekat.
+    let baseDist = veh ? Math.max(zoomDist, 10.5) + speedBoost * 3.5 : zoomDist;
+    if (state.cameraMode === 1 && !veh) baseDist = Math.min(baseDist, 5);
+    if (aiming || touch.input.aim) baseDist = Math.max(3.2, baseDist - 3.2);
+    camDist = lerp(camDist, baseDist, 1 - Math.exp(-6 * dt));
     const cx = target.x - Math.sin(camYaw) * Math.cos(camPitch) * camDist;
     const cz = target.z - Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-    let cy = target.y + 2.1 + Math.sin(camPitch) * camDist;
+    let cy = target.y + 2.0 + Math.sin(camPitch) * camDist;
     cy = Math.max(cy, world.groundHeight(cx, cz) + 0.7, 1.2);
-    camera.position.lerp(new THREE.Vector3(cx + shakeX, cy + shakeY, cz), 1 - Math.pow(0.0001, dt));
+    _camPos.set(cx + shakeX, cy + shakeY, cz);
+    // Lerp cepat tapi halus; snapCamera() menangani lompatan menu->main.
+    camera.position.lerp(_camPos, 1 - Math.exp(-14 * dt));
     camera.lookAt(target.x, target.y + 1.7 + recoilKick * 4, target.z);
   }
   const targetFov = 62 + (veh && veh.nitroActive ? 11 : 0) + speedBoost * 5;
@@ -784,20 +914,32 @@ function updateCamera(dt) {
     camera.updateProjectionMatrix();
   }
 }
+// Flag drag kamera (di-set bindInput) agar auto-align kendaraan tidak melawan drag.
+let _dragging = false;
+function draggingCamera() { return _dragging; }
 
 // ---------------- loop utama ----------------
 let last = performance.now(), acc = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  let frame = Math.min(0.1, (now - last) / 1000);
+  const frame = Math.min(0.1, Math.max(0, (now - last) / 1000));
   last = now;
-  const scale = state.slowmo || 1;
-  acc += frame * scale;
+  acc += frame * (state.slowmo || 1);
   const stepDt = 1 / 60;
   let n = 0;
-  while (acc >= stepDt && n < 4) { step(stepDt); acc -= stepDt; n++; }
+  while (acc >= stepDt && n < 4) {
+    acc -= stepDt; // kurangi DULU: exception tidak membuat acc meledak
+    n++;
+    try { step(stepDt); } catch (err) {
+      const nowMs = performance.now();
+      if (!_errLogAt.loop || nowMs - _errLogAt.loop > 5000) {
+        _errLogAt.loop = nowMs;
+        console.error('[vice-ayam] step error (loop tetap jalan):', err);
+      }
+    }
+  }
   if (n === 4) acc = 0;
-  renderer.render(scene, camera);
+  if (renderer && scene && camera) renderer.render(scene, camera);
 }
 
 init().catch((err) => {

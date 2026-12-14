@@ -1,38 +1,39 @@
 // ============================================================
-// VICE AYAM 3D — AudioEngine: 100% Web Audio prosedural.
+// AYAM KOTA 3D — AudioEngine: 100% Web Audio prosedural.
 // Engine RPM, skid, sirine Doppler, tembakan, ledakan, crash,
 // splash, langkah, klakson, pickup, UI click, 4 stasiun radio
-// (sequencer 16th: synthwave / phonk / tropical / off).
-// Tanpa aset eksternal sama sekali.
+// (sequencer 16th: hip-hop 90-an / rock klasik / country / off).
+// Tanpa aset eksternal sama sekali, semua pola orisinal.
 // ============================================================
 
 export const RADIO_STATIONS = [
-  'Vice Synthwave FM',
-  'Leonida Phonk Drift',
-  'Ocean Breeze Tropical',
+  'Hip-Hop 90-an FM',
+  'Rock Klasik FM',
+  'Country Highway FM',
   'Radio Off',
 ];
 
 // Frekuensi nada dari nomor MIDI.
 const mf = (m) => 440 * Math.pow(2, (m - 69) / 12);
-const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const clamp01 = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 0; };
+const finite = (v, fb) => { const n = Number(v); return Number.isFinite(n) ? n : fb; };
 
 // Progresi akor per stasiun (root MIDI per bar, 4 bar loop).
 const STATIONS = [
-  { // 0 — Synthwave: Am F C G, bass 8th, pad, arp neon
-    bpm: 112, roots: [45, 41, 48, 43], // A2 F2 C3 G2
-    chords: [[57, 60, 64], [53, 57, 60], [55, 60, 64], [55, 59, 62]],
-    arp: [69, 72, 76, 79, 76, 72, 74, 71],
+  { // 0 — Hip-Hop 90-an: Am Am F G, boom-bap swing, bass funky, stab piano elektrik
+    bpm: 92, roots: [33, 33, 29, 31], // A1 A1 F1 G1
+    chords: [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]],
+    arp: [69, 72, 76, 74, 72, 69, 67, 64], // melodi pentatonik minor jarang-jarang
   },
-  { // 1 — Phonk: Dm, cowbell phrygian, 808 gelap
-    bpm: 132, roots: [38, 38, 41, 36], // D2 D2 F2 C2
-    chords: [[50, 53, 57], [50, 53, 57], [53, 57, 60], [48, 52, 55]],
-    arp: [74, 75, 74, 70, 74, 75, 79, 74], // cowbell melody
+  { // 1 — Rock Klasik: E A D A, power chord 8th, drum lurus
+    bpm: 118, roots: [40, 45, 38, 45], // E2 A2 D2 A2
+    chords: [[52, 59, 64], [57, 64, 69], [50, 57, 62], [57, 64, 69]],
+    arp: [64, 67, 69, 71, 69, 67, 64, 62],
   },
-  { // 2 — Tropical: C G Am F cerah, marimba + shaker
-    bpm: 100, roots: [48, 43, 45, 41], // C3 G2 A2 F2
-    chords: [[60, 64, 67], [59, 62, 67], [60, 64, 69], [60, 65, 69]],
-    arp: [72, 76, 79, 76, 74, 72, 74, 76],
+  { // 2 — Country: G C D G, bass root-quint, petikan akustik
+    bpm: 104, roots: [43, 48, 50, 43], // G2 C3 D3 G2
+    chords: [[59, 62, 67], [60, 64, 67], [62, 66, 69], [59, 62, 67]],
+    arp: [67, 71, 74, 71, 72, 76, 74, 71],
   },
 ];
 
@@ -62,9 +63,10 @@ export class AudioEngine {
   // Buat AudioContext + graph utama. Panggil dari gesture user (klik Play).
   init() {
     if (this.ctx) { this.resume(); return this.ctx; }
-    const AC = window.AudioContext || window.webkitAudioContext;
+    const AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
     if (!AC) return null;
-    const ctx = new AC();
+    let ctx;
+    try { ctx = new AC(); } catch (e) { console.error('[audio] AudioContext gagal dibuat:', e); return null; }
     this.ctx = ctx;
 
     const comp = ctx.createDynamicsCompressor();
@@ -94,7 +96,10 @@ export class AudioEngine {
   }
 
   resume() {
-    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+    if (this.ctx && this.ctx.state === 'suspended') {
+      const p = this.ctx.resume();
+      if (p && p.catch) p.catch(() => {});
+    }
   }
 
   toggleMute() {
@@ -146,9 +151,10 @@ export class AudioEngine {
   }
 
   // ---------- API kontinu (dipanggil main tiap frame) ----------
-  setEngine({ rpm01 = 0, speed = 0, type = 'car', active = false } = {}) {
+  setEngine(opts = {}) {
+    const { rpm01 = 0, speed = 0, type = 'car', active = false } = opts || {};
     this._rpmTarget = clamp01(rpm01);
-    this._engineSpeed = Math.abs(speed);
+    this._engineSpeed = Math.abs(finite(speed, 0));
     this._engineType = type || 'car';
     this._engineActive = !!active;
   }
@@ -159,7 +165,7 @@ export class AudioEngine {
 
   siren(distance = 999, active = false) {
     this._sirenPrevDist = this._sirenDist;
-    this._sirenDist = Math.max(1, distance);
+    this._sirenDist = Math.max(1, finite(distance, 999));
     this._sirenActive = !!active;
   }
 
@@ -240,13 +246,13 @@ export class AudioEngine {
   explosion(dist = 12) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    const vol = clamp01(1.15 - dist / 140);
+    const vol = clamp01(1.15 - finite(dist, 12) / 140);
     if (vol <= 0.02) return;
     this._noise({ time: t, dur: 1.15, vol: 0.95 * vol, freq: 2600, freqEnd: 55 });
     this._noise({ time: t, dur: 0.5, vol: 0.5 * vol, type: 'bandpass', freq: 800, freqEnd: 140, q: 0.7 });
     this._tone({ time: t, freq: 96, freqEnd: 26, type: 'sine', dur: 1.05, vol: 0.9 * vol });
     // Reruntuhan kecil setelah ledakan
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 2; i++) {
       this._noise({ time: t + 0.25 + Math.random() * 0.55, dur: 0.07, vol: 0.1 * vol,
         type: 'bandpass', freq: 900 + Math.random() * 1800, q: 3 });
     }
@@ -265,7 +271,7 @@ export class AudioEngine {
         filterFreq: 3400 });
     });
     if (v > 0.55) { // kaca pecah
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 3; i++) { // kaca pecah
         this._tone({ time: t + 0.03 + Math.random() * 0.16,
           freq: 2600 + Math.random() * 3200, type: 'sine', dur: 0.09, vol: 0.05 });
       }
@@ -277,7 +283,7 @@ export class AudioEngine {
     const t = this.ctx.currentTime;
     this._noise({ time: t, dur: 0.55, vol: 0.4, type: 'bandpass', freq: 620, freqEnd: 1800, q: 0.9 });
     this._noise({ time: t + 0.08, dur: 0.45, vol: 0.22, freq: 2400, freqEnd: 700 });
-    for (let i = 0; i < 5; i++) { // tetesan
+    for (let i = 0; i < 3; i++) { // tetesan
       this._tone({ time: t + 0.12 + Math.random() * 0.4, freq: 900 + Math.random() * 900,
         freqEnd: 500, type: 'sine', dur: 0.08, vol: 0.05 });
     }
@@ -325,7 +331,8 @@ export class AudioEngine {
 
   // ---------- Radio ----------
   setRadio(i) {
-    this.radio = ((Math.round(i) % 4) + 4) % 4;
+    const n = Number(i);
+    this.radio = Number.isFinite(n) ? ((Math.round(n) % 4) + 4) % 4 : 0;
     this._step = 0;
     if (this.ctx) this._nextNoteTime = this.ctx.currentTime + 0.06;
     return RADIO_STATIONS[this.radio];
@@ -365,98 +372,86 @@ export class AudioEngine {
       filterFreq: 620, dest: this.music });
     this._tone({ time: t, freq: mf(midi - 12), type: 'sine', dur, vol: vol * 0.75, dest: this.music });
   }
-  _sub808(t, midi, dur) { // phonk: 808 panjang yang meluncur
-    this._tone({ time: t, freq: mf(midi + 12), freqEnd: mf(midi), type: 'sine',
-      dur, vol: 0.62, attack: 0.006, dest: this.music });
-  }
-  _pad(t, chord, dur) {
+  _pad(t, chord, dur) { // organ/pad lembut: 1 osc per nada (hemat node)
     chord.forEach((m) => {
-      [-6, 6].forEach((detune) => {
-        if (!this.ctx) return;
-        const osc = this.ctx.createOscillator(); osc.type = 'sawtooth';
-        osc.frequency.value = mf(m); osc.detune.value = detune;
-        const f = this.ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1150;
-        const g = this.ctx.createGain();
-        g.gain.setValueAtTime(0.0008, t);
-        g.gain.exponentialRampToValueAtTime(0.045, t + dur * 0.3);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-        osc.connect(f); f.connect(g); g.connect(this.music);
-        osc.start(t); osc.stop(t + dur + 0.05);
-      });
+      this._tone({ time: t, freq: mf(m), type: 'triangle', dur, vol: 0.055,
+        attack: Math.min(0.4, dur * 0.25), filterFreq: 1400, dest: this.music });
     });
   }
-  _arpNote(t, midi, vol = 0.13) { // lead synthwave neon
-    this._tone({ time: t, freq: mf(midi), type: 'square', dur: 0.16, vol,
-      filterFreq: 3200, dest: this.music });
-    this._tone({ time: t + 0.11, freq: mf(midi), type: 'square', dur: 0.12, vol: vol * 0.4,
-      filterFreq: 2400, dest: this.music }); // gema delay sederhana
-  }
-  _cowbell(t, midi, vol = 0.16) { // ciri khas phonk: dua partial kotak + bandpass
-    [1, 1.48].forEach((mult, i) => {
-      if (!this.ctx) return;
-      const osc = this.ctx.createOscillator(); osc.type = 'square';
-      osc.frequency.value = mf(midi) * mult;
-      const f = this.ctx.createBiquadFilter(); f.type = 'bandpass';
-      f.frequency.value = mf(midi) * 2.2; f.Q.value = 2.4;
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(vol * (i ? 0.6 : 1), t);
-      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.24);
-      osc.connect(f); f.connect(g); g.connect(this.music);
-      osc.start(t); osc.stop(t + 0.3);
+  _epiano(t, chord, vol = 0.11) { // stab piano elektrik hip-hop 90-an
+    chord.forEach((m) => {
+      this._tone({ time: t, freq: mf(m), type: 'triangle', dur: 0.42, vol, dest: this.music });
+      this._tone({ time: t, freq: mf(m + 12), type: 'sine', dur: 0.2, vol: vol * 0.35, dest: this.music });
     });
   }
-  _pluck(t, midi, vol = 0.2) { // marimba tropical
-    this._tone({ time: t, freq: mf(midi), type: 'sine', dur: 0.34, vol, dest: this.music });
-    this._tone({ time: t, freq: mf(midi) * 3.98, type: 'sine', dur: 0.1, vol: vol * 0.32, dest: this.music });
-    this._noise({ time: t, dur: 0.025, vol: 0.05, type: 'bandpass', freq: 3400, dest: this.music });
+  _powerChord(t, root, dur, vol = 0.13) { // gitar rock klasik: root+quint+oktaf sawtooth terfilter
+    [0, 7, 12].forEach((iv) => {
+      this._tone({ time: t, freq: mf(root + 12 + iv), type: 'sawtooth', dur,
+        vol: vol * (iv === 7 ? 0.7 : 1), attack: 0.004, filterFreq: 1900, dest: this.music });
+    });
+  }
+  _leadGuitar(t, midi, vol = 0.1) {
+    this._tone({ time: t, freq: mf(midi), type: 'sawtooth', dur: 0.3, vol,
+      attack: 0.01, filterFreq: 2600, dest: this.music });
+  }
+  _pluck(t, midi, vol = 0.18) { // petikan akustik country
+    this._tone({ time: t, freq: mf(midi), type: 'triangle', dur: 0.36, vol, dest: this.music });
+    this._tone({ time: t, freq: mf(midi) * 2, type: 'sine', dur: 0.12, vol: vol * 0.3, dest: this.music });
+    this._noise({ time: t, dur: 0.02, vol: 0.035, type: 'bandpass', freq: 3200, dest: this.music });
   }
 
   // Mainkan satu langkah 16th pada waktu t.
   _playStep(step, t) {
     const st = STATIONS[this.radio];
-    if (!st) return;
+    if (!st || !Array.isArray(st.roots) || !Array.isArray(st.chords)) return;
     const bar = Math.floor(step / 16) % 4;
     const s = step % 16;
     const root = st.roots[bar];
     const chord = st.chords[bar];
     const stepDur = 60 / st.bpm / 4;
 
-    if (this.radio === 0) { // ---- Vice Synthwave FM ----
-      if (s % 4 === 0) this._kick(t, 0.8);
-      if (s === 4 || s === 12) this._snare(t, 0.36);
-      if (s % 4 === 2) this._hat(t, s === 14, 0.15);
-      else if (s % 2 === 1) this._hat(t, false, 0.05);
-      if (s % 2 === 0) this._bass(t, root, stepDur * 1.9, 0.3); // bass 8th ngegas
-      if (s === 0) this._pad(t, chord, stepDur * 16);
-      if (s % 2 === 0) this._arpNote(t, st.arp[(s / 2 + bar * 2) % st.arp.length] + (bar === 3 ? -2 : 0));
-    } else if (this.radio === 1) { // ---- Leonida Phonk Drift ----
-      if (s === 0 || s === 7 || s === 10) { this._kick(t, 0.85); this._sub808(t, root, stepDur * 5); }
-      if (s === 4 || s === 12) this._snare(t, 0.4);
-      if (s % 2 === 0) this._hat(t, false, 0.11);
-      if (s === 14) { this._hat(t, false, 0.14); this._hat(t + stepDur / 2, false, 0.1); } // hat roll
-      if (s === 15) this._hat(t, true, 0.1);
-      const bellPattern = [0, -1, 2, -1, 4, -1, 2, 6, 0, -1, 2, -1, 7, 6, 4, 2];
-      const bi = bellPattern[s];
-      if (bi >= 0) this._cowbell(t, st.arp[bi % st.arp.length] + (bar >= 2 ? 3 : 0));
-      if (s === 0) this._pad(t, chord.map((m) => m + 12), stepDur * 16);
-    } else if (this.radio === 2) { // ---- Ocean Breeze Tropical ----
-      if (s === 0 || s === 8) this._kick(t, 0.5);
-      if (s === 4 || s === 12) this._snare(t, 0.16); // rimshot lembut
-      this._shaker(t, s % 4 === 2 ? 0.11 : 0.06);
-      if (s === 0 || s === 6 || s === 8 || s === 14) {
-        this._bass(t, root, stepDur * 2.6, 0.22, 'triangle');
+    if (this.radio === 0) { // ---- Hip-Hop 90-an FM (boom bap) ----
+      const tt = t + (s % 2 === 1 ? stepDur * 0.16 : 0); // swing 16th ganjil
+      if (s === 0 || s === 7 || s === 10) this._kick(tt, 0.85);
+      if (s === 4 || s === 12) this._snare(tt, 0.42);
+      if (s % 2 === 0) this._hat(tt, s === 14, 0.12);
+      else if (s === 15) this._hat(tt, false, 0.06);
+      if (s === 0 || s === 3 || s === 6 || s === 10 || s === 12) {
+        this._bass(tt, root + 12, stepDur * 2.4, 0.34, 'triangle');
       }
-      if (s === 0) this._pad(t, chord, stepDur * 16);
-      if (s % 2 === 0) this._pluck(t, st.arp[(s / 2 + bar) % st.arp.length] + (bar === 1 ? -2 : 0));
-      if (s === 12) this._pluck(t, chord[2] + 12, 0.12);
+      if (s === 0 || s === 10) this._epiano(tt, chord);
+      if (s === 6 || s === 14) this._pluck(tt, st.arp[(s / 2 + bar) % st.arp.length], 0.09);
+    } else if (this.radio === 1) { // ---- Rock Klasik FM ----
+      if (s === 0 || s === 8) this._kick(t, 0.8);
+      if (s === 4 || s === 12) this._snare(t, 0.38);
+      if (s % 2 === 0) this._hat(t, s === 14, 0.1);
+      if (s === 0 && bar === 0) this._hat(t, true, 0.16); // crash awal loop
+      if (s % 2 === 0) {
+        this._powerChord(t, root, stepDur * 1.8);
+        this._bass(t, root, stepDur * 1.9, 0.26);
+      }
+      if (bar === 3 && (s === 12 || s === 14)) {
+        this._leadGuitar(t, st.arp[(s / 2) % st.arp.length] + 12);
+      }
+    } else if (this.radio === 2) { // ---- Country Highway FM ----
+      if (s === 0 || s === 8) this._kick(t, 0.45);
+      if (s === 4 || s === 12) this._snare(t, 0.15); // brush lembut
+      if (s % 2 === 0) this._shaker(t, s % 4 === 2 ? 0.09 : 0.055);
+      if (s === 0) this._bass(t, root, stepDur * 3.4, 0.24, 'triangle');
+      if (s === 8) this._bass(t, root + 7, stepDur * 3.4, 0.22, 'triangle'); // quint
+      if (s % 2 === 0) { // petikan arpeggio chord
+        const notes = [chord[0], chord[1], chord[2], chord[1]];
+        this._pluck(t, notes[(s / 2) % 4] + 12, 0.13);
+      }
+      if (s === 14) this._pluck(t, st.arp[bar % st.arp.length] + 12, 0.1);
     }
   }
 
   // ---------- Update per frame ----------
   update(dt) {
-    if (!this.ctx) return;
+    if (!this.ctx || this.ctx.state === 'closed') return;
     const ctx = this.ctx, now = ctx.currentTime;
-    dt = Math.min(dt || 0.016, 0.1);
+    dt = Math.min(Math.max(0, finite(dt, 0.016)), 0.1);
 
     // Engine: haluskan RPM, pitch & filter mengikuti.
     if (this._engine) {
@@ -503,11 +498,12 @@ export class AudioEngine {
     }
 
     // Sequencer radio: jadwalkan langkah sampai 0.16 detik ke depan.
-    if (this.radioActive && this.radio !== 3 && !this.muted) {
+    if (this.radioActive && this.radio !== 3 && !this.muted && STATIONS[this.radio]) {
       const st = STATIONS[this.radio];
       const stepDur = 60 / st.bpm / 4;
       if (this._nextNoteTime < now - 0.25) this._nextNoteTime = now + 0.05; // tab sempat tidur
-      while (this._nextNoteTime < now + 0.16) {
+      let guard = 0;
+      while (this._nextNoteTime < now + 0.16 && guard++ < 32) {
         this._playStep(this._step, this._nextNoteTime);
         this._step = (this._step + 1) % 64;
         this._nextNoteTime += stepDur;

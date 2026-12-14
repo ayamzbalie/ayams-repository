@@ -8,22 +8,22 @@ import { CONFIG, state, bus, clamp, lerp, rand, dist2D, angleLerp, formatMoney }
 const GRID = [-360, -240, -120, 0, 120, 240, 360]; // avenue x & jalan z
 const LANE = 5.5;        // offset lajur kanan dari garis tengah jalan
 const SIDEWALK = 13.4;   // offset trotoar dari garis tengah jalan
-const PED_COUNT = 26;
-const TRAFFIC_COUNT = 14;
+const PED_COUNT = 20;
+const TRAFFIC_COUNT = 10;
 const TRAFFIC_TYPES = ['muscle', 'suv', 'taxi', 'muscle', 'suv', 'hypercar', 'taxi', 'muscle'];
-const PASTEL = [0xffb3d9, 0x9be7ff, 0xfff3a6, 0xb8ffc9, 0xd9b8ff, 0xffc49b, 0xf2f2f2, 0x8fd0ff, 0xff8fa3, 0xa6ffd9];
+const PASTEL = [0xb03a2e, 0x2e6b46, 0xd9a441, 0x8a6a4a, 0x31597f, 0xc65a1e, 0xe8ddc8, 0x5a6b4a, 0x7a3b2e, 0x4a4a52];
 const SKIN = [0xf2c49b, 0xd99e6a, 0xa96b42, 0x7a4a2b, 0xffdbb8];
 const HAIR = [0x1c1410, 0x3a2415, 0x6b4423, 0xc9a24d, 0x222226, 0x8a8a92];
-const SHIRT = [0xff5fa2, 0x2ee6c8, 0xffe14d, 0xffffff, 0x7b5cff, 0xff7a3c, 0x35b6ff, 0x9dff57, 0xff3b6b, 0x2b2b3a];
-const PANTS = [0xffffff, 0x2b4a8f, 0x1c1c22, 0xd9c9a3, 0x5c3a21, 0xff8fb3, 0x3a7a5c];
+const SHIRT = [0x3f6212, 0xb45309, 0xd9a441, 0xe8ddc8, 0x31597f, 0x7a3b2e, 0x5a4632, 0x2e6b46, 0x8a3324, 0x2b2b3a];
+const PANTS = [0x2b4a8f, 0x1c1c22, 0xd9c9a3, 0x5c3a21, 0x3a3f35, 0x31597f, 0x6b5a43];
 
-// outfit pemain: gaya Vice pastel -> jas putih
+// outfit pemain: gaya jalanan klasik — jaket hijau, denim, cokelat, krem
 const OUTFITS = [
-  { shirt: 0x2ee6c8, pants: 0xffffff, shoes: 0xffffff, hair: 0x1c1410, hat: 0, glasses: true },
-  { shirt: 0xff5fa2, pants: 0x2b4a8f, shoes: 0xffffff, hair: 0x3a2415, hat: 0xff5fa2, glasses: true },
+  { shirt: 0x3f6212, pants: 0x2b4a8f, shoes: 0xf2f2f2, hair: 0x1c1410, hat: 0, glasses: false },
+  { shirt: 0xb45309, pants: 0x5c3a21, shoes: 0xf2f2f2, hair: 0x3a2415, hat: 0x5a4632, glasses: false },
   { shirt: 0x22222c, pants: 0x1c1c22, shoes: 0x111114, hair: 0x111114, hat: 0x111114, glasses: true },
-  { shirt: 0xffe14d, pants: 0xff7a3c, shoes: 0x2ee6c8, hair: 0xc9a24d, hat: 0xffffff, glasses: false },
-  { shirt: 0x7b5cff, pants: 0x140f2e, shoes: 0xff5fa2, hair: 0x1c1410, hat: 0, glasses: true },
+  { shirt: 0xd9a441, pants: 0x6b5a43, shoes: 0x8a5a2b, hair: 0xc9a24d, hat: 0xe8ddc8, glasses: false },
+  { shirt: 0x31597f, pants: 0x2b4a8f, shoes: 0xf2f2f2, hair: 0x1c1410, hat: 0, glasses: true },
   { shirt: 0xf5f0e6, pants: 0xf5f0e6, shoes: 0x8a5a2b, hair: 0x1c1410, hat: 0xf5f0e6, glasses: false },
 ];
 
@@ -72,7 +72,7 @@ function makeHuman(opts = {}) {
   // torso + detail kerah/ikat pinggang
   const torso = box(hips, 0.52, 0.58, 0.3, mats.shirt, 0, 0.29, 0, shadow);
   box(hips, 0.54, 0.09, 0.32, mats.pants, 0, 0.02, 0, shadow);            // pinggang celana
-  box(hips, 0.2, 0.3, 0.02, mats.skin, 0, 0.42, 0.16, false);             // dada terbuka gaya Vice
+  box(hips, 0.2, 0.3, 0.02, mats.skin, 0, 0.42, 0.16, false);             // kaus dalam di balik jaket
 
   // kepala: wajah +Z, rambut, mata, kacamata, topi
   const head = new THREE.Group(); head.position.y = 0.62; hips.add(head);
@@ -234,7 +234,7 @@ function poseHuman(h, s, dt, time) {
 
 // ---------- pool partikel sederhana (debu, cipratan, kilau) ----------
 class ParticlePool {
-  constructor(scene, n = 360) {
+  constructor(scene, n = 220) {
     this.n = n; this.cursor = 0;
     this.pos = new Float32Array(n * 3).fill(-60);
     this.col = new Float32Array(n * 3);
@@ -311,8 +311,9 @@ export class EntityManager {
 
     // ---------- pemain ----------
     const outfit = OUTFITS[clamp(state.outfit | 0, 0, OUTFITS.length - 1)];
-    const human = makeHuman({ ...outfit, skin: 0xd99e6a, unique: true, shadow: true });
-    human.group.position.set(372, CONFIG.groundY, -232); // depan safehouse beach
+    const human = makeHuman({ ...outfit, skin: 0xd99e6a, unique: true, shadow: true, scale: 1.12 });
+    human.group.visible = true;
+    human.group.position.set(356, CONFIG.groundY, -206); // titik spawn awal
     scene.add(human.group);
     const self = this;
     this.player = {
@@ -320,7 +321,7 @@ export class EntityManager {
       pos: human.group.position,
       parts: human,
       handR: human.armR.hand,
-      heading: Math.PI,          // menghadap utara sepanjang Ocean Drive
+      heading: Math.PI,          // menghadap utara sepanjang jalan pantai
       vel: new THREE.Vector3(),
       velY: 0,
       speed: 0,
@@ -464,11 +465,19 @@ export class EntityManager {
     const p = this.player;
     p.pos.set(x, this._ground(x, z), z);
     p.heading = heading;
+    p.group.visible = true;
+    p.group.scale.setScalar(1.12);
+    p.group.rotation.y = heading;
+    if (p.parts) {
+      p.parts.body.rotation.set(0, 0, 0);
+      p.parts.hips.position.y = 0.9;
+      p.parts.hips.rotation.set(0, 0, 0);
+    }
     p.vel.set(0, 0, 0); p.velY = 0;
     p.onGround = true; p.swimming = false;
     p.aimTimer = 0; p.punchTimer = 0; p.waveTimer = 0;
     p.animOverride = ''; p.animTimer = 0;
-    p.parts.blend.dead = 0; p.parts.blend.swim = 0; p.parts.blend.sit = 0;
+    Object.assign(p.parts.blend, { move: 0, aim: 0, panic: 0, swim: 0, sit: 0, dead: 0, jump: 0 });
     state.health = 100;
     this._deadEmitted = false;
     this._bustedEmitted = false;
@@ -496,7 +505,7 @@ export class EntityManager {
     const dead = state.health <= 0;
 
     // --- berkendara: duduk menempel kursi, main yang mengemudikan ---
-    if (ctx.driving || state.inVehicle) {
+    if (state.inVehicle) {
       const veh = state.inVehicle;
       if (veh) {
         const kind = (veh.def && veh.def.kind) || 'car';
@@ -510,6 +519,7 @@ export class EntityManager {
           veh.pos.z - off[0] * s + off[2] * c);
         p.heading = veh.heading;
         p.speed = Math.abs(veh.speed || 0);
+        p.group.visible = kind === 'moto';
       }
       p.group.rotation.y = p.heading;
       p.swimming = false; p.moving = false; p.sprinting = false;
@@ -517,7 +527,8 @@ export class EntityManager {
       return;
     }
 
-    // --- arah gerak relatif kamera ---
+    // --- arah gerak relatif kamera (di kaki: karakter SELALU terlihat) ---
+    p.group.visible = true;
     let mx = clamp(input.moveX || 0, -1, 1);
     let mz = clamp(input.moveZ || 0, -1, 1);
     const mag = Math.hypot(mx, mz);
@@ -656,7 +667,7 @@ export class EntityManager {
     if (Math.random() < 0.4) { // tas belanja di tangan kiri
       box(human.armL.hand, 0.3, 0.38, 0.16, mat(pick(PASTEL)), 0, -0.32, 0);
     }
-    const pt = this._sidewalkPointNear(this.player.pos.x, this.player.pos.z, initial ? 18 : 45, 130);
+    const pt = this._sidewalkPointNear(this.player.pos.x, this.player.pos.z, initial ? 12 : 38, initial ? 75 : 95);
     human.group.position.set(pt.x, this._ground(pt.x, pt.z), pt.z);
     this.scene.add(human.group);
     const ped = {
@@ -730,7 +741,7 @@ export class EntityManager {
   }
 
   _respawnPed(ped) {
-    const pt = this._sidewalkPointNear(this.player.pos.x, this.player.pos.z, 55, 120);
+    const pt = this._sidewalkPointNear(this.player.pos.x, this.player.pos.z, 38, 90);
     ped.pos.set(pt.x, this._ground(pt.x, pt.z), pt.z);
     ped.health = 60; ped.alive = true; ped.mode = 'walk';
     ped.knockX = ped.knockZ = ped.knockY = 0;
@@ -744,7 +755,7 @@ export class EntityManager {
     for (const ped of this.peds) {
       const distPlayer = dist2D(ped.pos.x, ped.pos.z, pp.x, pp.z);
       // terlalu jauh: pindah diam-diam ke ring kota di sekitar pemain
-      if (distPlayer > 190) { this._respawnPed(ped); continue; }
+      if (distPlayer > 150) { this._respawnPed(ped); continue; }
 
       if (!ped.alive) {
         ped.deadTimer += dt;
@@ -984,7 +995,7 @@ export class EntityManager {
   // ================= TRAFFIC =================
   _spawnTraffic(initial = false) {
     const pp = this.player.pos;
-    const pt = this._roadPointNear(pp.x, pp.z, initial ? 35 : 85, 175);
+    const pt = this._roadPointNear(pp.x, pp.z, initial ? 30 : 70, initial ? 115 : 150);
     const type = pick(TRAFFIC_TYPES);
     const veh = this.vehicles.spawn(type, pt.x, pt.z, pt.heading, { color: pick(PASTEL) });
     if (!veh) return null;
@@ -1004,7 +1015,7 @@ export class EntityManager {
 
   _recycleTraffic(unit) {
     const pp = this.player.pos;
-    const pt = this._roadPointNear(pp.x, pp.z, 95, 175);
+    const pt = this._roadPointNear(pp.x, pp.z, 75, 145);
     const veh = unit.veh;
     veh.pos.set(pt.x, this._ground(pt.x, pt.z), pt.z);
     veh.heading = pt.heading;
@@ -1048,7 +1059,7 @@ export class EntityManager {
         }
         continue;
       }
-      if (distPlayer > 230) { this._recycleTraffic(unit); continue; }
+      if (distPlayer > 195) { this._recycleTraffic(unit); continue; }
 
       unit.hornCd -= dt;
       if (unit.reverseTimer > 0) {
@@ -1542,26 +1553,32 @@ export class EntityManager {
     const targets = [];
     for (const ped of this.peds) {
       if (!ped.alive) continue;
-      targets.push({
-        pos: ped.center, radius: 0.55, kind: 'ped', ref: ped,
-        damage: (n) => this._damagePed(ped, n, true, this.player.pos.x, this.player.pos.z),
-      });
+      if (!ped._target) {
+        ped._target = {
+          pos: ped.center, radius: 0.55, kind: 'ped', ref: ped,
+          damage: (n) => this._damagePed(ped, n, true, this.player.pos.x, this.player.pos.z),
+        };
+      }
+      targets.push(ped._target);
     }
     for (const veh of this.vehicles.vehicles) {
       if (veh.dead || veh === state.inVehicle) continue;
       const kind = (veh.def && veh.def.kind) || 'car';
-      const radius = kind === 'heli' ? 3.2 : kind === 'boat' ? 2.7 : kind === 'moto' ? 1.1
+      if (!veh._entTarget) {
+        veh._entTarget = {
+          pos: new THREE.Vector3(), radius: 2.1, kind: 'vehicle', ref: veh,
+          damage: (n) => {
+            veh.damage(n);
+            const isPolice = this.police.some((u) => u.veh === veh);
+            if (isPolice && this._crimeCd <= 0) { this.addWanted(1); this._crimeCd = 5; }
+          },
+        };
+      }
+      const t = veh._entTarget;
+      t.radius = kind === 'heli' ? 3.2 : kind === 'boat' ? 2.7 : kind === 'moto' ? 1.1
         : veh.type === 'swat' ? 2.7 : 2.1;
-      const center = new THREE.Vector3(veh.pos.x, veh.pos.y + (kind === 'heli' ? 1.2 : 0.75), veh.pos.z);
-      targets.push({
-        pos: center, radius, kind: 'vehicle', ref: veh,
-        damage: (n) => {
-          veh.damage(n);
-          // menembak mobil polisi = kriminal berat
-          const isPolice = this.police.some((u) => u.veh === veh);
-          if (isPolice && this._crimeCd <= 0) { this.addWanted(1); this._crimeCd = 5; }
-        },
-      });
+      t.pos.set(veh.pos.x, veh.pos.y + (kind === 'heli' ? 1.2 : 0.75), veh.pos.z);
+      targets.push(t);
     }
     return targets;
   }

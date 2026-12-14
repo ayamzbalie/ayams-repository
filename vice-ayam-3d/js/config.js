@@ -9,8 +9,8 @@ export const CONFIG = {
   worldHalf: 440,      // pulau utama x/z di [-440, 440]
   waterLevel: 0,       // permukaan air y=0
   groundY: 1,          // permukaan tanah/aspal y=1
-  dayLengthSec: 720,   // 1 hari penuh = 12 menit nyata
-  startHour: 17.5,     // mulai jam 17:30, golden hour Miami vibes
+  dayLengthSec: 1200,  // 1 hari penuh = 20 menit nyata (lebih lambat, tidak melompat)
+  startHour: 10,       // mulai jam 10:00 pagi cerah, kota langsung kelihatan jelas
   gravity: 22,
   playerWalk: 6,
   playerSprint: 10.5,
@@ -20,12 +20,13 @@ export const CONFIG = {
 // ------------------------------------------------------------
 // Distrik — pusat + radius untuk deteksi nama area di HUD.
 // ------------------------------------------------------------
+// id distrik dipertahankan (dipakai logika lain), name hanya label tampilan.
 export const DISTRICTS = [
-  { id: 'beach',    name: 'Ocean Beach',        x: 370,  z: 0,    radius: 280 },
-  { id: 'downtown', name: 'Downtown Vice Ayam', x: 0,    z: -240, radius: 230 },
-  { id: 'port',     name: 'Pelabuhan Leonida',  x: 300,  z: 300,  radius: 210 },
-  { id: 'airport',  name: 'Bandara Ayam Intl',  x: -240, z: 300,  radius: 230 },
-  { id: 'starfish', name: 'Starfish Island',    x: 640,  z: -80,  radius: 140 },
+  { id: 'beach',    name: 'Pantai Timur',       x: 370,  z: 0,    radius: 280 },
+  { id: 'downtown', name: 'Downtown',           x: 0,    z: -240, radius: 230 },
+  { id: 'port',     name: 'Pelabuhan',          x: 300,  z: 300,  radius: 210 },
+  { id: 'airport',  name: 'Bandara Ayam',       x: -240, z: 300,  radius: 230 },
+  { id: 'starfish', name: 'Perumahan Elit',     x: 640,  z: -80,  radius: 140 },
 ];
 
 // ------------------------------------------------------------
@@ -46,7 +47,7 @@ export const WEAPON_DEFS = [
     explosive: false, melee: false,
   },
   {
-    id: 'smg', name: 'SMG Neon', slot: 3,
+    id: 'smg', name: 'SMG Klasik', slot: 3,
     damage: 13, fireRate: 10, range: 78, mag: 32, reloadSec: 1.6,
     price: 1200, ammoPrice: 60, auto: true, spread: 0.036, pellets: 1,
     explosive: false, melee: false,
@@ -58,7 +59,7 @@ export const WEAPON_DEFS = [
     explosive: false, melee: false,
   },
   {
-    id: 'rifle', name: 'Rifle Leonida', slot: 5,
+    id: 'rifle', name: 'Rifle Kota', slot: 5,
     damage: 33, fireRate: 7, range: 170, mag: 30, reloadSec: 2.0,
     price: 2500, ammoPrice: 90, auto: true, spread: 0.010, pellets: 1,
     explosive: false, melee: false,
@@ -77,27 +78,27 @@ export const WEAPON_DEFS = [
 // ------------------------------------------------------------
 export const VEHICLE_DEFS = {
   hypercar: {
-    name: 'Ayam GT-X Hyper', kind: 'car',
+    name: 'Ayam GT Klasik', kind: 'car',
     maxSpeed: 62, accel: 26, brake: 34, handling: 1.9, grip: 0.92,
-    health: 320, color: 0xff2e88, price: 85000,
+    health: 320, color: 0xb03030, price: 85000,
   },
   muscle: {
-    name: 'Vice Muscle V8', kind: 'car',
+    name: 'Muscle V8 Klasik', kind: 'car',
     maxSpeed: 48, accel: 20, brake: 28, handling: 1.55, grip: 0.78,
-    health: 420, color: 0xff7b1c, price: 32000,
+    health: 420, color: 0xc25e28, price: 32000,
   },
   suv: {
-    name: 'Leonida SUV', kind: 'car',
+    name: 'SUV Kota', kind: 'car',
     maxSpeed: 38, accel: 15, brake: 26, handling: 1.35, grip: 0.85,
-    health: 560, color: 0x2e6bff, price: 24000,
+    health: 560, color: 0x3d5a7a, price: 24000,
   },
   moto: {
     name: 'Motor Bebek Turbo', kind: 'moto',
     maxSpeed: 55, accel: 28, brake: 30, handling: 2.3, grip: 0.80,
-    health: 180, color: 0xffe93c, price: 9000,
+    health: 180, color: 0xd8a03c, price: 9000,
   },
   police: {
-    name: 'Mobil Polisi Vice', kind: 'car',
+    name: 'Mobil Polisi Kota', kind: 'car',
     maxSpeed: 50, accel: 22, brake: 32, handling: 1.8, grip: 0.90,
     health: 460, color: 0xf2f2f2, price: 0,
   },
@@ -112,12 +113,12 @@ export const VEHICLE_DEFS = {
     health: 400, color: 0xffc400, price: 12000,
   },
   heli: {
-    name: 'Heli Wisata Neon', kind: 'heli',
+    name: 'Heli Wisata', kind: 'heli',
     maxSpeed: 55, accel: 18, brake: 16, handling: 1.4, grip: 1.0,
-    health: 520, color: 0x18c8d8, price: 150000,
+    health: 520, color: 0xe8e0d0, price: 150000,
   },
   boat: {
-    name: 'Speedboat Ocean', kind: 'boat',
+    name: 'Perahu Cepat', kind: 'boat',
     maxSpeed: 30, accel: 12, brake: 10, handling: 1.25, grip: 0.65,
     health: 420, color: 0xffffff, price: 45000,
   },
@@ -130,34 +131,34 @@ export const VEHICLE_DEFS = {
 // ------------------------------------------------------------
 export const MISSION_DEFS = [
   {
-    id: 'welcome', title: 'Selamat Datang di Vice Ayam',
-    desc: 'Baru mendarat di Ocean Beach. Ambil paket titipan bos dan antar ke Klub Neon, jangan sampai lecet.',
+    id: 'welcome', title: 'Selamat Datang di Kota Ayam',
+    desc: 'Baru mendarat di Pantai Timur. Ambil paket titipan bos dan antar ke klub musik downtown, jangan sampai lecet.',
     reward: 500, x: 380, z: -240,
     stages: [
-      { type: 'goto',    label: 'Jalan-jalan dulu ke Ocean Drive', x: 360, z: -120 },
+      { type: 'goto',    label: 'Jalan-jalan dulu ke jalan pantai', x: 360, z: -120 },
       { type: 'collect', label: 'Ambil paket misterius di trotoar', x: 360, z: 0 },
-      { type: 'deliver', label: 'Antar paket ke Klub Malam Neon', x: 240, z: -120, timeLimit: 150 },
+      { type: 'deliver', label: 'Antar paket ke Klub Musik Ayam', x: 240, z: -120, timeLimit: 150 },
     ],
   },
   {
-    id: 'kurir-neon', title: 'Kurir Neon Tengah Malam',
-    desc: 'Klub Neon butuh kiriman dari pelabuhan sebelum fajar. Polisi lagi rajin patroli, hati-hati.',
+    id: 'kurir-neon', title: 'Kurir Tengah Malam',
+    desc: 'Klub musik butuh kiriman dari pelabuhan sebelum fajar. Polisi lagi rajin patroli, hati-hati.',
     reward: 1200, x: 240, z: -120,
     stages: [
-      { type: 'goto',    label: 'Pergi ke Pelabuhan Leonida', x: 300, z: 300 },
+      { type: 'goto',    label: 'Pergi ke Pelabuhan', x: 300, z: 300 },
       { type: 'collect', label: 'Ambil koper kiriman di antara kontainer', x: 360, z: 240 },
       { type: 'deliver', label: 'Antar koper ke Dealer Mobil', x: -240, z: -240, timeLimit: 240 },
-      { type: 'goto',    label: 'Balik lapor ke Klub Malam Neon', x: 240, z: -120 },
+      { type: 'goto',    label: 'Balik lapor ke Klub Musik Ayam', x: 240, z: -120 },
     ],
   },
   {
-    id: 'balapan-ocean', title: 'Balapan Ocean Drive',
-    desc: 'Pembalap liar nantangin lo sprint sepanjang Ocean Beach. Gas pol, jangan nabrak palem.',
+    id: 'balapan-ocean', title: 'Balapan Jalan Pantai',
+    desc: 'Pembalap liar nantangin lo sprint sepanjang Pantai Timur. Gas pol, jangan nabrak palem.',
     reward: 2000, x: 360, z: -360,
     stages: [
-      { type: 'race', label: 'Checkpoint 1 — Ocean Drive utara', x: 360, z: -240, timeLimit: 45 },
-      { type: 'race', label: 'Checkpoint 2 — depan hotel neon', x: 360, z: -120, timeLimit: 35 },
-      { type: 'race', label: 'Checkpoint 3 — tengah Ocean Beach', x: 360, z: 0, timeLimit: 35 },
+      { type: 'race', label: 'Checkpoint 1 — jalan pantai utara', x: 360, z: -240, timeLimit: 45 },
+      { type: 'race', label: 'Checkpoint 2 — depan motel pantai', x: 360, z: -120, timeLimit: 35 },
+      { type: 'race', label: 'Checkpoint 3 — tengah Pantai Timur', x: 360, z: 0, timeLimit: 35 },
       { type: 'race', label: 'Checkpoint 4 — belok ke avenue 240', x: 240, z: 120, timeLimit: 40 },
       { type: 'race', label: 'FINISH — gerbang pelabuhan', x: 360, z: 360, timeLimit: 50 },
     ],
@@ -177,13 +178,13 @@ export const MISSION_DEFS = [
   },
   {
     id: 'terbang-malam', title: 'Terbang Malam',
-    desc: 'Klien kaya di Starfish Island mau dijemput pakai heli. Ambil heli di bandara, terbang yang mulus.',
+    desc: 'Klien kaya di Perumahan Elit mau dijemput pakai heli. Ambil heli di bandara, terbang yang mulus.',
     reward: 5000, x: -240, z: 330,
     stages: [
       { type: 'goto',    label: 'Ambil heli di landasan bandara', x: -300, z: 330 },
       { type: 'goto',    label: 'Mendarat di helipad downtown', x: -120, z: -300, timeLimit: 240 },
       { type: 'collect', label: 'Jemput klien VIP di helipad', x: -120, z: -300 },
-      { type: 'deliver', label: 'Antar klien ke vila Starfish Island', x: 640, z: -80, timeLimit: 240 },
+      { type: 'deliver', label: 'Antar klien ke vila Perumahan Elit', x: 640, z: -80, timeLimit: 240 },
     ],
   },
   {
@@ -198,11 +199,11 @@ export const MISSION_DEFS = [
     ],
   },
   {
-    id: 'deal-starfish', title: 'Deal di Starfish',
-    desc: 'Transaksi besar di vila elit Starfish Island. Ambil berliannya, antar ke studio, dan jangan sampai ketahuan polisi.',
+    id: 'deal-starfish', title: 'Deal di Perumahan Elit',
+    desc: 'Transaksi besar di vila Perumahan Elit. Ambil berliannya, antar ke studio, dan jangan sampai ketahuan polisi.',
     reward: 8000, x: 640, z: -80,
     stages: [
-      { type: 'goto',    label: 'Pergi ke vila Starfish Island', x: 640, z: -80 },
+      { type: 'goto',    label: 'Pergi ke vila Perumahan Elit', x: 640, z: -80 },
       { type: 'collect', label: 'Ambil koper berlian di tepi kolam', x: 600, z: -140 },
       { type: 'deliver', label: 'Antar berlian ke Studio Game', x: 0, z: 120, timeLimit: 300 },
       { type: 'escape',  label: 'Polisi curiga! Dinginkan situasi di Pay\'n\'Spray timur', x: 240, z: 240, timeLimit: 240 },
@@ -210,7 +211,7 @@ export const MISSION_DEFS = [
   },
   {
     id: 'heist-bank', title: 'HEIST: Bank Ayam Sentral',
-    desc: 'Puncaknya. Bobol Bank Ayam Sentral di downtown, sikat brankasnya, kabur dari SWAT, dan cuci uangnya di Starfish Island.',
+    desc: 'Puncaknya. Bobol Bank Ayam Sentral di downtown, sikat brankasnya, kabur dari SWAT, dan cuci uangnya di Perumahan Elit.',
     reward: 25000, x: 0, z: -360,
     stages: [
       { type: 'goto',    label: 'Kumpul di depan Bank Ayam Sentral', x: 0, z: -360 },
@@ -218,7 +219,7 @@ export const MISSION_DEFS = [
       { type: 'collect', label: 'Sikat semua uang di brankas', x: 0, z: -400, timeLimit: 120 },
       { type: 'destroy', label: 'Hancurkan barikade SWAT di jalan keluar', x: 0, z: -300 },
       { type: 'escape',  label: 'KABUR! Hilangkan buronan bintang 5 lo', x: -240, z: 120, timeLimit: 420 },
-      { type: 'deliver', label: 'Antar hasil heist ke vila Starfish Island', x: 640, z: -80, timeLimit: 300 },
+      { type: 'deliver', label: 'Antar hasil heist ke vila Perumahan Elit', x: 640, z: -80, timeLimit: 300 },
     ],
   },
 ];
@@ -228,19 +229,19 @@ export const MISSION_DEFS = [
 // ------------------------------------------------------------
 export const PROPERTIES = [
   {
-    id: 'safe-beach', name: 'Apartemen Ocean Beach', district: 'Ocean Beach',
+    id: 'safe-beach', name: 'Apartemen Pantai Timur', district: 'Pantai Timur',
     x: 380, z: -240, price: 8000,
-    desc: 'Balkon menghadap laut, neon hotel di mana-mana. Tempat save + ganti outfit paling santuy.',
+    desc: 'Balkon menghadap laut, motel dan diner di sepanjang jalan pantai. Tempat save + ganti outfit paling santuy.',
   },
   {
-    id: 'safe-downtown', name: 'Loft Downtown', district: 'Downtown Vice Ayam',
+    id: 'safe-downtown', name: 'Loft Downtown', district: 'Downtown',
     x: -120, z: -120, price: 15000,
-    desc: 'Loft di tengah kota, dekat Ammu-Nation dan helipad. Buat yang mobilitasnya tinggi.',
+    desc: 'Loft di tengah kota, dekat toko senjata dan helipad. Buat yang mobilitasnya tinggi.',
   },
   {
-    id: 'safe-starfish', name: 'Vila Starfish Island', district: 'Starfish Island',
+    id: 'safe-starfish', name: 'Vila Perumahan Elit', district: 'Perumahan Elit',
     x: 640, z: -80, price: 60000,
-    desc: 'Vila elit dengan kolam pribadi di pulau orang kaya. Simbol lo udah jadi raja Vice Ayam.',
+    desc: 'Vila elit dengan kolam pribadi di pulau orang kaya. Simbol lo udah jadi raja kota.',
   },
 ];
 
@@ -249,9 +250,9 @@ export const PROPERTIES = [
 // ------------------------------------------------------------
 export const BUSINESSES = [
   {
-    id: 'klub-neon', name: 'Klub Malam Neon', x: 240, z: -120,
+    id: 'klub-neon', name: 'Klub Musik Ayam', x: 240, z: -120,
     price: 20000, incomePerMin: 220,
-    desc: 'Klub paling rame di Vice Ayam. Synthwave tiap malam, cuan ngalir terus.',
+    desc: 'Klub musik paling rame di kota. Band lokal tiap malam, cuan ngalir terus.',
   },
   {
     id: 'dealer-mobil', name: 'Dealer Mobil Ayam Motor', x: -240, z: -240,
@@ -271,7 +272,7 @@ export const BUSINESSES = [
 // h=PI/2 ke timur (+X), h=-PI/2 ke barat (-X).
 // ------------------------------------------------------------
 export const STUNT_JUMPS = [
-  { x: 360,  z: -330, heading: 0 },              // Ocean Drive, lompat ke selatan
+  { x: 360,  z: -330, heading: 0 },              // jalan pantai, lompat ke selatan
   { x: 360,  z: 330,  heading: Math.PI },        // ujung selatan beach ke utara
   { x: 415,  z: -120, heading: Math.PI / 2 },    // ramp pantai lompat ke laut timur
   { x: 415,  z: 120,  heading: Math.PI / 2 },    // ramp pantai kedua
@@ -285,7 +286,7 @@ export const STUNT_JUMPS = [
   { x: -420, z: 330,  heading: Math.PI / 2 },    // ujung landasan bandara ke timur
   { x: -60,  z: 330,  heading: -Math.PI / 2 },   // ujung timur landasan ke barat
   { x: -300, z: 240,  heading: 0 },              // area hanggar ke selatan
-  { x: 500,  z: -80,  heading: Math.PI / 2 },    // tengah jembatan Starfish ke timur
+  { x: 500,  z: -80,  heading: Math.PI / 2 },    // tengah jembatan Perumahan Elit ke timur
 ];
 
 // ------------------------------------------------------------
@@ -304,7 +305,7 @@ export const GOLDEN_AYAM = [
   { x: -60,  z: -180, y: 18.0 },  // atap gedung rendah downtown
   { x: 60,   z: -60,  y: 2.2 },   // plaza tengah kota
   { x: 120,  z: 0,    y: 2.2 },   // depan Ammu-Nation
-  { x: 240,  z: -120, y: 6.0 },   // atap Klub Malam Neon
+  { x: 240,  z: -120, y: 6.0 },   // atap Klub Musik Ayam
   { x: -240, z: -240, y: 2.2 },   // Dealer Mobil
   { x: -240, z: 120,  y: 2.2 },   // Pay'n'Spray barat
   { x: 240,  z: 240,  y: 2.2 },   // Pay'n'Spray timur
@@ -316,8 +317,8 @@ export const GOLDEN_AYAM = [
   { x: -420, z: 330,  y: 2.2 },   // ujung landasan bandara
   { x: -300, z: 270,  y: 10.0 },  // atap hanggar bandara
   { x: -360, z: 415,  y: 2.2 },   // pojok bandara barat daya
-  { x: 500,  z: -80,  y: 4.0 },   // tengah jembatan Starfish
-  { x: 640,  z: -80,  y: 2.2 },   // halaman vila Starfish Island
+  { x: 500,  z: -80,  y: 4.0 },   // tengah jembatan Perumahan Elit
+  { x: 640,  z: -80,  y: 2.2 },   // halaman vila Perumahan Elit
 ];
 
 // ------------------------------------------------------------
@@ -357,7 +358,7 @@ export function defaultSave() {
     ayamFound: [],
     outfit: 0,
     stocks: {},
-    pos: { x: 380, z: -240, heading: Math.PI }, // depan safehouse beach, hadap utara
+    pos: { x: 348, z: -206, heading: Math.PI }, // trotoar barat jalan pantai (avenue 360), terbuka, hadap utara: motel kiri, laut kanan
     wanted: 0,
     playSec: 0,
   };

@@ -12,7 +12,7 @@ const STREETS = [-360, -240, -120, 0, 120, 240, 360];
 const BLOCKS = [-300, -180, -60, 60, 180, 300];
 // Tint vertex nyaris putih: fasad tekstur sudah berwarna, tint gelap/pastel
 // yang menimpa map adalah penyebab gedung terlihat polos & kusam.
-const PASTEL = [0xffffff, 0xf5ead6, 0xeeddc2, 0xe6d3b8, 0xf8f0e0, 0xe2cdb2, 0xffffff, 0xead9c4];
+const PASTEL = [0xffffff, 0xe8dcc4, 0xdcc7a4, 0xd2ba96, 0xeee2cc, 0xcdb28e, 0xffffff, 0xdcc6a2];
 const GLASS = [0xffffff, 0xeef0ea, 0xe4e6de, 0xf2ead8, 0xdfe4e2, 0xffffff]; // tint kantor netral hangat
 const TRAFFIC_ON = [0xe83a2e, 0xe8a83c, 0x3da35d], TRAFFIC_OFF = [0x3a1712, 0x3a2c11, 0x17301e];
 const TRAFFIC_IDX = { red: 0, yellow: 1, green: 2 };
@@ -553,10 +553,10 @@ export class World {
     const v = variant % 6;
     this._bParts[v].push(boxPart(w, h, d, x, 1 + h / 2, z, { color, uvBox: [w, h, d] }));
     this._roofParts.push(boxPart(w + 0.6, 0.7, d + 0.6, x, 1 + h + 0.3, z,
-      { color: [0xd8c4ac, 0xc4ab90, 0xe4d2ba][Math.floor(this.rng() * 3)] }));
+      { color: [0x8a7a68, 0x77685a, 0x9a8a76][Math.floor(this.rng() * 3)] }));
     if (h > 34 && this.rng() < 0.7) // kotak AC / penthouse atap
       this._roofParts.push(boxPart(w * 0.34, 2.6, d * 0.34, x + (this.rng() - 0.5) * w * 0.3,
-        1 + h + 1.9, z + (this.rng() - 0.5) * d * 0.3, { color: 0xd0c2ae }));
+        1 + h + 1.9, z + (this.rng() - 0.5) * d * 0.3, { color: 0x8f8478 }));
     if (h > 62 && this.rng() < 0.55) // antena + lampu merah
       this._roofParts.push(part(new THREE.CylinderGeometry(0.14, 0.3, 11, 5), x, 1 + h + 6, z, { color: 0x555b63 }));
     this._colliderBox(x, z, w, d, 1 + h - 0.6);

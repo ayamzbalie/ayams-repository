@@ -307,11 +307,11 @@ function concreteTexture() {
 // ------------------------------------------------------------
 const BUILDING_STYLES = [
   { base: '#96543e', trim: '#e0cba6', glass: '#2e3a42', cols: 6, rows: 8,  lit: 0.34, brick: true },
-  { base: '#cdbb98', trim: '#8a5f3d', glass: '#37444c', cols: 7, rows: 9,  lit: 0.36, brick: false },
+  { base: '#b0966e', trim: '#8a5f3d', glass: '#37444c', cols: 7, rows: 9,  lit: 0.36, brick: false },
   { base: '#7c5741', trim: '#d8c2a0', glass: '#2c3438', cols: 6, rows: 8,  lit: 0.38, brick: true },
   { base: '#b57a52', trim: '#ecd9b8', glass: '#3a4046', cols: 7, rows: 9,  lit: 0.34, brick: false },
-  { base: '#b3aa99', trim: '#6e6252', glass: '#42525e', cols: 9, rows: 10, lit: 0.32, brick: false },
-  { base: '#d3b183', trim: '#9c4433', glass: '#3d4448', cols: 7, rows: 8,  lit: 0.40, brick: false },
+  { base: '#98907c', trim: '#6e6252', glass: '#42525e', cols: 9, rows: 10, lit: 0.32, brick: false },
+  { base: '#ba8a5c', trim: '#9c4433', glass: '#3d4448', cols: 7, rows: 8,  lit: 0.40, brick: false },
 ];
 
 function buildingPair(style, seed) {

@@ -25,7 +25,7 @@ if (isTouch) document.body.classList.add('touch');
 let save = defaultSave();
 let renderer, scene, camera, sun, hemi, sky, ocean, world, vehicles, entities;
 let weapons, missions, economy, audio, hud, touch;
-let camYaw = Math.PI, camPitch = 0.28, camDist = 7.5, zoomDist = 7.5;
+let camYaw = Math.PI, camPitch = 0.28, camDist = 6.2, zoomDist = 6.2;
 // Siklus hari lambat & mulai pagi cerah biar karakter jelas terlihat.
 // Ikuti config bila sudah masuk akal, selain itu pakai nilai aman ini.
 const DAY_LENGTH_SEC = Math.max(CONFIG.dayLengthSec || 0, 1200);
@@ -59,6 +59,23 @@ function updateClockEl() {
   if (el) el.textContent = text;
 }
 let keys = {}, firing = false, aiming = false, panelOpen = null;
+// Impulse langkah minimum: tap WASD/panah sangat singkat (keydown+keyup
+// di antara dua frame fisika, umum di otomasi QA & tap cepat manusia)
+// tetap menghasilkan langkah terlihat, bukan tombol terasa mati.
+let keyImpulse = { x: 0, z: 0, t: 0 };
+// Normalisasi tombol dari e.code (fisik, bebas layout) dengan fallback e.key.
+function normKey(e) {
+  const code = e.code || '';
+  if (/^Key[A-Z]$/.test(code)) return code.slice(3).toLowerCase();
+  if (/^Digit[0-9]$/.test(code)) return code.slice(5);
+  const map = { ArrowUp:'arrowup', ArrowDown:'arrowdown', ArrowLeft:'arrowleft',
+    ArrowRight:'arrowright', ShiftLeft:'shift', ShiftRight:'shift',
+    Space:' ', Tab:'tab', Escape:'escape' };
+  if (map[code]) return map[code];
+  return (e.key || '').toLowerCase();
+}
+const MOVE_KEYS = { w:[0,1], arrowup:[0,1], s:[0,-1], arrowdown:[0,-1],
+                    a:[-1,0], arrowleft:[-1,0], d:[1,0], arrowright:[1,0] };
 let extraTargets = [], autosaveT = 0, districtT = 0, lastDistrict = '';
 let menuT = 0, recoilKick = 0, shake = 0, started = false;
 const clockEl = () => $('clock');
@@ -253,7 +270,7 @@ function startGame(fresh) {
   ensurePlayerStanding();
   camYaw = entities.player.heading;
   camPitch = 0.28;
-  zoomDist = 7.5;
+  zoomDist = 6.2;
   state.hour = START_HOUR; // pagi cerah: karakter & jalanan jelas terlihat
   updateClockEl();
   $('menu').classList.add('hidden');
@@ -551,9 +568,13 @@ function bindInput() {
       if (e.key === 'Escape') closePanels();
       return; // jangan telan ketikan kode save sebagai input game
     }
-    const k = e.key.toLowerCase();
+    const k = normKey(e);
     keys[k] = true;
-    if ([' ', 'tab', 'arrowup', 'arrowdown'].includes(k)) e.preventDefault();
+    if ([' ', 'tab', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
+    if (!e.repeat && MOVE_KEYS[k] && state.mode === 'playing' && !panelOpen && !(hud && hud.mapOpen)) {
+      keyImpulse.x = MOVE_KEYS[k][0]; keyImpulse.z = MOVE_KEYS[k][1];
+      keyImpulse.t = 0.28; // langkah minimum ~1 m walau tap sekejap
+    }
     if (state.mode === 'menu') return;
     if (k === 'p' || k === 'escape') {
       if (panelOpen) closePanels();
@@ -580,10 +601,11 @@ function bindInput() {
       WEAPON_DEFS.map((w) => ({ name: w.name, owned: !!weapons.owned[w.id] })), weapons.current);
   });
   addEventListener('keyup', (e) => {
-    keys[e.key.toLowerCase()] = false;
-    if (e.key.toLowerCase() === 'tab') hud.hideWeaponWheel();
+    const k = normKey(e);
+    keys[k] = false;
+    if (k === 'tab') hud.hideWeaponWheel();
   });
-  addEventListener('blur', () => { keys = {}; firing = false; aiming = false; });
+  addEventListener('blur', () => { keys = {}; keyImpulse.t = 0; firing = false; aiming = false; });
   // Scroll = zoom kamera (ganti senjata tetap Q/E/angka/Tab).
   addEventListener('wheel', (e) => {
     if (state.mode !== 'playing' || panelOpen || hud.mapOpen) return;
@@ -747,8 +769,12 @@ function step(dt) {
 
   // --- input gabungan PC + sentuh ---
   const ti = touch.input;
-  const fwd = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
-  const side = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+  let fwd = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0);
+  let side = (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+  if (fwd === 0 && side === 0 && keyImpulse.t > 0) {
+    fwd = keyImpulse.z; side = keyImpulse.x;
+  }
+  if (keyImpulse.t > 0) keyImpulse.t = Math.max(0, keyImpulse.t - dt);
   const inputBlocked = !!panelOpen || hud.mapOpen; // lagi di toko/peta: jangan jalan
   const moveZ = inputBlocked ? 0 : clamp(fwd + clamp(-(ti.moveZ || 0), -1, 1), -1, 1);
   const moveX = inputBlocked ? 0 : clamp(side + clamp(ti.moveX || 0, -1, 1), -1, 1);

@@ -952,7 +952,7 @@ export class EntityManager {
     if (Math.abs(diff) > 0.55) speed = Math.min(speed, aggressive ? 13 : 8); // pelan saat belok tajam
     if (brakeDist > 0 && dist < brakeDist) speed = Math.min(speed, Math.max(0, (dist / brakeDist) * targetSpeed));
     const obstacle = this._obstacleAhead(veh, aggressive ? 11 : 16, !aggressive);
-    if (obstacle < 13) speed = Math.min(speed, Math.max(0, (obstacle - 5.5) * 1.15));
+    if (obstacle < 16) speed = Math.min(speed, Math.max(0, (obstacle - 6.5) * 0.95)); // jaga jarak, anti tumpang tindih
     const cur = veh.speed || 0;
     if (cur < speed - 0.4) { c.throttle = clamp(0.35 + (speed - cur) * 0.09, 0, 1); c.brake = 0; }
     else if (cur > speed + 1.2) { c.throttle = 0; c.brake = clamp((cur - speed) * 0.16, 0.15, 1); }
@@ -995,7 +995,12 @@ export class EntityManager {
   // ================= TRAFFIC =================
   _spawnTraffic(initial = false) {
     const pp = this.player.pos;
-    const pt = this._roadPointNear(pp.x, pp.z, initial ? 30 : 70, initial ? 115 : 150);
+    let pt = this._roadPointNear(pp.x, pp.z, initial ? 30 : 70, initial ? 115 : 150);
+    for (let tries = 0; tries < 6; tries++) { // jangan spawn menumpuk kendaraan lain
+      const clear = this.vehicles.vehicles.every((v) => dist2D(v.pos.x, v.pos.z, pt.x, pt.z) > 17);
+      if (clear) break;
+      pt = this._roadPointNear(pp.x, pp.z, initial ? 30 : 70, initial ? 115 : 150);
+    }
     const type = pick(TRAFFIC_TYPES);
     const veh = this.vehicles.spawn(type, pt.x, pt.z, pt.heading, { color: pick(PASTEL) });
     if (!veh) return null;
@@ -1015,7 +1020,12 @@ export class EntityManager {
 
   _recycleTraffic(unit) {
     const pp = this.player.pos;
-    const pt = this._roadPointNear(pp.x, pp.z, 75, 145);
+    let pt = this._roadPointNear(pp.x, pp.z, 75, 145);
+    for (let tries = 0; tries < 6; tries++) {
+      const clear = this.vehicles.vehicles.every((v) => v === unit.veh || dist2D(v.pos.x, v.pos.z, pt.x, pt.z) > 17);
+      if (clear) break;
+      pt = this._roadPointNear(pp.x, pp.z, 75, 145);
+    }
     const veh = unit.veh;
     veh.pos.set(pt.x, this._ground(pt.x, pt.z), pt.z);
     veh.heading = pt.heading;

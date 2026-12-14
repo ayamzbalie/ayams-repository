@@ -1,0 +1,470 @@
+// ============================================================
+// VICE AYAM 3D — config.js
+// Data inti game + util + event bus + state global.
+// Konvensi dunia: X timur, Z selatan, Y atas.
+// Heading: forward = (sin(h), 0, cos(h)), model menghadap +Z lokal.
+// ============================================================
+
+export const CONFIG = {
+  worldHalf: 440,      // pulau utama x/z di [-440, 440]
+  waterLevel: 0,       // permukaan air y=0
+  groundY: 1,          // permukaan tanah/aspal y=1
+  dayLengthSec: 720,   // 1 hari penuh = 12 menit nyata
+  startHour: 17.5,     // mulai jam 17:30, golden hour Miami vibes
+  gravity: 22,
+  playerWalk: 6,
+  playerSprint: 10.5,
+  swimSpeed: 4,
+};
+
+// ------------------------------------------------------------
+// Distrik — pusat + radius untuk deteksi nama area di HUD.
+// ------------------------------------------------------------
+export const DISTRICTS = [
+  { id: 'beach',    name: 'Ocean Beach',        x: 370,  z: 0,    radius: 280 },
+  { id: 'downtown', name: 'Downtown Vice Ayam', x: 0,    z: -240, radius: 230 },
+  { id: 'port',     name: 'Pelabuhan Leonida',  x: 300,  z: 300,  radius: 210 },
+  { id: 'airport',  name: 'Bandara Ayam Intl',  x: -240, z: 300,  radius: 230 },
+  { id: 'starfish', name: 'Starfish Island',    x: 640,  z: -80,  radius: 140 },
+];
+
+// ------------------------------------------------------------
+// Senjata — 6 slot. fireRate = tembakan per detik.
+// damage shotgun = per pellet. spread = radian acak maksimum.
+// ------------------------------------------------------------
+export const WEAPON_DEFS = [
+  {
+    id: 'fists', name: 'Tangan Kosong', slot: 1,
+    damage: 14, fireRate: 2.4, range: 2.3, mag: 0, reloadSec: 0,
+    price: 0, ammoPrice: 0, auto: false, spread: 0, pellets: 1,
+    explosive: false, melee: true,
+  },
+  {
+    id: 'pistol', name: 'Pistol Ayam-9', slot: 2,
+    damage: 19, fireRate: 4.5, range: 95, mag: 12, reloadSec: 1.1,
+    price: 400, ammoPrice: 30, auto: false, spread: 0.012, pellets: 1,
+    explosive: false, melee: false,
+  },
+  {
+    id: 'smg', name: 'SMG Neon', slot: 3,
+    damage: 13, fireRate: 10, range: 78, mag: 32, reloadSec: 1.6,
+    price: 1200, ammoPrice: 60, auto: true, spread: 0.036, pellets: 1,
+    explosive: false, melee: false,
+  },
+  {
+    id: 'shotgun', name: 'Shotgun Kandang', slot: 4,
+    damage: 11, fireRate: 1.15, range: 40, mag: 6, reloadSec: 2.4,
+    price: 900, ammoPrice: 50, auto: false, spread: 0.085, pellets: 8,
+    explosive: false, melee: false,
+  },
+  {
+    id: 'rifle', name: 'Rifle Leonida', slot: 5,
+    damage: 33, fireRate: 7, range: 170, mag: 30, reloadSec: 2.0,
+    price: 2500, ammoPrice: 90, auto: true, spread: 0.010, pellets: 1,
+    explosive: false, melee: false,
+  },
+  {
+    id: 'rpg', name: 'RPG Telur Ledak', slot: 6,
+    damage: 130, fireRate: 0.7, range: 230, mag: 1, reloadSec: 2.8,
+    price: 6000, ammoPrice: 400, auto: false, spread: 0.004, pellets: 1,
+    explosive: true, melee: false,
+  },
+];
+
+// ------------------------------------------------------------
+// Kendaraan — maxSpeed/accel/brake dalam m/s & m/s^2,
+// handling = laju belok dasar (rad/s), grip 0..1.
+// ------------------------------------------------------------
+export const VEHICLE_DEFS = {
+  hypercar: {
+    name: 'Ayam GT-X Hyper', kind: 'car',
+    maxSpeed: 62, accel: 26, brake: 34, handling: 1.9, grip: 0.92,
+    health: 320, color: 0xff2e88, price: 85000,
+  },
+  muscle: {
+    name: 'Vice Muscle V8', kind: 'car',
+    maxSpeed: 48, accel: 20, brake: 28, handling: 1.55, grip: 0.78,
+    health: 420, color: 0xff7b1c, price: 32000,
+  },
+  suv: {
+    name: 'Leonida SUV', kind: 'car',
+    maxSpeed: 38, accel: 15, brake: 26, handling: 1.35, grip: 0.85,
+    health: 560, color: 0x2e6bff, price: 24000,
+  },
+  moto: {
+    name: 'Motor Bebek Turbo', kind: 'moto',
+    maxSpeed: 55, accel: 28, brake: 30, handling: 2.3, grip: 0.80,
+    health: 180, color: 0xffe93c, price: 9000,
+  },
+  police: {
+    name: 'Mobil Polisi Vice', kind: 'car',
+    maxSpeed: 50, accel: 22, brake: 32, handling: 1.8, grip: 0.90,
+    health: 460, color: 0xf2f2f2, price: 0,
+  },
+  swat: {
+    name: 'Truk SWAT', kind: 'car',
+    maxSpeed: 34, accel: 13, brake: 24, handling: 1.15, grip: 0.88,
+    health: 950, color: 0x23272e, price: 0,
+  },
+  taxi: {
+    name: 'Taksi Ayam Kuning', kind: 'car',
+    maxSpeed: 40, accel: 16, brake: 27, handling: 1.6, grip: 0.86,
+    health: 400, color: 0xffc400, price: 12000,
+  },
+  heli: {
+    name: 'Heli Wisata Neon', kind: 'heli',
+    maxSpeed: 55, accel: 18, brake: 16, handling: 1.4, grip: 1.0,
+    health: 520, color: 0x18c8d8, price: 150000,
+  },
+  boat: {
+    name: 'Speedboat Ocean', kind: 'boat',
+    maxSpeed: 30, accel: 12, brake: 10, handling: 1.25, grip: 0.65,
+    health: 420, color: 0xffffff, price: 45000,
+  },
+};
+
+// ------------------------------------------------------------
+// Misi cerita — 8 misi multi-stage, misi terakhir heist bank.
+// Koordinat mengikuti grid jalan & POI di kontrak dunia.
+// Stage type: goto | collect | destroy | race | escape | deliver
+// ------------------------------------------------------------
+export const MISSION_DEFS = [
+  {
+    id: 'welcome', title: 'Selamat Datang di Vice Ayam',
+    desc: 'Baru mendarat di Ocean Beach. Ambil paket titipan bos dan antar ke Klub Neon, jangan sampai lecet.',
+    reward: 500, x: 380, z: -240,
+    stages: [
+      { type: 'goto',    label: 'Jalan-jalan dulu ke Ocean Drive', x: 360, z: -120 },
+      { type: 'collect', label: 'Ambil paket misterius di trotoar', x: 360, z: 0 },
+      { type: 'deliver', label: 'Antar paket ke Klub Malam Neon', x: 240, z: -120, timeLimit: 150 },
+    ],
+  },
+  {
+    id: 'kurir-neon', title: 'Kurir Neon Tengah Malam',
+    desc: 'Klub Neon butuh kiriman dari pelabuhan sebelum fajar. Polisi lagi rajin patroli, hati-hati.',
+    reward: 1200, x: 240, z: -120,
+    stages: [
+      { type: 'goto',    label: 'Pergi ke Pelabuhan Leonida', x: 300, z: 300 },
+      { type: 'collect', label: 'Ambil koper kiriman di antara kontainer', x: 360, z: 240 },
+      { type: 'deliver', label: 'Antar koper ke Dealer Mobil', x: -240, z: -240, timeLimit: 240 },
+      { type: 'goto',    label: 'Balik lapor ke Klub Malam Neon', x: 240, z: -120 },
+    ],
+  },
+  {
+    id: 'balapan-ocean', title: 'Balapan Ocean Drive',
+    desc: 'Pembalap liar nantangin lo sprint sepanjang Ocean Beach. Gas pol, jangan nabrak palem.',
+    reward: 2000, x: 360, z: -360,
+    stages: [
+      { type: 'race', label: 'Checkpoint 1 — Ocean Drive utara', x: 360, z: -240, timeLimit: 45 },
+      { type: 'race', label: 'Checkpoint 2 — depan hotel neon', x: 360, z: -120, timeLimit: 35 },
+      { type: 'race', label: 'Checkpoint 3 — tengah Ocean Beach', x: 360, z: 0, timeLimit: 35 },
+      { type: 'race', label: 'Checkpoint 4 — belok ke avenue 240', x: 240, z: 120, timeLimit: 40 },
+      { type: 'race', label: 'FINISH — gerbang pelabuhan', x: 360, z: 360, timeLimit: 50 },
+    ],
+  },
+  {
+    id: 'bersihkan-pelabuhan', title: 'Bersihkan Pelabuhan',
+    desc: 'Geng kontainer nguasain dermaga. Ledakkan tong-tong bahan bakar mereka dan rebut kembali areanya.',
+    reward: 3500, x: 300, z: 300,
+    stages: [
+      { type: 'goto',    label: 'Masuk ke area kontainer', x: 240, z: 300 },
+      { type: 'destroy', label: 'Hancurkan tong bahan bakar pertama', x: 300, z: 360 },
+      { type: 'destroy', label: 'Hancurkan tong bahan bakar kedua', x: 360, z: 300 },
+      { type: 'destroy', label: 'Hancurkan gudang senjata geng', x: 360, z: 360 },
+      { type: 'collect', label: 'Ambil uang setoran geng', x: 300, z: 240 },
+      { type: 'deliver', label: 'Setor uangnya ke Studio Game', x: 0, z: 120, timeLimit: 200 },
+    ],
+  },
+  {
+    id: 'terbang-malam', title: 'Terbang Malam',
+    desc: 'Klien kaya di Starfish Island mau dijemput pakai heli. Ambil heli di bandara, terbang yang mulus.',
+    reward: 5000, x: -240, z: 330,
+    stages: [
+      { type: 'goto',    label: 'Ambil heli di landasan bandara', x: -300, z: 330 },
+      { type: 'goto',    label: 'Mendarat di helipad downtown', x: -120, z: -300, timeLimit: 240 },
+      { type: 'collect', label: 'Jemput klien VIP di helipad', x: -120, z: -300 },
+      { type: 'deliver', label: 'Antar klien ke vila Starfish Island', x: 640, z: -80, timeLimit: 240 },
+    ],
+  },
+  {
+    id: 'panas', title: 'Kota Lagi Panas',
+    desc: 'Ada yang njebak lo di depan kantor polisi. Bikin kekacauan, lalu kabur dan dinginkan situasi di Pay\'n\'Spray.',
+    reward: 4500, x: 120, z: -240,
+    stages: [
+      { type: 'goto',    label: 'Datang ke depan Kantor Polisi', x: 120, z: -240 },
+      { type: 'destroy', label: 'Hancurkan mobil patroli yang parkir', x: 120, z: -300 },
+      { type: 'escape',  label: 'Kabur! Hilangkan bintang buronan lo', x: -240, z: 120, timeLimit: 300 },
+      { type: 'goto',    label: 'Sembunyi di safehouse downtown', x: -120, z: -120 },
+    ],
+  },
+  {
+    id: 'deal-starfish', title: 'Deal di Starfish',
+    desc: 'Transaksi besar di vila elit Starfish Island. Ambil berliannya, antar ke studio, dan jangan sampai ketahuan polisi.',
+    reward: 8000, x: 640, z: -80,
+    stages: [
+      { type: 'goto',    label: 'Pergi ke vila Starfish Island', x: 640, z: -80 },
+      { type: 'collect', label: 'Ambil koper berlian di tepi kolam', x: 600, z: -140 },
+      { type: 'deliver', label: 'Antar berlian ke Studio Game', x: 0, z: 120, timeLimit: 300 },
+      { type: 'escape',  label: 'Polisi curiga! Dinginkan situasi di Pay\'n\'Spray timur', x: 240, z: 240, timeLimit: 240 },
+    ],
+  },
+  {
+    id: 'heist-bank', title: 'HEIST: Bank Ayam Sentral',
+    desc: 'Puncaknya. Bobol Bank Ayam Sentral di downtown, sikat brankasnya, kabur dari SWAT, dan cuci uangnya di Starfish Island.',
+    reward: 25000, x: 0, z: -360,
+    stages: [
+      { type: 'goto',    label: 'Kumpul di depan Bank Ayam Sentral', x: 0, z: -360 },
+      { type: 'destroy', label: 'Ledakkan pintu brankas bank', x: 0, z: -390 },
+      { type: 'collect', label: 'Sikat semua uang di brankas', x: 0, z: -400, timeLimit: 120 },
+      { type: 'destroy', label: 'Hancurkan barikade SWAT di jalan keluar', x: 0, z: -300 },
+      { type: 'escape',  label: 'KABUR! Hilangkan buronan bintang 5 lo', x: -240, z: 120, timeLimit: 420 },
+      { type: 'deliver', label: 'Antar hasil heist ke vila Starfish Island', x: 640, z: -80, timeLimit: 300 },
+    ],
+  },
+];
+
+// ------------------------------------------------------------
+// Properti (safehouse) yang bisa dibeli.
+// ------------------------------------------------------------
+export const PROPERTIES = [
+  {
+    id: 'safe-beach', name: 'Apartemen Ocean Beach', district: 'Ocean Beach',
+    x: 380, z: -240, price: 8000,
+    desc: 'Balkon menghadap laut, neon hotel di mana-mana. Tempat save + ganti outfit paling santuy.',
+  },
+  {
+    id: 'safe-downtown', name: 'Loft Downtown', district: 'Downtown Vice Ayam',
+    x: -120, z: -120, price: 15000,
+    desc: 'Loft di tengah kota, dekat Ammu-Nation dan helipad. Buat yang mobilitasnya tinggi.',
+  },
+  {
+    id: 'safe-starfish', name: 'Vila Starfish Island', district: 'Starfish Island',
+    x: 640, z: -80, price: 60000,
+    desc: 'Vila elit dengan kolam pribadi di pulau orang kaya. Simbol lo udah jadi raja Vice Ayam.',
+  },
+];
+
+// ------------------------------------------------------------
+// Bisnis — pendapatan pasif per menit permainan.
+// ------------------------------------------------------------
+export const BUSINESSES = [
+  {
+    id: 'klub-neon', name: 'Klub Malam Neon', x: 240, z: -120,
+    price: 20000, incomePerMin: 220,
+    desc: 'Klub paling rame di Vice Ayam. Synthwave tiap malam, cuan ngalir terus.',
+  },
+  {
+    id: 'dealer-mobil', name: 'Dealer Mobil Ayam Motor', x: -240, z: -240,
+    price: 30000, incomePerMin: 340,
+    desc: 'Showroom mobil sport dan muscle. Beli bisnisnya, dapat diskon kendaraan.',
+  },
+  {
+    id: 'studio-game', name: 'Studio Game AyamSoft', x: 0, z: 120,
+    price: 45000, incomePerMin: 520,
+    desc: 'Studio game indie yang lagi viral. Royalti gamenya gede banget, bos.',
+  },
+];
+
+// ------------------------------------------------------------
+// Stunt jumps — posisi ramp + heading arah lompatan.
+// forward = (sin(h), cos(h)): h=0 ke selatan (+Z), h=PI ke utara,
+// h=PI/2 ke timur (+X), h=-PI/2 ke barat (-X).
+// ------------------------------------------------------------
+export const STUNT_JUMPS = [
+  { x: 360,  z: -330, heading: 0 },              // Ocean Drive, lompat ke selatan
+  { x: 360,  z: 330,  heading: Math.PI },        // ujung selatan beach ke utara
+  { x: 415,  z: -120, heading: Math.PI / 2 },    // ramp pantai lompat ke laut timur
+  { x: 415,  z: 120,  heading: Math.PI / 2 },    // ramp pantai kedua
+  { x: 0,    z: -415, heading: 0 },              // downtown utara
+  { x: -360, z: -360, heading: Math.PI / 4 },    // pojok barat laut, diagonal
+  { x: 120,  z: -180, heading: Math.PI },        // dekat kantor polisi
+  { x: -120, z: 0,    heading: Math.PI / 2 },    // tengah kota ke timur
+  { x: 240,  z: 60,   heading: 0 },              // avenue 240 ke selatan
+  { x: 330,  z: 360,  heading: -Math.PI / 2 },   // pelabuhan, lompat antar kontainer
+  { x: 360,  z: 240,  heading: Math.PI },        // gerbang pelabuhan ke utara
+  { x: -420, z: 330,  heading: Math.PI / 2 },    // ujung landasan bandara ke timur
+  { x: -60,  z: 330,  heading: -Math.PI / 2 },   // ujung timur landasan ke barat
+  { x: -300, z: 240,  heading: 0 },              // area hanggar ke selatan
+  { x: 500,  z: -80,  heading: Math.PI / 2 },    // tengah jembatan Starfish ke timur
+];
+
+// ------------------------------------------------------------
+// Golden Ayam — 25 patung ayam emas tersembunyi.
+// y = ketinggian patung (tanah ~2.2, atap lebih tinggi).
+// ------------------------------------------------------------
+export const GOLDEN_AYAM = [
+  { x: 425,  z: -400, y: 2.2 },   // ujung pantai utara
+  { x: 425,  z: 400,  y: 2.2 },   // ujung pantai selatan
+  { x: 380,  z: -240, y: 2.2 },   // depan safehouse beach
+  { x: 395,  z: 60,   y: 3.0 },   // di atas pos penjaga pantai
+  { x: 300,  z: -360, y: 2.2 },   // taman beach utara
+  { x: 0,    z: -300, y: 2.2 },   // depan rumah sakit
+  { x: 120,  z: -240, y: 2.2 },   // depan kantor polisi (berani amat)
+  { x: -120, z: -300, y: 63.2 },  // helipad atap gedung downtown
+  { x: -60,  z: -180, y: 18.0 },  // atap gedung rendah downtown
+  { x: 60,   z: -60,  y: 2.2 },   // plaza tengah kota
+  { x: 120,  z: 0,    y: 2.2 },   // depan Ammu-Nation
+  { x: 240,  z: -120, y: 6.0 },   // atap Klub Malam Neon
+  { x: -240, z: -240, y: 2.2 },   // Dealer Mobil
+  { x: -240, z: 120,  y: 2.2 },   // Pay'n'Spray barat
+  { x: 240,  z: 240,  y: 2.2 },   // Pay'n'Spray timur
+  { x: 0,    z: 120,  y: 8.0 },   // atap Studio Game
+  { x: -180, z: 60,   y: 2.2 },   // gang barat tengah
+  { x: 180,  z: 180,  y: 2.2 },   // perbatasan port
+  { x: 360,  z: 360,  y: 7.5 },   // atas tumpukan kontainer pelabuhan
+  { x: 300,  z: 415,  y: 2.2 },   // ujung dermaga selatan
+  { x: -420, z: 330,  y: 2.2 },   // ujung landasan bandara
+  { x: -300, z: 270,  y: 10.0 },  // atap hanggar bandara
+  { x: -360, z: 415,  y: 2.2 },   // pojok bandara barat daya
+  { x: 500,  z: -80,  y: 4.0 },   // tengah jembatan Starfish
+  { x: 640,  z: -80,  y: 2.2 },   // halaman vila Starfish Island
+];
+
+// ------------------------------------------------------------
+// Titik layanan kota.
+// ------------------------------------------------------------
+export const SHOP_POINTS = {
+  ammu: { x: 120, z: 0 },
+  spray: [
+    { x: -240, z: 120 },
+    { x: 240, z: 240 },
+  ],
+  hospital: { x: 0, z: -300 },
+  policeStation: { x: 120, z: -240 },
+};
+
+export const SAVE_KEY = 'vice-ayam-3d-save-v1';
+
+// Save baru — selalu objek segar, tidak berbagi referensi.
+export function defaultSave() {
+  return {
+    money: 500,
+    health: 100,
+    armor: 0,
+    weapons: {
+      fists:   { owned: true,  ammo: 0 },
+      pistol:  { owned: false, ammo: 0 },
+      smg:     { owned: false, ammo: 0 },
+      shotgun: { owned: false, ammo: 0 },
+      rifle:   { owned: false, ammo: 0 },
+      rpg:     { owned: false, ammo: 0 },
+    },
+    currentWeapon: 'fists',
+    properties: [],
+    businesses: [],
+    missionsDone: [],
+    stuntsDone: [],
+    ayamFound: [],
+    outfit: 0,
+    stocks: {},
+    pos: { x: 380, z: -240, heading: Math.PI }, // depan safehouse beach, hadap utara
+    wanted: 0,
+    playSec: 0,
+  };
+}
+
+// ------------------------------------------------------------
+// Util matematika.
+// ------------------------------------------------------------
+export function clamp(v, a, b) {
+  return v < a ? a : (v > b ? b : v);
+}
+
+export function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+
+export function rand(a, b) {
+  return a + Math.random() * (b - a);
+}
+
+// Bilangan bulat acak inklusif di [a, b].
+export function randInt(a, b) {
+  return Math.floor(rand(a, b + 1));
+}
+
+export function dist2D(ax, az, bx, bz) {
+  const dx = bx - ax;
+  const dz = bz - az;
+  return Math.sqrt(dx * dx + dz * dz);
+}
+
+// Interpolasi sudut lewat jalur terpendek (t 0..1).
+export function angleLerp(a, b, t) {
+  let d = (b - a) % (Math.PI * 2);
+  if (d > Math.PI) d -= Math.PI * 2;
+  if (d < -Math.PI) d += Math.PI * 2;
+  return a + d * t;
+}
+
+// 1234567 -> "$1,234,567" ; negatif -> "-$500"
+export function formatMoney(n) {
+  const neg = n < 0;
+  const s = Math.abs(Math.round(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-$' : '$') + s;
+}
+
+// ------------------------------------------------------------
+// Event bus global antar-modul.
+// Event: 'toast', 'objective', 'wanted', 'explosion', 'gunshot',
+// 'playerDamage', 'playerDead', 'playerBusted', 'money',
+// 'district', 'radio', 'missionDone', 'collectAyam', 'stunt',
+// 'vehicleEnter', 'vehicleExit', 'save', dll.
+// ------------------------------------------------------------
+export class Emitter {
+  constructor() {
+    this._handlers = new Map();
+  }
+
+  on(ev, fn) {
+    if (!this._handlers.has(ev)) this._handlers.set(ev, []);
+    this._handlers.get(ev).push(fn);
+    return fn;
+  }
+
+  off(ev, fn) {
+    const list = this._handlers.get(ev);
+    if (!list) return;
+    const i = list.indexOf(fn);
+    if (i >= 0) list.splice(i, 1);
+    if (list.length === 0) this._handlers.delete(ev);
+  }
+
+  emit(ev, data) {
+    const list = this._handlers.get(ev);
+    if (!list || list.length === 0) return;
+    // Salin daftar supaya handler boleh on/off saat emit berjalan.
+    for (const fn of list.slice()) {
+      try {
+        fn(data);
+      } catch (err) {
+        console.error('[bus] handler error untuk event "' + ev + '":', err);
+      }
+    }
+  }
+}
+
+export const bus = new Emitter();
+
+// ------------------------------------------------------------
+// State global mutable yang dibaca/ditulis semua modul.
+// ------------------------------------------------------------
+export const state = {
+  mode: 'menu',        // 'menu' | 'playing' | 'paused' | 'dead' | 'busted'
+  hour: CONFIG.startHour,
+  money: 500,
+  health: 100,
+  armor: 0,
+  wanted: 0,           // 0..5 bintang
+  wantedHeat: 0,       // akumulasi panas sebelum bintang naik/turun
+  inVehicle: null,     // objek kendaraan atau null
+  weaponIndex: 0,
+  outfit: 0,
+  waypoint: null,      // {x, z} atau null
+  radio: 0,
+  cameraMode: 0,
+  slowmo: 1,           // skala waktu (1 = normal)
+  district: '',
+  objective: '',
+  stats: { kills: 0, stunts: 0, ayam: 0 },
+};

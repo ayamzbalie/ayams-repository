@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12071f">
+<meta name="description" content="VICE AYAM 3D — open world Vice City style: ngebut, misi, radio synthwave, dan ayam emas. Gas, tuan muda!">
+<title>VICE AYAM 3D — Neon City Open World</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<!-- ===== Kanvas 3D di-inject main.js ke body (canvas#game) ===== -->
+
+<!-- ================= LOADING ================= -->
+<div id="loading" class="overlay-screen">
+  <div class="loading-inner">
+    <div class="loading-palm">🌴</div>
+    <h1 class="game-logo"><span class="logo-vice">VICE</span> <span class="logo-ayam">AYAM</span> <span class="logo-3d">3D</span></h1>
+    <p class="loading-tagline">Neon City nungguin lo, bos…</p>
+    <div class="loading-track"><div id="loading-bar"></div></div>
+    <p id="loading-text">Nyiapin kota neon…</p>
+    <p class="loading-tip">Tips: tekan <b>F</b> buat naik kendaraan, <b>R</b> ganti radio, <b>M</b> buka peta.</p>
+  </div>
+</div>
+
+<!-- ================= MENU UTAMA (overlay transparan, kamera sinematik di belakang) ================= -->
+<div id="menu" class="overlay-screen hidden">
+  <div class="menu-vignette"></div>
+  <div class="menu-inner">
+    <p class="menu-eyebrow">★ LEONIDA · EST. 1986 ★</p>
+    <h1 class="game-logo big"><span class="logo-vice">VICE</span> <span class="logo-ayam">AYAM</span> <span class="logo-3d">3D</span></h1>
+    <p class="menu-tagline">Open world neon: ngebut di Ocean Beach, sikat misi,<br>koleksi Ayam Emas, jangan sampai <i>WASTED</i>.</p>
+    <nav class="menu-buttons">
+      <button id="btn-play" class="btn-neon primary" type="button">▶&nbsp; GAS MAIN</button>
+      <button id="btn-continue" class="btn-neon" type="button">↻&nbsp; LANJUTKAN</button>
+      <button id="btn-howto" class="btn-neon" type="button">?&nbsp; CARA MAIN</button>
+    </nav>
+    <div id="howto" class="glass-panel hidden">
+      <h2>Cara Main</h2>
+      <div class="howto-grid">
+        <div><kbd>W A S D</kbd><span>Jalan / nyetir</span></div>
+        <div><kbd>Mouse drag</kbd><span>Putar kamera</span></div>
+        <div><kbd>Klik kiri</kbd><span>Tembak / pukul</span></div>
+        <div><kbd>Klik kanan</kbd><span>Bidik (aim)</span></div>
+        <div><kbd>Shift</kbd><span>Lari / nitro</span></div>
+        <div><kbd>Space</kbd><span>Lompat / rem tangan</span></div>
+        <div><kbd>F</kbd><span>Naik-turun kendaraan / interaksi</span></div>
+        <div><kbd>Q</kbd>/<kbd>E</kbd> · <kbd>1–6</kbd><span>Ganti senjata</span></div>
+        <div><kbd>Tab</kbd> tahan<span>Weapon wheel</span></div>
+        <div><kbd>R</kbd><span>Ganti stasiun radio</span></div>
+        <div><kbd>M</kbd><span>Peta besar (klik = waypoint)</span></div>
+        <div><kbd>C</kbd><span>Mode kamera</span></div>
+        <div><kbd>H</kbd><span>HP / bursa saham</span></div>
+        <div><kbd>P</kbd> / <kbd>Esc</kbd><span>Jeda</span></div>
+      </div>
+      <p class="howto-note">Di HP: joystick kiri buat gerak/nyetir, tombol kanan buat aksi. Sikat misi kuning di peta, kabur dari bintang polisi, dan mampir Pay'n'Spray biar bintang ilang. Selamat bersenang-senang, tuan muda! 🐥</p>
+    </div>
+    <p class="menu-footer">VICE AYAM 3D · prosedural 100% · tanpa aset eksternal · 🐥</p>
+  </div>
+</div>
+
+<!-- ================= HUD ================= -->
+<div id="hud" class="hidden">
+  <!-- Kiri atas: minimap + jam -->
+  <div id="minimap-wrap">
+    <canvas id="minimap" width="440" height="440"></canvas>
+    <div id="clock">17:30</div>
+  </div>
+
+  <!-- Tengah atas: objective -->
+  <div id="objective" class="hidden"></div>
+
+  <!-- Kanan atas: duit, wanted, senjata -->
+  <div id="hud-topright">
+    <div id="money">$500</div>
+    <div id="wanted" aria-label="Level wanted"></div>
+    <div id="weapon-box">
+      <div id="weapon-name">Tangan Kosong</div>
+      <div id="ammo">∞</div>
+    </div>
+  </div>
+
+  <!-- Banner distrik & radio -->
+  <div id="district-banner" class="hidden"></div>
+  <div id="radio-banner" class="hidden"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden"></div>
+
+  <!-- Prompt interaksi -->
+  <div id="interact-prompt" class="hidden"></div>
+
+  <!-- Crosshair -->
+  <div id="crosshair" class="hidden"><span class="ch-dot"></span></div>
+
+  <!-- Dialog ala GTA -->
+  <div id="dialog" class="hidden">
+    <div id="dialog-name">???</div>
+    <div id="dialog-text"></div>
+  </div>
+
+  <!-- Bar health / armor di bawah minimap -->
+  <div id="vitals">
+    <div class="vital-row armor-row"><span class="vital-icon">🛡️</span><div class="vital-track"><div id="armor-bar"></div></div></div>
+    <div class="vital-row"><span class="vital-icon">❤️</span><div class="vital-track"><div id="health-bar"></div></div></div>
+  </div>
+
+  <!-- Speedometer kanan bawah -->
+  <div id="speedo" class="hidden">
+    <span id="speed-value">0</span><span class="speed-unit">km/j</span>
+    <span id="altitude" class="hidden"></span>
+  </div>
+</div>
+
+<!-- ================= PETA BESAR ================= -->
+<div id="bigmap-wrap" class="hidden">
+  <div class="bigmap-frame glass-panel">
+    <div class="bigmap-head">
+      <h2>🗺️ Peta Leonida</h2>
+      <span class="bigmap-hint">Klik peta buat pasang waypoint · klik kanan buat hapus</span>
+      <button id="btn-closemap" class="btn-close" type="button" aria-label="Tutup peta">✕</button>
+    </div>
+    <canvas id="bigmap" width="1300" height="1040"></canvas>
+    <div class="bigmap-legend">
+      <span><i class="dot mission"></i>Misi</span>
+      <span><i class="dot shop"></i>Toko</span>
+      <span><i class="dot spray"></i>Pay'n'Spray</span>
+      <span><i class="dot safe"></i>Safehouse</span>
+      <span><i class="dot police"></i>Polisi</span>
+      <span><i class="dot waypoint"></i>Waypoint</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= WEAPON WHEEL ================= -->
+<div id="weapon-wheel" class="hidden"></div>
+
+<!-- ================= WASTED / BUSTED ================= -->
+<div id="wasted" class="hidden"><span class="wasted-text">WASTED</span><span class="overlay-sub">Lo tumbang di jalanan Leonida…</span></div>
+<div id="busted" class="hidden"><span class="busted-text">BUSTED</span><span class="overlay-sub">Ketangkep polisi, bos. Senjata disita sebagian.</span></div>
+
+<!-- ================= PAUSE ================= -->
+<div id="pause" class="overlay-screen hidden">
+  <div class="glass-panel pause-panel">
+    <h2 class="pause-title">JEDA DULU, BOS</h2>
+    <p class="pause-sub">Vice Ayam nungguin. Santuy aja.</p>
+    <nav class="pause-buttons">
+      <button id="btn-resume" class="btn-neon primary" type="button">▶&nbsp; LANJUT MAIN</button>
+      <button id="btn-save" class="btn-neon" type="button">💾&nbsp; SIMPAN GAME</button>
+      <button id="btn-loadcode" class="btn-neon" type="button">🔑&nbsp; KODE SAVE</button>
+      <button id="btn-mute" class="btn-neon" type="button">🔊&nbsp; SUARA: NYALA</button>
+      <button id="btn-quit-menu" class="btn-neon danger" type="button">✕&nbsp; KELUAR KE MENU</button>
+    </nav>
+    <p class="pause-hint">WASD gerak · F interaksi · R radio · M peta · H bursa saham</p>
+  </div>
+</div>
+
+<!-- ================= SHOP (Ammu-Nation / Pay'n'Spray / properti — isi dirender main.js) ================= -->
+<div id="shop" class="panel-wrap hidden">
+  <div class="glass-panel shop-panel">
+    <div class="panel-head">
+      <h2 id="shop-title">Toko</h2>
+      <button id="btn-closeshop" class="btn-close" type="button" aria-label="Tutup toko">✕</button>
+    </div>
+    <div id="shop-items"></div>
+    <p class="panel-foot">Klik item buat beli. Tekan <kbd>Esc</kbd> buat tutup.</p>
+  </div>
+</div>
+
+<!-- ================= WARDROBE ================= -->
+<div id="wardrobe" class="panel-wrap hidden">
+  <div class="glass-panel shop-panel">
+    <div class="panel-head">
+      <h2>👔 Lemari Outfit</h2>
+      <button id="btn-closewardrobe" class="btn-close" type="button" aria-label="Tutup lemari">✕</button>
+    </div>
+    <div id="wardrobe-items"></div>
+    <p class="panel-foot">Ganti gaya, tetap ayam paling kece se-Leonida.</p>
+  </div>
+</div>
+
+<!-- ================= SAVE CODE ================= -->
+<div id="savecode-wrap" class="panel-wrap hidden">
+  <div class="glass-panel shop-panel">
+    <div class="panel-head">
+      <h2>🔑 Kode Save</h2>
+      <button id="btn-closesavecode" class="btn-close" type="button" aria-label="Tutup kode save">✕</button>
+    </div>
+    <p class="savecode-note">Salin kode ini buat backup progres, atau tempel kode lama lalu tekan Impor.</p>
+    <textarea id="savecode-text" rows="5" spellcheck="false" placeholder="Kode save lo muncul di sini…"></textarea>
+    <div class="savecode-actions">
+      <button id="btn-exportcode" class="btn-neon" type="button">⬆ EKSPOR / SALIN</button>
+      <button id="btn-importcode" class="btn-neon primary" type="button">⬇ IMPOR KODE</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PHONE / BURSA ================= -->
+<div id="phone" class="panel-wrap hidden">
+  <div class="glass-panel phone-panel">
+    <div class="panel-head">
+      <h2>📱 Bursa Leonida</h2>
+      <button id="btn-closephone" class="btn-close" type="button" aria-label="Tutup HP">✕</button>
+    </div>
+    <div id="phone-money"></div>
+    <div id="phone-stocks"></div>
+    <p class="panel-foot">Harga gerak tiap 5 detik. BSJP? Beli sore, jual pagi, bos. 📈</p>
+  </div>
+</div>
+
+<!-- ================= KONTROL SENTUH ================= -->
+<div id="touch-ui" class="hidden">
+  <div id="joy"><div id="joy-knob"></div></div>
+  <div class="touch-cluster touch-top">
+    <button id="t-pause" class="t-btn small" type="button" aria-label="Jeda">⏸</button>
+    <button id="t-map" class="t-btn small" type="button" aria-label="Peta">🗺️</button>
+    <button id="t-camera" class="t-btn small" type="button" aria-label="Kamera">📷</button>
+    <button id="t-radio" class="t-btn small" type="button" aria-label="Radio">📻</button>
+  </div>
+  <div class="touch-cluster touch-actions">
+    <button id="t-weapon" class="t-btn" type="button" aria-label="Ganti senjata">🔫</button>
+    <button id="t-aim" class="t-btn" type="button" aria-label="Bidik">◎</button>
+    <button id="t-fire" class="t-btn big fire" type="button" aria-label="Tembak">●</button>
+    <button id="t-jump" class="t-btn" type="button" aria-label="Lompat">▲</button>
+    <button id="t-sprint" class="t-btn" type="button" aria-label="Lari">»</button>
+    <button id="t-interact" class="t-btn interact" type="button" aria-label="Interaksi">F</button>
+    <button id="t-brake" class="t-btn brake" type="button" aria-label="Rem">■</button>
+    <button id="t-nitro" class="t-btn nitro" type="button" aria-label="Nitro">⚡</button>
+    <button id="t-up" class="t-btn" type="button" aria-label="Naik">⬆</button>
+    <button id="t-down" class="t-btn" type="button" aria-label="Turun">⬇</button>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

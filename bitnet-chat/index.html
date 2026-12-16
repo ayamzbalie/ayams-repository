@@ -16,6 +16,11 @@
     </div>
     <nav id="chatList"></nav>
     <div class="side-foot">
+      <div class="panel-btns">
+        <button class="panel-btn" data-tab="knowledge">📚 Knowledge</button>
+        <button class="panel-btn" data-tab="memory">🧠 Memory</button>
+        <button class="panel-btn" data-tab="settings">⚙️ Pengaturan</button>
+      </div>
       <div id="modelBadge" class="badge">Memeriksa model…</div>
       <p class="side-note">BitNet b1.58 2B4T · jalan lokal di CPU · tanpa limit kuota</p>
     </div>
@@ -24,19 +29,21 @@
   <main id="main">
     <header id="topbar">
       <button id="menuBtn" aria-label="Menu">☰</button>
-      <div class="top-title">AyamBit <span class="top-sub">BitNet 1.58-bit · lokal</span></div>
+      <div class="top-title">AyamBit <span class="top-sub">BitNet 1.58-bit · lokal · RAG + memory</span></div>
       <div id="statusDot" class="dot dot-wait" title="Status model"></div>
     </header>
     <section id="chatArea">
       <div id="welcome">
         <div class="welcome-emoji">🐥</div>
         <h1>Halo, saya AyamBit</h1>
-        <p>AI kecil dari Microsoft BitNet yang jalan 100% lokal di CPU komputer ini.<br>Tanpa internet, tanpa API key, tanpa limit. Tanya apa saja.</p>
+        <p>AI kecil dari Microsoft BitNet yang jalan 100% lokal di CPU komputer ini.<br>
+        Sekarang dilengkapi RAG dokumen, memory jangka panjang, dan kalkulator.<br>
+        Tanpa internet, tanpa API key, tanpa limit. Tanya apa saja.</p>
         <div class="suggestions">
           <button class="sugg">Jelaskan apa itu BitNet dengan bahasa sederhana</button>
-          <button class="sugg">Buatkan fungsi Python untuk cek bilangan prima</button>
-          <button class="sugg">Kasih ide proyek weekend yang seru</button>
-          <button class="sugg">Tulis pantun tentang ayam</button>
+          <button class="sugg">Berapa 1234 × 56?</button>
+          <button class="sugg">Sekarang tanggal berapa dan jam berapa?</button>
+          <button class="sugg">Apa saja fitur AyamBit menurut dokumen knowledge?</button>
         </div>
       </div>
       <div id="messages"></div>
@@ -46,9 +53,79 @@
         <textarea id="input" rows="1" placeholder="Ketik pesan ke AyamBit…"></textarea>
         <button id="sendBtn" aria-label="Kirim">➤</button>
       </div>
-      <p class="disclaimer">AyamBit model kecil kelas 2B dengan context 4K — jawaban bisa keliru. Semua percakapan tersimpan lokal di browser ini.</p>
+      <p class="disclaimer">AyamBit model kecil kelas 2B dengan context 4K — jawaban bisa keliru. Dokumen, memory, dan percakapan tersimpan lokal.</p>
     </footer>
   </main>
+
+  <!-- Panel Knowledge / Memory / Pengaturan -->
+  <div id="panelOverlay"></div>
+  <aside id="panel">
+    <div class="panel-head">
+      <div class="panel-tabs">
+        <button class="ptab" data-tab="knowledge">📚 Knowledge</button>
+        <button class="ptab" data-tab="memory">🧠 Memory</button>
+        <button class="ptab" data-tab="settings">⚙️ Pengaturan</button>
+      </div>
+      <button id="panelClose" aria-label="Tutup panel">✕</button>
+    </div>
+
+    <section class="ptab-body" id="tab-knowledge">
+      <p class="panel-desc">Dokumen di sini jadi bahan jawaban AyamBit (RAG lokal BM25).
+        Tambahkan catatan/materi .md atau .txt, lalu tanyakan isinya di chat.</p>
+      <div id="docList" class="item-list"></div>
+      <label class="fld">Nama dokumen
+        <input id="docName" type="text" placeholder="catatan-saya.md">
+      </label>
+      <label class="fld">Isi dokumen (tempel teks)
+        <textarea id="docContent" rows="6" placeholder="Tulis atau tempel isi dokumen di sini…"></textarea>
+      </label>
+      <div class="row-btns">
+        <button id="docAddBtn" class="primary-btn">＋ Tambah dokumen</button>
+        <label class="ghost-btn">📁 Upload .md/.txt
+          <input id="docFile" type="file" accept=".md,.txt,text/plain,text/markdown" hidden>
+        </label>
+        <button id="reindexBtn" class="ghost-btn">↻ Reindex</button>
+      </div>
+      <p id="docStatus" class="panel-status"></p>
+    </section>
+
+    <section class="ptab-body" id="tab-memory">
+      <p class="panel-desc">Fakta tentang kamu yang AyamBit ingat jangka panjang.
+        Sebagian tercatat otomatis dari chat (mis. “nama saya …”, “saya suka …”).</p>
+      <div id="factList" class="item-list"></div>
+      <label class="fld">Tambah fakta manual
+        <input id="factInput" type="text" placeholder="mis. User kuliah di Undip">
+      </label>
+      <div class="row-btns">
+        <button id="factAddBtn" class="primary-btn">＋ Tambah fakta</button>
+      </div>
+      <p id="factStatus" class="panel-status"></p>
+    </section>
+
+    <section class="ptab-body" id="tab-settings">
+      <p class="panel-desc">Persona dan gaya jawaban AyamBit. Tersimpan lokal dan
+        dipakai di semua chat.</p>
+      <label class="fld">System prompt
+        <textarea id="setSystem" rows="7"></textarea>
+      </label>
+      <label class="fld">Temperature <span id="tempVal" class="fld-val"></span>
+        <input id="setTemp" type="range" min="0" max="2" step="0.05">
+        <small>Rendah = fokus & konsisten, tinggi = kreatif & acak.</small>
+      </label>
+      <label class="fld">Max tokens jawaban <span id="maxVal" class="fld-val"></span>
+        <input id="setMax" type="range" min="32" max="1024" step="32">
+        <small>Makin besar makin panjang jawaban, makin lama menunggu.</small>
+      </label>
+      <label class="fld">Top-p <span id="toppVal" class="fld-val"></span>
+        <input id="setTopp" type="range" min="0.05" max="1" step="0.05">
+      </label>
+      <div class="row-btns">
+        <button id="setSaveBtn" class="primary-btn">💾 Simpan pengaturan</button>
+        <button id="setResetBtn" class="ghost-btn">Reset default</button>
+      </div>
+      <p id="setStatus" class="panel-status"></p>
+    </section>
+  </aside>
 </div>
 <script src="app.js"></script>
 </body>

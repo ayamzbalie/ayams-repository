@@ -18,7 +18,7 @@ function newChat() {
   inputEl.focus();
 }
 function esc(s) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 // Markdown sederhana: blok kode, inline code, bold, heading, list, paragraf
 function md(text) {
@@ -52,6 +52,32 @@ function md(text) {
   if (inOl) html += "</ol>";
   return html;
 }
+// Chip meta: sumber RAG, tool yang dipakai, memory baru
+function metaHtml(meta) {
+  if (!meta) return "";
+  let html = "";
+  if (meta.tools && meta.tools.length)
+    html += meta.tools.map(t => '<span class="chip chip-tool">' + esc(t.label) + "</span>").join("");
+  if (meta.sources && meta.sources.length) {
+    const names = [...new Set(meta.sources.map(s => s.doc))];
+    html += '<button class="chip chip-src" type="button">📚 Memakai ' + meta.sources.length +
+      " sumber: " + esc(names.join(", ")) + "</button>";
+    html += '<div class="src-detail" hidden>' + meta.sources.map(s =>
+      '<div class="src-item"><strong>' + esc(s.doc) + "</strong> (skor " + s.score + ")<br>" +
+      esc(s.snippet) + "…</div>").join("") + "</div>";
+  }
+  if (meta.memory_added && meta.memory_added.length)
+    html += '<span class="chip chip-mem">🧠 Diingat: ' + esc(meta.memory_added.join("; ")) + "</span>";
+  return html ? '<div class="meta-row">' + html + "</div>" : "";
+}
+function bindMeta(container) {
+  container.querySelectorAll(".chip-src").forEach(btn => {
+    btn.onclick = () => {
+      const detail = btn.parentElement.querySelector(".src-detail");
+      if (detail) detail.hidden = !detail.hidden;
+    };
+  });
+}
 function renderList() {
   chatListEl.innerHTML = "";
   for (const c of chats) {
@@ -75,6 +101,7 @@ function bubble(role, html) {
   d.innerHTML = '<div class="avatar">' + (role === "user" ? "🧑" : "🐥") + '</div><div class="bubble"></div>';
   d.querySelector(".bubble").innerHTML = html;
   messagesEl.appendChild(d);
+  bindMeta(d);
   scrollDown();
   return d.querySelector(".bubble");
 }
@@ -85,7 +112,10 @@ function render() {
   messagesEl.innerHTML = "";
   const has = c && c.messages.length;
   welcomeEl.style.display = has ? "none" : "block";
-  if (has) for (const m of c.messages) bubble(m.role, m.role === "user" ? "<p>" + esc(m.content).replace(/\n/g, "<br>") + "</p>" : md(m.content));
+  if (has) for (const m of c.messages)
+    bubble(m.role, m.role === "user"
+      ? "<p>" + esc(m.content).replace(/\n/g, "<br>") + "</p>"
+      : metaHtml(m.meta) + md(m.content));
 }
 async function checkStatus() {
   try {
@@ -118,12 +148,12 @@ async function send(text) {
   inputEl.value = ""; autoGrow();
   busy = true; sendBtn.disabled = true;
   const bub = bubble("assistant", '<span class="typing"><i></i><i></i><i></i></span>');
-  let full = "";
+  let full = "", meta = null;
   try {
     const r = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ messages: c.messages })
+      body: JSON.stringify({ messages: c.messages.map(m => ({ role: m.role, content: m.content })) })
     });
     if (!r.ok || !r.body) throw new Error("Server error " + r.status);
     const reader = r.body.getReader();
@@ -143,21 +173,29 @@ async function send(text) {
         try {
           const j = JSON.parse(data);
           if (j.error) throw new Error(j.error);
+          if (j.meta) {
+            meta = j.meta;
+            bub.innerHTML = metaHtml(meta) + '<span class="typing"><i></i><i></i><i></i></span>';
+            bindMeta(bub);
+          }
           if (j.delta) {
             full += j.delta;
-            bub.innerHTML = md(full) + '<span class="cursor"></span>';
+            bub.innerHTML = metaHtml(meta) + md(full) + '<span class="cursor"></span>';
+            bindMeta(bub);
             scrollDown();
           }
         } catch (e) { if (e.message && !e.message.startsWith("Unexpected")) throw e; }
       }
     }
     if (!full) full = "(model tidak menghasilkan jawaban, coba lagi ya)";
-    bub.innerHTML = md(full);
+    bub.innerHTML = metaHtml(meta) + md(full);
+    bindMeta(bub);
   } catch (e) {
     full = "⚠️ " + e.message;
-    bub.innerHTML = md(full);
+    bub.innerHTML = metaHtml(meta) + md(full);
+    bindMeta(bub);
   }
-  c.messages.push({ role: "assistant", content: full });
+  c.messages.push({ role: "assistant", content: full, meta: meta });
   save(); renderList();
   busy = false; sendBtn.disabled = false;
   inputEl.focus();
@@ -177,6 +215,169 @@ const sidebar = $("#sidebar"), overlay = $("#overlay");
 function closeSidebar() { sidebar.classList.remove("open"); overlay.classList.remove("show"); }
 $("#menuBtn").onclick = () => { sidebar.classList.add("open"); overlay.classList.add("show"); };
 overlay.onclick = closeSidebar;
+
+/* ---------------- Panel Knowledge / Memory / Pengaturan ---------------- */
+const panel = $("#panel"), panelOverlay = $("#panelOverlay");
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || ("Server error " + r.status));
+  return j;
+}
+function openPanel(tab) {
+  panel.classList.add("open");
+  panelOverlay.classList.add("show");
+  document.querySelectorAll(".ptab").forEach(b =>
+    b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll(".ptab-body").forEach(s =>
+    s.style.display = s.id === "tab-" + tab ? "block" : "none");
+  if (tab === "knowledge") loadDocs();
+  if (tab === "memory") loadFacts();
+  if (tab === "settings") loadSettings();
+}
+function closePanel() {
+  panel.classList.remove("open");
+  panelOverlay.classList.remove("show");
+}
+document.querySelectorAll(".panel-btn, .ptab").forEach(b =>
+  b.onclick = () => openPanel(b.dataset.tab));
+$("#panelClose").onclick = closePanel;
+panelOverlay.onclick = closePanel;
+
+/* Knowledge */
+async function loadDocs() {
+  const list = $("#docList");
+  try {
+    const j = await api("/api/knowledge");
+    if (!j.documents.length) {
+      list.innerHTML = '<p class="empty-note">Belum ada dokumen. Tambahkan di bawah.</p>';
+      return;
+    }
+    list.innerHTML = "";
+    for (const d of j.documents) {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      row.innerHTML = '<span class="item-t">📄 <strong></strong><small></small></span>' +
+        '<button class="del" title="Hapus dokumen">✕</button>';
+      row.querySelector("strong").textContent = d.name;
+      row.querySelector("small").textContent = " " + d.chunks + " chunk · " + d.chars + " karakter";
+      row.querySelector(".del").onclick = async () => {
+        await api("/api/knowledge/delete", { name: d.name });
+        $("#docStatus").textContent = "Dokumen " + d.name + " dihapus & indeks diperbarui.";
+        loadDocs();
+      };
+      list.appendChild(row);
+    }
+  } catch (e) { list.innerHTML = '<p class="empty-note">⚠️ ' + esc(e.message) + "</p>"; }
+}
+$("#docAddBtn").onclick = async () => {
+  const name = $("#docName").value.trim() || "dokumen.md";
+  const content = $("#docContent").value;
+  try {
+    const j = await api("/api/knowledge", { name, content });
+    $("#docStatus").textContent = "✅ Tersimpan. Indeks: " + j.documents.length +
+      " dokumen, " + j.chunks + " chunk.";
+    $("#docName").value = ""; $("#docContent").value = "";
+    loadDocs();
+  } catch (e) { $("#docStatus").textContent = "⚠️ " + e.message; }
+};
+$("#docFile").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const content = await file.text();
+    const j = await api("/api/knowledge", { name: file.name, content });
+    $("#docStatus").textContent = "✅ " + file.name + " terupload. Indeks: " +
+      j.documents.length + " dokumen, " + j.chunks + " chunk.";
+    loadDocs();
+  } catch (err) { $("#docStatus").textContent = "⚠️ " + err.message; }
+  e.target.value = "";
+};
+$("#reindexBtn").onclick = async () => {
+  try {
+    const j = await api("/api/knowledge/reindex", {});
+    $("#docStatus").textContent = "↻ Indeks dibangun ulang: " + j.documents.length +
+      " dokumen, " + j.chunks + " chunk.";
+    loadDocs();
+  } catch (e) { $("#docStatus").textContent = "⚠️ " + e.message; }
+};
+
+/* Memory */
+async function loadFacts() {
+  const list = $("#factList");
+  try {
+    const j = await api("/api/memory");
+    if (!j.facts.length) {
+      list.innerHTML = '<p class="empty-note">Belum ada fakta tersimpan.</p>';
+      return;
+    }
+    list.innerHTML = "";
+    for (const f of j.facts) {
+      const row = document.createElement("div");
+      row.className = "item-row";
+      row.innerHTML = '<span class="item-t">🧠 <span></span><small></small></span>' +
+        '<button class="del" title="Hapus fakta">✕</button>';
+      row.querySelector(".item-t span").textContent = f.text;
+      row.querySelector("small").textContent = " (" + (f.source || "manual") + ")";
+      row.querySelector(".del").onclick = async () => {
+        await api("/api/memory/delete", { id: f.id });
+        loadFacts();
+      };
+      list.appendChild(row);
+    }
+  } catch (e) { list.innerHTML = '<p class="empty-note">⚠️ ' + esc(e.message) + "</p>"; }
+}
+$("#factAddBtn").onclick = async () => {
+  const text = $("#factInput").value.trim();
+  if (!text) return;
+  try {
+    await api("/api/memory", { text });
+    $("#factInput").value = "";
+    $("#factStatus").textContent = "✅ Fakta disimpan.";
+    loadFacts();
+  } catch (e) { $("#factStatus").textContent = "⚠️ " + e.message; }
+};
+
+/* Pengaturan */
+const DEFAULT_SYSTEM = "You are AyamBit Pro, an advanced and careful AI assistant running locally on the user's computer. Think step by step, then show only the final answer. Put the main point first, then brief detail, using clean markdown and concrete examples. For simple facts, answer directly and briefly. For complex questions, answer thoroughly. For coding, give complete working code plus a short explanation. If you are unsure, say so honestly and never invent facts. If document context or tool results are given, answer from them, trust their numbers, and name the source. Use the known facts about the user naturally. Always reply in the user's language.";
+function syncSettingLabels() {
+  $("#tempVal").textContent = "= " + $("#setTemp").value;
+  $("#maxVal").textContent = "= " + $("#setMax").value;
+  $("#toppVal").textContent = "= " + $("#setTopp").value;
+}
+["setTemp", "setMax", "setTopp"].forEach(id =>
+  $("#" + id).addEventListener("input", syncSettingLabels));
+async function loadSettings() {
+  try {
+    const s = await api("/api/settings");
+    $("#setSystem").value = s.system_prompt;
+    $("#setTemp").value = s.temperature;
+    $("#setMax").value = s.max_tokens;
+    $("#setTopp").value = s.top_p;
+    syncSettingLabels();
+  } catch (e) { $("#setStatus").textContent = "⚠️ " + e.message; }
+}
+$("#setSaveBtn").onclick = async () => {
+  try {
+    await api("/api/settings", {
+      system_prompt: $("#setSystem").value,
+      temperature: parseFloat($("#setTemp").value),
+      max_tokens: parseInt($("#setMax").value, 10),
+      top_p: parseFloat($("#setTopp").value)
+    });
+    $("#setStatus").textContent = "✅ Pengaturan tersimpan, berlaku di chat berikutnya.";
+  } catch (e) { $("#setStatus").textContent = "⚠️ " + e.message; }
+};
+$("#setResetBtn").onclick = () => {
+  $("#setSystem").value = DEFAULT_SYSTEM;
+  $("#setTemp").value = 0.6; $("#setMax").value = 256; $("#setTopp").value = 0.9;
+  syncSettingLabels();
+  $("#setStatus").textContent = "Default dimuat — klik Simpan untuk menerapkan.";
+};
+
 if (!chats.length) newChat(); else render();
 checkStatus();
 setInterval(checkStatus, 15000);

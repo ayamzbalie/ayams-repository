@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AyamBit — Chat AI Lokal BitNet</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐥</text></svg>">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <div class="logo">🐥 <span>AyamBit</span></div>
+      <button id="newChatBtn" class="new-chat">＋ Chat baru</button>
+    </div>
+    <nav id="chatList"></nav>
+    <div class="side-foot">
+      <div id="modelBadge" class="badge">Memeriksa model…</div>
+      <p class="side-note">BitNet b1.58 2B4T · jalan lokal di CPU · tanpa limit kuota</p>
+    </div>
+  </aside>
+  <div id="overlay"></div>
+  <main id="main">
+    <header id="topbar">
+      <button id="menuBtn" aria-label="Menu">☰</button>
+      <div class="top-title">AyamBit <span class="top-sub">BitNet 1.58-bit · lokal</span></div>
+      <div id="statusDot" class="dot dot-wait" title="Status model"></div>
+    </header>
+    <section id="chatArea">
+      <div id="welcome">
+        <div class="welcome-emoji">🐥</div>
+        <h1>Halo, saya AyamBit</h1>
+        <p>AI kecil dari Microsoft BitNet yang jalan 100% lokal di CPU komputer ini.<br>Tanpa internet, tanpa API key, tanpa limit. Tanya apa saja.</p>
+        <div class="suggestions">
+          <button class="sugg">Jelaskan apa itu BitNet dengan bahasa sederhana</button>
+          <button class="sugg">Buatkan fungsi Python untuk cek bilangan prima</button>
+          <button class="sugg">Kasih ide proyek weekend yang seru</button>
+          <button class="sugg">Tulis pantun tentang ayam</button>
+        </div>
+      </div>
+      <div id="messages"></div>
+    </section>
+    <footer id="composerWrap">
+      <div id="composer">
+        <textarea id="input" rows="1" placeholder="Ketik pesan ke AyamBit…"></textarea>
+        <button id="sendBtn" aria-label="Kirim">➤</button>
+      </div>
+      <p class="disclaimer">AyamBit model kecil kelas 2B dengan context 4K — jawaban bisa keliru. Semua percakapan tersimpan lokal di browser ini.</p>
+    </footer>
+  </main>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

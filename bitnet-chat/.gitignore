@@ -1,0 +1,6 @@
+models/
+*.gguf
+bitnet.cpp/
+build/
+__pycache__/
+.venv/

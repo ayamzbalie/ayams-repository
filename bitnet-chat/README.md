@@ -28,16 +28,16 @@ cd bitnet.cpp
 
 # 2. Siapkan environment Python untuk script setup-nya
 python3 -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -r requirements.txt "huggingface_hub[cli]"
 
-# 3. Download model GGUF + build (script resmi Microsoft)
-python setup_env.py --hf-repo microsoft/bitnet-b1.58-2B-4T-gguf --quant-type i2_s
+# 3. Download model GGUF resmi + build (jalur resmi README BitNet)
+huggingface-cli download microsoft/BitNet-b1.58-2B-4T-gguf --local-dir models/BitNet-b1.58-2B-4T
+python setup_env.py -md models/BitNet-b1.58-2B-4T -q i2_s
 cd ..
 ```
 
-Script `setup_env.py` mengunduh model dari Hugging Face
-(`microsoft/bitnet-b1.58-2B-4T-gguf`, sekitar 1,1 GB (termasuk embedding)) dan membangun binary
-`llama-cli` di `bitnet.cpp/build/bin/`. Server AyamBit otomatis menemukan binary
+Modelnya sekitar 1,2 GB (termasuk embedding) dan binary `llama-cli` hasil
+build ada di `bitnet.cpp/build/bin/`. Server AyamBit otomatis menemukan binary
 dan file `.gguf`-nya. Kalau lokasinya beda, arahkan manual:
 
 ```bash
@@ -45,26 +45,59 @@ AYAMBIT_BIN=/path/ke/llama-cli AYAMBIT_MODEL=/path/ke/model.gguf python3 server.
 ```
 
 Alternatif download model manual: ambil file `.gguf` dari
-https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf lalu taruh di folder
+https://huggingface.co/microsoft/BitNet-b1.58-2B-4T-gguf lalu taruh di folder
 `models/` di sebelah `server.py`.
+
+## Deploy ke Hugging Face Spaces
+
+Sudah disiapkan: `Dockerfile` (build bitnet.cpp + download model saat image
+dibuat, server jalan di `0.0.0.0:7860`) dan `README.huggingface.md`
+(frontmatter Spaces: `sdk: docker`, `app_port: 7860`).
+
+1. Buat akun Hugging Face, lalu Space baru dengan SDK **Docker**.
+2. Upload isi folder ini ke repo Space, dengan `README.huggingface.md`
+   diganti nama jadi `README.md` di repo Space.
+3. Tunggu build selesai (download model + compile, lumayan lama), lalu buka
+   `https://<username>-<nama-space>.hf.space`.
+
+Catatan: Space gratis tidur kalau lama tidak dibuka, dan file state
+(`memory.json`, `settings.json`, knowledge tambahan) tidak persisten antar
+restart. Vercel tidak cocok untuk ini (serverless, batas ukuran/waktu fungsi).
+
+## Mode admin
+
+User biasa hanya melihat chat. Panel Knowledge/Memory/Pengaturan khusus
+admin: buka `http://localhost:8765/?admin=1`.
+
+Untuk deploy publik, pasang token agar endpoint admin
+(`/api/knowledge`, `/api/memory`, `/api/settings`) terkunci:
+
+```bash
+AYAMBIT_ADMIN_TOKEN=token-rahasia-kamu python3 server.py
+```
+
+UI akan meminta token itu sekali (disimpan di sessionStorage browser) dan
+mengirimnya sebagai header `X-Admin-Token`; request tanpa token yang cocok
+ditolak 403. Tanpa env token, mode admin bebas — cocok untuk lokal sendiri,
+jangan dipakai di server publik. Endpoint chat/status selalu publik.
 
 ## Fitur
 
 - UI chat dark mode ala ChatGPT (orisinal): sidebar riwayat, bubble chat,
   markdown + blok kode, indikator mengetik, jawaban streaming
 - **RAG lokal**: dokumen `.md`/`.txt` di folder `knowledge/` (atau tambah lewat
-  panel 📚 Knowledge: tempel teks / upload file) diindeks dengan **BM25 murni
+  panel admin Knowledge: tempel teks / upload file) diindeks dengan **BM25 murni
   Python**; chunk paling relevan disuntikkan ke prompt dan jawaban menampilkan
-  chip "📚 Memakai N sumber" yang bisa diklik untuk melihat kutipannya
+  chip "Memakai N sumber" yang bisa diklik untuk melihat kutipannya
 - **Memory jangka panjang**: fakta tentang user tersimpan di `memory.json` dan
   disuntikkan ke system prompt. Sebagian tercatat otomatis dari chat
   ("nama saya …", "saya suka …", "tolong ingat …"), sisanya bisa ditambah/hapus
-  manual di panel 🧠 Memory
+  manual di panel admin Memory
 - **System prompt "AyamBit Pro"**: persona bawaan yang menyugesti model berperilaku
   seperti model pro — berpikir langkah demi langkah, inti dulu baru detail, contoh
   konkret, jujur saat tidak tahu, kode lengkap + penjelasan, fakta dijawab langsung.
   Prompt-nya Bahasa Inggris (model lebih nurut) tapi menginstruksikan menjawab dalam
-  bahasa user. Bisa diedit/reset di panel ⚙️ Pengaturan. Jujur saja: ini sugesti
+  bahasa user. Bisa diedit/reset di panel admin Pengaturan. Jujur saja: ini sugesti
   prompt, **bukan** mengubah kemampuan dasar model 2B-nya
 - **Pengaturan generasi** dari UI: temperature, max tokens, top-p (tersimpan di
   `settings.json`, diteruskan ke llama-cli)
@@ -105,3 +138,5 @@ https://huggingface.co/microsoft/bitnet-b1.58-2B-4T-gguf lalu taruh di folder
 | `memory.json`, `settings.json` | Memory & pengaturan user (tidak ikut repo) |
 | `bitnet.cpp/` | Kode inference Microsoft (hasil clone, tidak ikut repo) |
 | `models/*.gguf` | Bobot model (download sendiri, tidak ikut repo) |
+| `Dockerfile`, `.dockerignore` | Paket deploy Hugging Face Spaces (port 7860) |
+| `README.huggingface.md` | README khusus repo Space (frontmatter Docker) |

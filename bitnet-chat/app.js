@@ -124,7 +124,7 @@ async function checkStatus() {
     const r = await fetch("/api/status");
     const s = await r.json();
     if (s.ready) {
-      badgeEl.textContent = "Model siap — lokal";
+      badgeEl.textContent = "Model siap";
       badgeEl.className = "badge ok";
       dotEl.className = "dot dot-ok";
     } else {
@@ -134,7 +134,7 @@ async function checkStatus() {
       badgeEl.title = s.detail || "";
     }
   } catch (e) {
-    badgeEl.textContent = "Server tidak terhubung";
+    badgeEl.textContent = "Tidak terhubung";
     badgeEl.className = "badge err";
     dotEl.className = "dot dot-err";
   }
@@ -218,18 +218,33 @@ function closeSidebar() { sidebar.classList.remove("open"); overlay.classList.re
 $("#menuBtn").onclick = () => { sidebar.classList.add("open"); overlay.classList.add("show"); };
 overlay.onclick = closeSidebar;
 
-/* ---------------- Panel Knowledge / Memory / Pengaturan ---------------- */
+/* ---------------- Mode admin (?admin=1) ----------------
+   Panel Knowledge/Memory/Pengaturan hanya untuk admin: tidak tampil
+   untuk user biasa. Bila server memasang AYAMBIT_ADMIN_TOKEN, token
+   diminta sekali lalu dikirim sebagai header X-Admin-Token. */
+const ADMIN = new URLSearchParams(location.search).get("admin") === "1";
+if (ADMIN) document.querySelectorAll(".admin-only").forEach(el => el.hidden = false);
 const panel = $("#panel"), panelOverlay = $("#panelOverlay");
-async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
+async function api(path, body, retry) {
+  const headers = { "Content-Type": "application/json" };
+  const token = sessionStorage.getItem("ayambit_admin_token");
+  if (token) headers["X-Admin-Token"] = token;
+  const r = await fetch(path, body === undefined
+    ? { headers }
+    : { method: "POST", headers, body: JSON.stringify(body) });
   const j = await r.json();
+  if (r.status === 403 && !retry) {
+    const entered = prompt("Token admin:");
+    if (entered) {
+      sessionStorage.setItem("ayambit_admin_token", entered);
+      return api(path, body, true);
+    }
+  }
   if (!r.ok) throw new Error(j.error || ("Server error " + r.status));
   return j;
 }
 function openPanel(tab) {
+  if (!ADMIN) return;
   panel.classList.add("open");
   panelOverlay.classList.add("show");
   document.querySelectorAll(".ptab").forEach(b =>
@@ -255,7 +270,7 @@ async function loadDocs() {
   try {
     const j = await api("/api/knowledge");
     if (!j.documents.length) {
-      list.innerHTML = '<p class="empty-note">Belum ada dokumen. Tambahkan di bawah.</p>';
+      list.innerHTML = '<p class="empty-note">Belum ada dokumen.</p>';
       return;
     }
     list.innerHTML = "";
@@ -268,7 +283,7 @@ async function loadDocs() {
       row.querySelector("small").textContent = d.chunks + " chunk · " + d.chars + " karakter";
       row.querySelector(".del").onclick = async () => {
         await api("/api/knowledge/delete", { name: d.name });
-        $("#docStatus").textContent = "Dokumen " + d.name + " dihapus & indeks diperbarui.";
+        $("#docStatus").textContent = "Dokumen dihapus.";
         loadDocs();
       };
       list.appendChild(row);
@@ -280,8 +295,7 @@ $("#docAddBtn").onclick = async () => {
   const content = $("#docContent").value;
   try {
     const j = await api("/api/knowledge", { name, content });
-    $("#docStatus").textContent = "Tersimpan. Indeks: " + j.documents.length +
-      " dokumen, " + j.chunks + " chunk.";
+    $("#docStatus").textContent = "Tersimpan (" + j.chunks + " chunk).";
     $("#docName").value = ""; $("#docContent").value = "";
     loadDocs();
   } catch (e) { $("#docStatus").textContent = "Error: " + e.message; }
@@ -292,8 +306,7 @@ $("#docFile").onchange = async (e) => {
   try {
     const content = await file.text();
     const j = await api("/api/knowledge", { name: file.name, content });
-    $("#docStatus").textContent = "" + file.name + " terupload. Indeks: " +
-      j.documents.length + " dokumen, " + j.chunks + " chunk.";
+    $("#docStatus").textContent = file.name + " tersimpan (" + j.chunks + " chunk).";
     loadDocs();
   } catch (err) { $("#docStatus").textContent = "Error: " + err.message; }
   e.target.value = "";
@@ -301,8 +314,7 @@ $("#docFile").onchange = async (e) => {
 $("#reindexBtn").onclick = async () => {
   try {
     const j = await api("/api/knowledge/reindex", {});
-    $("#docStatus").textContent = "Indeks dibangun ulang: " + j.documents.length +
-      " dokumen, " + j.chunks + " chunk.";
+    $("#docStatus").textContent = "Indeks diperbarui (" + j.chunks + " chunk).";
     loadDocs();
   } catch (e) { $("#docStatus").textContent = "Error: " + e.message; }
 };
@@ -338,7 +350,7 @@ $("#factAddBtn").onclick = async () => {
   try {
     await api("/api/memory", { text });
     $("#factInput").value = "";
-    $("#factStatus").textContent = "Fakta disimpan.";
+    $("#factStatus").textContent = "Tersimpan.";
     loadFacts();
   } catch (e) { $("#factStatus").textContent = "Error: " + e.message; }
 };
@@ -370,14 +382,14 @@ $("#setSaveBtn").onclick = async () => {
       max_tokens: parseInt($("#setMax").value, 10),
       top_p: parseFloat($("#setTopp").value)
     });
-    $("#setStatus").textContent = "Pengaturan tersimpan, berlaku di chat berikutnya.";
+    $("#setStatus").textContent = "Tersimpan.";
   } catch (e) { $("#setStatus").textContent = "Error: " + e.message; }
 };
 $("#setResetBtn").onclick = () => {
   $("#setSystem").value = DEFAULT_SYSTEM;
   $("#setTemp").value = 0.6; $("#setMax").value = 256; $("#setTopp").value = 0.9;
   syncSettingLabels();
-  $("#setStatus").textContent = "Default dimuat — klik Simpan untuk menerapkan.";
+  $("#setStatus").textContent = "Default dimuat, klik Simpan.";
 };
 
 document.addEventListener("keydown", (e) => {

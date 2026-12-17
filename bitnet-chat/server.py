@@ -15,12 +15,18 @@ Jalankan:  python3 server.py
 Lalu buka: http://localhost:8765
 
 Konfigurasi lewat environment variable (opsional):
-  AYAMBIT_PORT   port server (default 8765)
+  AYAMBIT_HOST   alamat bind server (default 127.0.0.1; hosting pakai 0.0.0.0)
+  AYAMBIT_PORT   port server (default 8765, atau PORT dari hosting)
   AYAMBIT_BIN    path binary inference bitnet.cpp (llama-cli)
   AYAMBIT_MODEL  path file model .gguf
   AYAMBIT_THREADS jumlah thread CPU (default: semua core, maks 8)
+  AYAMBIT_ADMIN_TOKEN token untuk endpoint admin (knowledge/memory/settings).
+                 Bila diset, request admin wajib header X-Admin-Token yang cocok;
+                 bila kosong, admin bebas (pemakaian lokal sendiri).
+                 Endpoint chat/status selalu publik. UI admin dibuka via ?admin=1.
 """
 import ast
+import hmac
 import json
 import math
 import os
@@ -36,8 +42,11 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
 ROOT = Path(__file__).resolve().parent
-PORT = int(os.environ.get("AYAMBIT_PORT", "8765"))
+HOST = os.environ.get("AYAMBIT_HOST", "127.0.0.1")
+PORT = int(os.environ.get("AYAMBIT_PORT") or os.environ.get("PORT", "8765"))
 THREADS = os.environ.get("AYAMBIT_THREADS", str(min(8, os.cpu_count() or 4)))
+ADMIN_TOKEN = os.environ.get("AYAMBIT_ADMIN_TOKEN", "")
+ADMIN_PATHS = ("/api/knowledge", "/api/memory", "/api/settings")
 CTX = 4096
 LOCK = threading.Lock()        # satu inference dalam satu waktu (CPU)
 STATE_LOCK = threading.Lock()  # jaga file state (settings/memory/indeks)
@@ -56,6 +65,7 @@ BIN_CANDIDATES = [
 MODEL_CANDIDATES = [
     os.environ.get("AYAMBIT_MODEL", ""),
     str(ROOT / "models" / "ggml-model-i2_s.gguf"),
+    str(ROOT / "models" / "BitNet-b1.58-2B-4T" / "ggml-model-i2_s.gguf"),
     str(ROOT / "models" / "bitnet-b1.58-2B-4T.gguf"),
     str(ROOT / "model.gguf"),
 ]
@@ -314,7 +324,7 @@ def try_calculator(text):
     if isinstance(val, float):
         val = int(val) if val == int(val) and abs(val) < 1e15 else round(val, 6)
     pretty = expr.replace("**", "^").replace("*", " × ").replace("/", " ÷ ")
-    return {"tool": "kalkulator", "label": f"🔧 Kalkulator: {pretty} = {val}",
+    return {"tool": "kalkulator", "label": f"Kalkulator: {pretty} = {val}",
             "result": f"{pretty} = {val}"}
 
 
@@ -332,7 +342,7 @@ def try_datetime(text):
     now = datetime.now()
     label = (f"{HARI[now.weekday()]}, {now.day} {BULAN[now.month - 1]} "
              f"{now.year}, pukul {now:%H:%M} waktu lokal")
-    return {"tool": "waktu", "label": f"🕐 Waktu sekarang: {label}",
+    return {"tool": "waktu", "label": f"Waktu sekarang: {label}",
             "result": label}
 
 
@@ -531,12 +541,27 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def is_admin(self):
+        """Admin lolos bila token env kosong (lokal) atau header cocok."""
+        if not ADMIN_TOKEN:
+            return True
+        given = self.headers.get("X-Admin-Token", "")
+        return hmac.compare_digest(given, ADMIN_TOKEN)
+
+    def admin_denied(self, path):
+        if path.startswith(ADMIN_PATHS) and not self.is_admin():
+            self.send_json({"error": "khusus admin"}, 403)
+            return True
+        return False
+
     def read_json(self):
         length = int(self.headers.get("Content-Length", "0"))
         return json.loads(self.rfile.read(length) or b"{}")
 
     def do_GET(self):
         path = urlparse(self.path).path
+        if self.admin_denied(path):
+            return
         if path == "/api/status":
             return self.send_json(status())
         if path == "/api/settings":
@@ -565,6 +590,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         path = urlparse(self.path).path
+        if self.admin_denied(path):
+            return
         try:
             data = self.read_json()
         except Exception as e:
@@ -658,8 +685,8 @@ class Handler(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     info = RAG.rebuild()
     s = status()
-    print(f"AyamBit jalan di http://localhost:{PORT}")
-    print("Status model:", "SIAP" if s["ready"] else "BELUM SIAP — " + s["detail"])
+    print(f"AyamBit jalan di http://{HOST}:{PORT}", flush=True)
+    print("Status model:", "SIAP" if s["ready"] else "BELUM SIAP — " + s["detail"], flush=True)
     print(f"Knowledge: {info['documents']} dokumen, {info['chunks']} chunk "
-          f"| Memory: {len(get_memory())} fakta")
-    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+          f"| Memory: {len(get_memory())} fakta", flush=True)
+    ThreadingHTTPServer((HOST, PORT), Handler).serve_forever()

@@ -39,7 +39,7 @@ function md(text) {
     const h = line.match(/^(#{1,3})\s+(.*)/);
     const ul = line.match(/^\s*[-*]\s+(.*)/);
     const ol = line.match(/^\s*\d+[.)]\s+(.*)/);
-    if (h) { if (inUl) { html += "</ul>"; inUl = false; } if (inOl) { html += "</ol>"; inOl = false; } html += "<p><strong>" + inline(h[2]) + "</strong></p>"; }
+    if (h) { if (inUl) { html += "</ul>"; inUl = false; } if (inOl) { html += "</ol>"; inOl = false; } html += "<h3>" + inline(h[2]) + "</h3>"; }
     else if (ul) { if (inOl) { html += "</ol>"; inOl = false; } if (!inUl) { html += "<ul>"; inUl = true; } html += "<li>" + inline(ul[1]) + "</li>"; }
     else if (ol) { if (inUl) { html += "</ul>"; inUl = false; } if (!inOl) { html += "<ol>"; inOl = true; } html += "<li>" + inline(ol[1]) + "</li>"; }
     else {
@@ -60,14 +60,14 @@ function metaHtml(meta) {
     html += meta.tools.map(t => '<span class="chip chip-tool">' + esc(t.label) + "</span>").join("");
   if (meta.sources && meta.sources.length) {
     const names = [...new Set(meta.sources.map(s => s.doc))];
-    html += '<button class="chip chip-src" type="button">📚 Memakai ' + meta.sources.length +
+    html += '<button class="chip chip-src" type="button">Sumber · Memakai ' + meta.sources.length +
       " sumber: " + esc(names.join(", ")) + "</button>";
     html += '<div class="src-detail" hidden>' + meta.sources.map(s =>
       '<div class="src-item"><strong>' + esc(s.doc) + "</strong> (skor " + s.score + ")<br>" +
       esc(s.snippet) + "…</div>").join("") + "</div>";
   }
   if (meta.memory_added && meta.memory_added.length)
-    html += '<span class="chip chip-mem">🧠 Diingat: ' + esc(meta.memory_added.join("; ")) + "</span>";
+    html += '<span class="chip chip-mem">Diingat: ' + esc(meta.memory_added.join("; ")) + "</span>";
   return html ? '<div class="meta-row">' + html + "</div>" : "";
 }
 function bindMeta(container) {
@@ -98,7 +98,10 @@ function renderList() {
 function bubble(role, html) {
   const d = document.createElement("div");
   d.className = "msg " + role;
-  d.innerHTML = '<div class="avatar">' + (role === "user" ? "🧑" : "🐥") + '</div><div class="bubble"></div>';
+  const avatarSvg = role === "user"
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>'
+    : '<svg viewBox="0 0 64 64" fill="none"><circle cx="30" cy="35" r="18" fill="currentColor"/><path d="M44 34l11 4.5L44 43z" fill="#e07b24"/><circle cx="36" cy="30" r="3.2" fill="#1a1712"/><path d="M24 19c.8-5.4 5.6-8 9.4-6-3 .9-4.4 3.2-4.4 6.4z" fill="currentColor"/></svg>';
+  d.innerHTML = '<div class="avatar" aria-hidden="true">' + avatarSvg + '</div><div class="bubble"></div>';
   d.querySelector(".bubble").innerHTML = html;
   messagesEl.appendChild(d);
   bindMeta(d);
@@ -210,7 +213,7 @@ inputEl.addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(inputEl.value); }
 });
 $("#newChatBtn").onclick = () => { newChat(); closeSidebar(); };
-document.querySelectorAll(".sugg").forEach(b => b.onclick = () => send(b.textContent));
+document.querySelectorAll(".sugg").forEach(b => b.onclick = () => send(b.dataset.prompt || b.textContent));
 const sidebar = $("#sidebar"), overlay = $("#overlay");
 function closeSidebar() { sidebar.classList.remove("open"); overlay.classList.remove("show"); }
 $("#menuBtn").onclick = () => { sidebar.classList.add("open"); overlay.classList.add("show"); };
@@ -260,10 +263,10 @@ async function loadDocs() {
     for (const d of j.documents) {
       const row = document.createElement("div");
       row.className = "item-row";
-      row.innerHTML = '<span class="item-t">📄 <strong></strong><small></small></span>' +
+      row.innerHTML = '<span class="item-t"><strong></strong><small></small></span>' +
         '<button class="del" title="Hapus dokumen">✕</button>';
       row.querySelector("strong").textContent = d.name;
-      row.querySelector("small").textContent = " " + d.chunks + " chunk · " + d.chars + " karakter";
+      row.querySelector("small").textContent = d.chunks + " chunk · " + d.chars + " karakter";
       row.querySelector(".del").onclick = async () => {
         await api("/api/knowledge/delete", { name: d.name });
         $("#docStatus").textContent = "Dokumen " + d.name + " dihapus & indeks diperbarui.";
@@ -318,10 +321,10 @@ async function loadFacts() {
     for (const f of j.facts) {
       const row = document.createElement("div");
       row.className = "item-row";
-      row.innerHTML = '<span class="item-t">🧠 <span></span><small></small></span>' +
+      row.innerHTML = '<span class="item-t"><span></span><small></small></span>' +
         '<button class="del" title="Hapus fakta">✕</button>';
       row.querySelector(".item-t span").textContent = f.text;
-      row.querySelector("small").textContent = " (" + (f.source || "manual") + ")";
+      row.querySelector("small").textContent = "Sumber: " + (f.source || "manual");
       row.querySelector(".del").onclick = async () => {
         await api("/api/memory/delete", { id: f.id });
         loadFacts();
@@ -377,6 +380,13 @@ $("#setResetBtn").onclick = () => {
   syncSettingLabels();
   $("#setStatus").textContent = "Default dimuat — klik Simpan untuk menerapkan.";
 };
+
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault(); newChat(); closeSidebar();
+  }
+  if (e.key === "Escape") { closePanel(); closeSidebar(); }
+});
 
 if (!chats.length) newChat(); else render();
 checkStatus();

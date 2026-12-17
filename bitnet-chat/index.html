@@ -2,74 +2,122 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
 <title>AyamBit — Chat AI Lokal BitNet</title>
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐥</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a1712'/%3E%3Ccircle cx='32' cy='34' r='17' fill='%23f5b921'/%3E%3Cpath d='M45 34l10 4-10 4z' fill='%23e07b24'/%3E%3Ccircle cx='37' cy='29' r='3' fill='%231a1712'/%3E%3Cpath d='M26 18c1-5 6-7 9-5-3 1-4 3-4 6z' fill='%23f5b921'/%3E%3C/svg%3E">
 </head>
 <body>
 <div id="app">
-  <aside id="sidebar">
+  <aside id="sidebar" aria-label="Riwayat chat">
     <div class="side-head">
-      <div class="logo">🐥 <span>AyamBit</span></div>
-      <button id="newChatBtn" class="new-chat">＋ Chat baru</button>
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none"><circle cx="30" cy="35" r="18" fill="currentColor"/><path d="M44 34l11 4.5L44 43z" fill="#e07b24"/><circle cx="36" cy="30" r="3.2" fill="#1a1712"/><path d="M24 19c.8-5.4 5.6-8 9.4-6-3 .9-4.4 3.2-4.4 6.4z" fill="currentColor"/></svg>
+        </span>
+        <span class="brand-text">
+          <span class="logo">AyamBit</span>
+          <span class="brand-sub">BitNet lokal · tanpa limit</span>
+        </span>
+      </div>
+      <button id="newChatBtn" class="new-chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        Chat baru
+        <kbd>Ctrl K</kbd>
+      </button>
     </div>
+    <p class="side-label">Riwayat</p>
     <nav id="chatList"></nav>
     <div class="side-foot">
       <div class="panel-btns">
-        <button class="panel-btn" data-tab="knowledge">📚 Knowledge</button>
-        <button class="panel-btn" data-tab="memory">🧠 Memory</button>
-        <button class="panel-btn" data-tab="settings">⚙️ Pengaturan</button>
+        <button class="panel-btn" data-tab="knowledge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
+          Knowledge
+        </button>
+        <button class="panel-btn" data-tab="memory">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3.5 3.5 0 0 0 7.5 18 3 3 0 0 0 12 20V6a3 3 0 0 0-3-3z"/><path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2A3.5 3.5 0 0 1 16.5 18 3 3 0 0 1 12 20"/></svg>
+          Memory
+        </button>
+        <button class="panel-btn" data-tab="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.2"/><circle cx="9" cy="17" r="2.2"/></svg>
+          Pengaturan
+        </button>
       </div>
       <div id="modelBadge" class="badge">Memeriksa model…</div>
       <p class="side-note">BitNet b1.58 2B4T · jalan lokal di CPU · tanpa limit kuota</p>
     </div>
   </aside>
   <div id="overlay"></div>
+
   <main id="main">
     <header id="topbar">
-      <button id="menuBtn" aria-label="Menu">☰</button>
+      <button id="menuBtn" aria-label="Buka menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
       <div class="top-title">AyamBit <span class="top-sub">BitNet 1.58-bit · lokal · RAG + memory</span></div>
       <div id="statusDot" class="dot dot-wait" title="Status model"></div>
     </header>
+
     <section id="chatArea">
       <div id="welcome">
-        <div class="welcome-emoji">🐥</div>
+        <div class="welcome-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none"><circle cx="30" cy="35" r="18" fill="currentColor"/><path d="M44 34l11 4.5L44 43z" fill="#e07b24"/><circle cx="36" cy="30" r="3.2" fill="#1a1712"/><path d="M24 19c.8-5.4 5.6-8 9.4-6-3 .9-4.4 3.2-4.4 6.4z" fill="currentColor"/></svg>
+        </div>
         <h1>Halo, saya AyamBit</h1>
-        <p>AI kecil dari Microsoft BitNet yang jalan 100% lokal di CPU komputer ini.<br>
-        Sekarang dilengkapi RAG dokumen, memory jangka panjang, dan kalkulator.<br>
-        Tanpa internet, tanpa API key, tanpa limit. Tanya apa saja.</p>
+        <p class="welcome-lead">AI kecil dari Microsoft BitNet yang jalan 100% lokal di CPU komputer ini — dilengkapi RAG dokumen, memory jangka panjang, dan kalkulator.</p>
+        <div class="welcome-points">
+          <span>Tanpa internet</span><i></i><span>Tanpa API key</span><i></i><span>Tanpa limit</span>
+        </div>
         <div class="suggestions">
-          <button class="sugg">Jelaskan apa itu BitNet dengan bahasa sederhana</button>
-          <button class="sugg">Berapa 1234 × 56?</button>
-          <button class="sugg">Sekarang tanggal berapa dan jam berapa?</button>
-          <button class="sugg">Apa saja fitur AyamBit menurut dokumen knowledge?</button>
+          <button class="sugg" data-prompt="Jelaskan apa itu BitNet dengan bahasa sederhana">
+            <span class="sugg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg></span>
+            <span class="sugg-text"><strong>Kenalan dengan BitNet</strong><small>Jelaskan apa itu BitNet dengan bahasa sederhana</small></span>
+          </button>
+          <button class="sugg" data-prompt="Berapa 1234 × 56?">
+            <span class="sugg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg></span>
+            <span class="sugg-text"><strong>Coba kalkulatornya</strong><small>Berapa 1234 × 56?</small></span>
+          </button>
+          <button class="sugg" data-prompt="Sekarang tanggal berapa dan jam berapa?">
+            <span class="sugg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span>
+            <span class="sugg-text"><strong>Tanya waktu</strong><small>Sekarang tanggal berapa dan jam berapa?</small></span>
+          </button>
+          <button class="sugg" data-prompt="Apa saja fitur AyamBit menurut dokumen knowledge?">
+            <span class="sugg-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+            <span class="sugg-text"><strong>Jelajahi dokumen</strong><small>Apa saja fitur AyamBit menurut dokumen knowledge?</small></span>
+          </button>
         </div>
       </div>
       <div id="messages"></div>
     </section>
+
     <footer id="composerWrap">
       <div id="composer">
-        <textarea id="input" rows="1" placeholder="Ketik pesan ke AyamBit…"></textarea>
-        <button id="sendBtn" aria-label="Kirim">➤</button>
+        <textarea id="input" rows="1" placeholder="Ketik pesan ke AyamBit…" aria-label="Ketik pesan"></textarea>
+        <button id="sendBtn" aria-label="Kirim pesan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
       </div>
-      <p class="disclaimer">AyamBit model kecil kelas 2B dengan context 4K — jawaban bisa keliru. Dokumen, memory, dan percakapan tersimpan lokal.</p>
+      <p class="disclaimer">AyamBit model kecil kelas 2B dengan context 4K — jawaban bisa keliru. Enter untuk kirim, Shift+Enter baris baru. Semua tersimpan lokal.</p>
     </footer>
   </main>
 
   <!-- Panel Knowledge / Memory / Pengaturan -->
   <div id="panelOverlay"></div>
-  <aside id="panel">
+  <aside id="panel" aria-label="Panel Knowledge, Memory, dan Pengaturan">
     <div class="panel-head">
-      <div class="panel-tabs">
-        <button class="ptab" data-tab="knowledge">📚 Knowledge</button>
-        <button class="ptab" data-tab="memory">🧠 Memory</button>
-        <button class="ptab" data-tab="settings">⚙️ Pengaturan</button>
+      <div class="panel-tabs" role="tablist">
+        <button class="ptab" data-tab="knowledge">Knowledge</button>
+        <button class="ptab" data-tab="memory">Memory</button>
+        <button class="ptab" data-tab="settings">Pengaturan</button>
       </div>
-      <button id="panelClose" aria-label="Tutup panel">✕</button>
+      <button id="panelClose" aria-label="Tutup panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
     </div>
 
     <section class="ptab-body" id="tab-knowledge">
+      <h2 class="panel-title">Knowledge</h2>
       <p class="panel-desc">Dokumen di sini jadi bahan jawaban AyamBit (RAG lokal BM25).
         Tambahkan catatan/materi .md atau .txt, lalu tanyakan isinya di chat.</p>
       <div id="docList" class="item-list"></div>
@@ -80,16 +128,17 @@
         <textarea id="docContent" rows="6" placeholder="Tulis atau tempel isi dokumen di sini…"></textarea>
       </label>
       <div class="row-btns">
-        <button id="docAddBtn" class="primary-btn">＋ Tambah dokumen</button>
-        <label class="ghost-btn">📁 Upload .md/.txt
+        <button id="docAddBtn" class="primary-btn">Tambah dokumen</button>
+        <label class="ghost-btn">Upload .md/.txt
           <input id="docFile" type="file" accept=".md,.txt,text/plain,text/markdown" hidden>
         </label>
-        <button id="reindexBtn" class="ghost-btn">↻ Reindex</button>
+        <button id="reindexBtn" class="ghost-btn">Reindex</button>
       </div>
       <p id="docStatus" class="panel-status"></p>
     </section>
 
     <section class="ptab-body" id="tab-memory">
+      <h2 class="panel-title">Memory</h2>
       <p class="panel-desc">Fakta tentang kamu yang AyamBit ingat jangka panjang.
         Sebagian tercatat otomatis dari chat (mis. “nama saya …”, “saya suka …”).</p>
       <div id="factList" class="item-list"></div>
@@ -97,30 +146,31 @@
         <input id="factInput" type="text" placeholder="mis. User kuliah di Undip">
       </label>
       <div class="row-btns">
-        <button id="factAddBtn" class="primary-btn">＋ Tambah fakta</button>
+        <button id="factAddBtn" class="primary-btn">Tambah fakta</button>
       </div>
       <p id="factStatus" class="panel-status"></p>
     </section>
 
     <section class="ptab-body" id="tab-settings">
+      <h2 class="panel-title">Pengaturan</h2>
       <p class="panel-desc">Persona dan gaya jawaban AyamBit. Tersimpan lokal dan
         dipakai di semua chat.</p>
       <label class="fld">System prompt
         <textarea id="setSystem" rows="7"></textarea>
       </label>
-      <label class="fld">Temperature <span id="tempVal" class="fld-val"></span>
+      <label class="fld"><span class="fld-head">Temperature <span id="tempVal" class="fld-val"></span></span>
         <input id="setTemp" type="range" min="0" max="2" step="0.05">
-        <small>Rendah = fokus & konsisten, tinggi = kreatif & acak.</small>
+        <small>Rendah = fokus &amp; konsisten, tinggi = kreatif &amp; acak.</small>
       </label>
-      <label class="fld">Max tokens jawaban <span id="maxVal" class="fld-val"></span>
+      <label class="fld"><span class="fld-head">Max tokens jawaban <span id="maxVal" class="fld-val"></span></span>
         <input id="setMax" type="range" min="32" max="1024" step="32">
         <small>Makin besar makin panjang jawaban, makin lama menunggu.</small>
       </label>
-      <label class="fld">Top-p <span id="toppVal" class="fld-val"></span>
+      <label class="fld"><span class="fld-head">Top-p <span id="toppVal" class="fld-val"></span></span>
         <input id="setTopp" type="range" min="0.05" max="1" step="0.05">
       </label>
       <div class="row-btns">
-        <button id="setSaveBtn" class="primary-btn">💾 Simpan pengaturan</button>
+        <button id="setSaveBtn" class="primary-btn">Simpan pengaturan</button>
         <button id="setResetBtn" class="ghost-btn">Reset default</button>
       </div>
       <p id="setStatus" class="panel-status"></p>

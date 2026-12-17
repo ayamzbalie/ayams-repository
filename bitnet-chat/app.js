@@ -57,7 +57,7 @@ function metaHtml(meta) {
   if (!meta) return "";
   let html = "";
   if (meta.tools && meta.tools.length)
-    html += meta.tools.map(t => '<span class="chip chip-tool">' + esc(t.label) + "</span>").join("");
+    html += meta.tools.map(t => '<span class="chip chip-tool">' + esc(t.label.replace(/^[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F\s]+/u, '')) + "</span>").join("");
   if (meta.sources && meta.sources.length) {
     const names = [...new Set(meta.sources.map(s => s.doc))];
     html += '<button class="chip chip-src" type="button">Sumber · Memakai ' + meta.sources.length +
@@ -83,7 +83,7 @@ function renderList() {
   for (const c of chats) {
     const d = document.createElement("div");
     d.className = "chat-item" + (c.id === activeId ? " active" : "");
-    d.innerHTML = '<span class="t"></span><button class="del" title="Hapus chat">✕</button>';
+    d.innerHTML = '<span class="t"></span><button class="del" title="Hapus chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
     d.querySelector(".t").textContent = c.title;
     d.onclick = () => { activeId = c.id; save(); render(); closeSidebar(); };
     d.querySelector(".del").onclick = (e) => {
@@ -98,10 +98,9 @@ function renderList() {
 function bubble(role, html) {
   const d = document.createElement("div");
   d.className = "msg " + role;
-  const avatarSvg = role === "user"
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c1.4-3.4 4.2-5 7.5-5s6.1 1.6 7.5 5"/></svg>'
-    : '<svg viewBox="0 0 64 64" fill="none"><circle cx="30" cy="35" r="18" fill="currentColor"/><path d="M44 34l11 4.5L44 43z" fill="#e07b24"/><circle cx="36" cy="30" r="3.2" fill="#1a1712"/><path d="M24 19c.8-5.4 5.6-8 9.4-6-3 .9-4.4 3.2-4.4 6.4z" fill="currentColor"/></svg>';
-  d.innerHTML = '<div class="avatar" aria-hidden="true">' + avatarSvg + '</div><div class="bubble"></div>';
+  const mark = '<svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="30" cy="35" r="18" fill="#f5b921"/><path d="M44 34l11 4.5L44 43z" fill="#e07b24"/><circle cx="36" cy="30" r="3.2" fill="#1c1c1a"/><path d="M24 19c.8-5.4 5.6-8 9.4-6-3 .9-4.4 3.2-4.4 6.4z" fill="#f5b921"/></svg>';
+  d.innerHTML = '<div class="who">' + (role === "user" ? "Kamu" : mark + "AyamBit") +
+    '</div><div class="bubble"></div>';
   d.querySelector(".bubble").innerHTML = html;
   messagesEl.appendChild(d);
   bindMeta(d);
@@ -125,17 +124,17 @@ async function checkStatus() {
     const r = await fetch("/api/status");
     const s = await r.json();
     if (s.ready) {
-      badgeEl.textContent = "● Model siap — lokal";
+      badgeEl.textContent = "Model siap — lokal";
       badgeEl.className = "badge ok";
       dotEl.className = "dot dot-ok";
     } else {
-      badgeEl.textContent = "● Model belum siap";
+      badgeEl.textContent = "Model belum siap";
       badgeEl.className = "badge err";
       dotEl.className = "dot dot-err";
       badgeEl.title = s.detail || "";
     }
   } catch (e) {
-    badgeEl.textContent = "● Server tidak terhubung";
+    badgeEl.textContent = "Server tidak terhubung";
     badgeEl.className = "badge err";
     dotEl.className = "dot dot-err";
   }
@@ -194,7 +193,7 @@ async function send(text) {
     bub.innerHTML = metaHtml(meta) + md(full);
     bindMeta(bub);
   } catch (e) {
-    full = "⚠️ " + e.message;
+    full = "Error: " + e.message;
     bub.innerHTML = metaHtml(meta) + md(full);
     bindMeta(bub);
   }
@@ -264,7 +263,7 @@ async function loadDocs() {
       const row = document.createElement("div");
       row.className = "item-row";
       row.innerHTML = '<span class="item-t"><strong></strong><small></small></span>' +
-        '<button class="del" title="Hapus dokumen">✕</button>';
+        '<button class="del" title="Hapus dokumen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
       row.querySelector("strong").textContent = d.name;
       row.querySelector("small").textContent = d.chunks + " chunk · " + d.chars + " karakter";
       row.querySelector(".del").onclick = async () => {
@@ -274,18 +273,18 @@ async function loadDocs() {
       };
       list.appendChild(row);
     }
-  } catch (e) { list.innerHTML = '<p class="empty-note">⚠️ ' + esc(e.message) + "</p>"; }
+  } catch (e) { list.innerHTML = '<p class="empty-note">Error: ' + esc(e.message) + "</p>"; }
 }
 $("#docAddBtn").onclick = async () => {
   const name = $("#docName").value.trim() || "dokumen.md";
   const content = $("#docContent").value;
   try {
     const j = await api("/api/knowledge", { name, content });
-    $("#docStatus").textContent = "✅ Tersimpan. Indeks: " + j.documents.length +
+    $("#docStatus").textContent = "Tersimpan. Indeks: " + j.documents.length +
       " dokumen, " + j.chunks + " chunk.";
     $("#docName").value = ""; $("#docContent").value = "";
     loadDocs();
-  } catch (e) { $("#docStatus").textContent = "⚠️ " + e.message; }
+  } catch (e) { $("#docStatus").textContent = "Error: " + e.message; }
 };
 $("#docFile").onchange = async (e) => {
   const file = e.target.files[0];
@@ -293,19 +292,19 @@ $("#docFile").onchange = async (e) => {
   try {
     const content = await file.text();
     const j = await api("/api/knowledge", { name: file.name, content });
-    $("#docStatus").textContent = "✅ " + file.name + " terupload. Indeks: " +
+    $("#docStatus").textContent = "" + file.name + " terupload. Indeks: " +
       j.documents.length + " dokumen, " + j.chunks + " chunk.";
     loadDocs();
-  } catch (err) { $("#docStatus").textContent = "⚠️ " + err.message; }
+  } catch (err) { $("#docStatus").textContent = "Error: " + err.message; }
   e.target.value = "";
 };
 $("#reindexBtn").onclick = async () => {
   try {
     const j = await api("/api/knowledge/reindex", {});
-    $("#docStatus").textContent = "↻ Indeks dibangun ulang: " + j.documents.length +
+    $("#docStatus").textContent = "Indeks dibangun ulang: " + j.documents.length +
       " dokumen, " + j.chunks + " chunk.";
     loadDocs();
-  } catch (e) { $("#docStatus").textContent = "⚠️ " + e.message; }
+  } catch (e) { $("#docStatus").textContent = "Error: " + e.message; }
 };
 
 /* Memory */
@@ -322,7 +321,7 @@ async function loadFacts() {
       const row = document.createElement("div");
       row.className = "item-row";
       row.innerHTML = '<span class="item-t"><span></span><small></small></span>' +
-        '<button class="del" title="Hapus fakta">✕</button>';
+        '<button class="del" title="Hapus fakta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>';
       row.querySelector(".item-t span").textContent = f.text;
       row.querySelector("small").textContent = "Sumber: " + (f.source || "manual");
       row.querySelector(".del").onclick = async () => {
@@ -331,7 +330,7 @@ async function loadFacts() {
       };
       list.appendChild(row);
     }
-  } catch (e) { list.innerHTML = '<p class="empty-note">⚠️ ' + esc(e.message) + "</p>"; }
+  } catch (e) { list.innerHTML = '<p class="empty-note">Error: ' + esc(e.message) + "</p>"; }
 }
 $("#factAddBtn").onclick = async () => {
   const text = $("#factInput").value.trim();
@@ -339,9 +338,9 @@ $("#factAddBtn").onclick = async () => {
   try {
     await api("/api/memory", { text });
     $("#factInput").value = "";
-    $("#factStatus").textContent = "✅ Fakta disimpan.";
+    $("#factStatus").textContent = "Fakta disimpan.";
     loadFacts();
-  } catch (e) { $("#factStatus").textContent = "⚠️ " + e.message; }
+  } catch (e) { $("#factStatus").textContent = "Error: " + e.message; }
 };
 
 /* Pengaturan */
@@ -361,7 +360,7 @@ async function loadSettings() {
     $("#setMax").value = s.max_tokens;
     $("#setTopp").value = s.top_p;
     syncSettingLabels();
-  } catch (e) { $("#setStatus").textContent = "⚠️ " + e.message; }
+  } catch (e) { $("#setStatus").textContent = "Error: " + e.message; }
 }
 $("#setSaveBtn").onclick = async () => {
   try {
@@ -371,8 +370,8 @@ $("#setSaveBtn").onclick = async () => {
       max_tokens: parseInt($("#setMax").value, 10),
       top_p: parseFloat($("#setTopp").value)
     });
-    $("#setStatus").textContent = "✅ Pengaturan tersimpan, berlaku di chat berikutnya.";
-  } catch (e) { $("#setStatus").textContent = "⚠️ " + e.message; }
+    $("#setStatus").textContent = "Pengaturan tersimpan, berlaku di chat berikutnya.";
+  } catch (e) { $("#setStatus").textContent = "Error: " + e.message; }
 };
 $("#setResetBtn").onclick = () => {
   $("#setSystem").value = DEFAULT_SYSTEM;

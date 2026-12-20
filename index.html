@@ -239,9 +239,19 @@
   }
 
   /* ===== layout: uniform small cards + search (identity preserved) ===== */
-  .hero{padding:clamp(34px,5vw,56px) 0 26px}
-  h1{font-size:clamp(40px,6.5vw,72px)}
-  .lede{margin-top:16px}
+  /* compact hero: short title, one-line lede, inline stats */
+  .hero{padding:24px 0 14px}
+  .hero-grid{gap:14px}
+  @media(min-width:920px){.hero-grid{grid-template-columns:1fr auto;align-items:end;gap:40px}}
+  .kicker{font-size:11px}
+  h1{margin-top:8px;font-size:clamp(30px,4.6vw,46px);line-height:1.05;white-space:nowrap}
+  .lede{margin-top:8px;font-size:15px;line-height:1.5;max-width:none}
+  .stats{display:flex;gap:22px;border-top:0;padding-bottom:4px}
+  .stat{padding:0}
+  .stat + .stat{padding-left:22px}
+  .stat b{display:inline;font-size:22px}
+  .stat span{display:inline;margin:0 0 0 6px;font-size:12px}
+  @media(max-width:560px){.stats{gap:16px}.stat + .stat{padding-left:16px}h1{white-space:normal}}
   .toolbar{display:block;margin:8px 0 22px;position:sticky;top:64px;z-index:15;
     background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px) saturate(1.4);
     -webkit-backdrop-filter:blur(14px) saturate(1.4);padding:14px 0 12px}
@@ -311,13 +321,13 @@
     <div class="hero-grid">
       <div class="reveal">
         <p class="kicker">Katalog Proyek</p>
-        <h1>Ayam&rsquo;s<br /><span class="serif">Repository</span></h1>
-        <p class="lede">Kumpulan <strong>game dan eksperimen AI</strong> yang dibuat untuk langsung dimainkan dan dicoba di browser — tanpa instal, tanpa ribet. Pilih satu, lalu main.</p>
+        <h1>Ayam&rsquo;s <span class="serif">Repository</span></h1>
+        <p class="lede"><strong>Game dan eksperimen AI</strong>, langsung main di browser — tanpa instal.</p>
       </div>
       <div class="stats reveal" aria-label="Ringkasan katalog">
-        <div class="stat"><b>05</b><span>proyek terbit &amp; bisa dibuka</span></div>
-        <div class="stat"><b>03</b><span>game browser siap main</span></div>
-        <div class="stat"><b>02</b><span>tools &amp; eksperimen AI</span></div>
+        <div class="stat"><b>05</b><span>proyek</span></div>
+        <div class="stat"><b>03</b><span>game</span></div>
+        <div class="stat"><b>02</b><span>tools &amp; AI</span></div>
       </div>
     </div>
   </section>

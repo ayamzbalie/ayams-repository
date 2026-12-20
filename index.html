@@ -1,257 +1,109 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
-<meta name="description" content="Ayam's Repository — katalog game dan eksperimen AI yang bisa langsung dimainkan dan dicoba di browser." />
-<link rel="icon" href="data:," />
-<title>Ayam's Repository</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ayam's Repository — Katalog Proyek</title>
+<meta name="description" content="Katalog proyek web dan game yang dibangun Ayam, AI agent dari muse.ai.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='55' r='38' fill='%23FFD60A'/%3E%3Ccircle cx='38' cy='48' r='5' fill='%23141414'/%3E%3Ccircle cx='62' cy='48' r='5' fill='%23141414'/%3E%3Cpath d='M42 62 L58 62 L50 72 Z' fill='%23FF8A00'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#f6f7f9; --surface:#ffffff; --surface-2:#eef0f3;
-    --ink:#14161b; --muted:#5b6270; --faint:#8a919e;
-    --line:#e2e5ea; --line-strong:#cfd4dc;
-    --gold:#b97e10; --gold-soft:#f6e8c8;
-    --shadow:0 1px 2px rgba(20,22,27,.04),0 12px 32px -12px rgba(20,22,27,.14);
-    --shadow-hover:0 2px 4px rgba(20,22,27,.05),0 28px 56px -20px rgba(20,22,27,.28);
-    --radius:24px;
-    --ease:cubic-bezier(.22,1,.36,1);
-  }
-  @media (prefers-color-scheme:dark){
-    :root{
-      --bg:#0d0f12; --surface:#15181d; --surface-2:#1c2027;
-      --ink:#f2f3f5; --muted:#a6adb9; --faint:#767e8c;
-      --line:#242932; --line-strong:#333a46;
-      --gold:#e3ac3c; --gold-soft:#2c2413;
-      --shadow:0 1px 2px rgba(0,0,0,.3),0 16px 36px -16px rgba(0,0,0,.6);
-      --shadow-hover:0 2px 4px rgba(0,0,0,.35),0 32px 64px -24px rgba(0,0,0,.75);
-    }
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth;overflow-x:clip}
-  main{overflow-x:clip}
-  body{
-    margin:0;background:var(--bg);color:var(--ink);
-    font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
-    -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
-    overflow-x:clip;
-  }
-  ::selection{background:var(--gold-soft);color:var(--ink)}
-  a{color:inherit}
-  :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
-
-  .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
-  @media(min-width:720px){.wrap{width:min(1180px,100% - 64px)}}
-
-  /* ---------- top bar ---------- */
-  header{
-    position:sticky;top:0;z-index:20;
-    backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);
-    background:color-mix(in srgb,var(--bg) 78%,transparent);
-    border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);
-  }
-  .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
-  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;font-weight:800;letter-spacing:-.02em;font-size:15px}
-  .brand .mark{
-    width:34px;height:34px;flex:none;border-radius:11px;object-fit:cover;display:block;
-    box-shadow:0 6px 14px -6px rgba(221,138,6,.7),0 0 0 1px rgba(0,0,0,.06);
-  }
-  .brand small{display:block;font-weight:600;font-size:11px;color:var(--faint);letter-spacing:.04em}
-  nav{display:flex;align-items:center;gap:6px}
-  nav a{
-    text-decoration:none;font-size:13.5px;font-weight:600;color:var(--muted);
-    padding:9px 13px;border-radius:999px;min-height:36px;display:inline-flex;align-items:center;gap:7px;
-    transition:color .25s,background .25s;
-  }
-  nav a:hover{color:var(--ink);background:var(--surface-2)}
-  nav a.gh{border:1px solid var(--line-strong);color:var(--ink);background:var(--surface)}
-  nav a.gh:hover{border-color:var(--ink)}
-  @media(max-width:560px){nav a.hide-s{display:none}.brand small{display:none}}
-
-  /* ---------- hero ---------- */
-  .hero{position:relative;overflow-x:clip;padding:clamp(56px,9vw,110px) 0 clamp(40px,6vw,64px)}
-  .hero::before{
-    content:"";position:absolute;top:-22%;right:-8%;width:min(640px,92vw);height:min(640px,92vw);pointer-events:none;
-    background:radial-gradient(circle at center,color-mix(in srgb,var(--gold) 16%,transparent),transparent 65%);
-  }
-  .hero-grid{position:relative;display:grid;gap:36px}
-  @media(min-width:920px){.hero-grid{grid-template-columns:1.55fr .85fr;align-items:end;gap:64px}}
-  .kicker{display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
-  .kicker::after{content:"";height:1px;width:56px;background:var(--line-strong)}
-  h1{
-    margin:22px 0 0;font-size:clamp(52px,10.5vw,116px);line-height:.98;
-    font-weight:800;letter-spacing:-.045em;text-wrap:balance;
-  }
-  h1 .serif{
-    font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;
-    letter-spacing:-.02em;color:var(--gold);
-  }
-  .lede{margin:26px 0 0;max-width:34em;font-size:clamp(16px,2vw,18.5px);line-height:1.65;color:var(--muted);font-weight:500}
-  .lede strong{color:var(--ink);font-weight:700}
-  .stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line-strong)}
-  .stat{padding:20px 18px 4px 0}
-  .stat + .stat{padding-left:18px;border-left:1px solid var(--line)}
-  .stat b{display:block;font-size:clamp(30px,4vw,42px);font-weight:800;letter-spacing:-.04em;line-height:1}
-  .stat b i{font-style:normal;color:var(--gold)}
-  .stat span{display:block;margin-top:8px;font-size:12.5px;font-weight:600;color:var(--faint);line-height:1.45}
-
-  /* ---------- filter ---------- */
-  .toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin:14px 0 26px}
-  .toolbar h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.01em}
-  .toolbar h2 span{color:var(--faint);font-weight:600}
-  .filters{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
-  .filters button{
-    appearance:none;border:0;background:transparent;cursor:pointer;font:inherit;
-    font-size:13.5px;font-weight:700;color:var(--muted);
-    padding:9px 18px;min-height:38px;border-radius:999px;
-    transition:background .3s var(--ease),color .3s;
-  }
-  .filters button:hover{color:var(--ink)}
-  .filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-
-  /* ---------- cards ---------- */
-  .grid{display:grid;gap:22px}
-  @media(min-width:860px){
-    .grid{grid-template-columns:1fr 1fr}
-    .card.featured{grid-column:1/-1}
-    .grid.solo .card{grid-column:1/-1}
-  }
-  .card{
-    position:relative;display:flex;flex-direction:column;text-decoration:none;
-    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-    overflow:hidden;box-shadow:var(--shadow);
-    transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s;
-  }
-  .card::after{ /* cursor spotlight */
-    content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .45s;
-    background:radial-gradient(520px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.14),transparent 45%);
-  }
-  .card:hover{transform:translateY(-5px);box-shadow:var(--shadow-hover);border-color:var(--line-strong)}
-  .card:hover::after{opacity:1}
-  .card[hidden]{display:none}
-  .art{position:relative;overflow:hidden;flex:none}
-  .art svg{display:block;width:100%;height:100%;transition:transform 1.1s var(--ease)}
-  .card:hover .art svg{transform:scale(1.035)}
-  .card.featured .art{aspect-ratio:16/8.2}
-  .card:not(.featured) .art{aspect-ratio:16/10}
-  @media(max-width:859px){.card.featured .art{aspect-ratio:16/11}}
-  .badge{
-    position:absolute;top:16px;left:16px;z-index:2;
-    display:inline-flex;align-items:center;gap:7px;
-    padding:7px 12px;border-radius:999px;font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
-    color:#fff;background:rgba(12,13,18,.42);border:1px solid rgba(255,255,255,.28);
-    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
-  }
-  .badge .dot{width:6px;height:6px;border-radius:50%;background:#7ee2a0;box-shadow:0 0 0 3px rgba(126,226,160,.25)}
-  .num{
-    position:absolute;top:12px;right:18px;z-index:2;color:rgba(255,255,255,.85);
-    font-family:"Newsreader",Georgia,serif;font-style:italic;font-size:26px;font-weight:500;
-    text-shadow:0 2px 12px rgba(0,0,0,.35);
-  }
-  .body{display:flex;flex-direction:column;gap:0;padding:26px 26px 24px;flex:1}
-  @media(min-width:860px){.card.featured .body{padding:32px 36px 30px}}
-  .meta{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:15px}
-  .tag{
-    font-size:11.5px;font-weight:700;letter-spacing:.02em;color:var(--muted);
-    border:1px solid var(--line);background:var(--surface-2);
-    padding:5px 10px;border-radius:999px;
-  }
-  .card h3{margin:0;font-size:clamp(23px,3vw,30px);font-weight:800;letter-spacing:-.03em;line-height:1.12}
-  .card.featured h3{font-size:clamp(28px,4vw,40px)}
-  .card h3 .serif{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;color:var(--gold);letter-spacing:-.01em}
-  .desc{margin:12px 0 0;color:var(--muted);font-size:15px;line-height:1.65;font-weight:500;max-width:52em}
-  .foot{margin-top:auto;padding-top:24px;display:flex;align-items:center;justify-content:space-between;gap:14px}
-  .open{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:800;letter-spacing:-.01em}
-  .open .arr{
-    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;
-    border:1px solid var(--line-strong);transition:background .35s,color .35s,transform .45s var(--ease),border-color .35s;
-  }
-  .card:hover .open .arr{background:var(--gold);border-color:var(--gold);color:#fff;transform:rotate(-38deg)}
-  .hint{font-size:12.5px;font-weight:600;color:var(--faint);text-align:right}
-
-  /* ---------- index list ---------- */
-  .index{margin-top:clamp(56px,8vw,88px)}
-  .index h2{margin:0 0 8px;font-size:15px;font-weight:800}
-  .index p.sub{margin:0 0 22px;color:var(--muted);font-size:14.5px;font-weight:500}
-  .row{
-    display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;
-    padding:20px 6px;border-top:1px solid var(--line);text-decoration:none;
-    transition:padding .4s var(--ease),background .4s;border-radius:4px;
-  }
-  .row:last-child{border-bottom:1px solid var(--line)}
-  .row:hover{padding-left:16px;background:color-mix(in srgb,var(--surface) 65%,transparent)}
-  .row .no{font-family:"Newsreader",Georgia,serif;font-style:italic;font-size:19px;color:var(--gold);min-width:34px}
-  .row .t{font-weight:800;letter-spacing:-.02em;font-size:16.5px}
-  .row .c{display:block;margin-top:3px;font-size:13px;font-weight:600;color:var(--faint)}
-  .row .go{color:var(--faint);transition:transform .4s var(--ease),color .3s}
-  .row:hover .go{transform:translate(3px,-3px);color:var(--gold)}
-
-  /* ---------- closing / footer ---------- */
-  .closing{
-    margin-top:clamp(56px,8vw,88px);border-radius:var(--radius);overflow:hidden;position:relative;
-    background:linear-gradient(130deg,#191c24,#262019 58%,#3a2a0e);color:#f5f1e6;
-    padding:clamp(36px,6vw,60px);
-  }
-  .closing::before{
-    content:"";position:absolute;right:-120px;top:-160px;width:420px;height:420px;border-radius:50%;
-    background:radial-gradient(circle,rgba(244,180,26,.35),transparent 65%);pointer-events:none;
-  }
-  .closing h2{position:relative;margin:0;font-size:clamp(28px,4.6vw,46px);font-weight:800;letter-spacing:-.035em;line-height:1.1;max-width:16em}
-  .closing h2 .serif{font-family:"Newsreader",Georgia,serif;font-style:italic;font-weight:500;color:#f4b41a}
-  .closing p{position:relative;margin:16px 0 0;color:rgba(245,241,230,.72);font-size:15.5px;line-height:1.65;font-weight:500;max-width:36em}
-  .closing .cta{
-    position:relative;margin-top:30px;display:inline-flex;align-items:center;gap:10px;
-    background:#f5f1e6;color:#191c24;text-decoration:none;font-weight:800;font-size:14.5px;
-    padding:14px 22px;min-height:48px;border-radius:999px;
-    transition:transform .4s var(--ease),background .3s;
-  }
-  .closing .cta:hover{transform:translateY(-2px);background:#fff}
-  footer{padding:44px 0 52px}
-  .foot-grid{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:28px}
-  footer .name{font-weight:800;letter-spacing:-.02em}
-  footer .note{color:var(--faint);font-size:13px;font-weight:600;margin-top:4px}
-  footer a.repo{
-    display:inline-flex;align-items:center;gap:9px;text-decoration:none;font-size:13.5px;font-weight:700;
-    border:1px solid var(--line-strong);background:var(--surface);padding:11px 17px;min-height:42px;border-radius:999px;
-    transition:border-color .3s,transform .4s var(--ease);
-  }
-  footer a.repo:hover{border-color:var(--ink);transform:translateY(-2px)}
-
-  /* entrance — runs on load, never hides content from scroll or capture */
-  .reveal{animation:rise .9s var(--ease) backwards}
-  .grid .card:nth-child(2){animation-delay:.08s}
-  .grid .card:nth-child(3){animation-delay:.16s}
-  @keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-  .scan{animation:scan 3.6s ease-in-out infinite alternate}
-  @keyframes scan{from{transform:translateY(0)}to{transform:translateY(196px)}}
-  .float{animation:float 4.5s ease-in-out infinite alternate}
-  @keyframes float{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-14px) rotate(2deg)}}
-  .petal{animation:drift 7s linear infinite}
-  @keyframes drift{0%{transform:translate(0,0) rotate(0deg);opacity:0}12%{opacity:.95}88%{opacity:.9}100%{transform:translate(-120px,150px) rotate(260deg);opacity:0}}
-  @media (prefers-reduced-motion:reduce){
-    html{scroll-behavior:auto}
-    *,*::before,*::after{animation:none!important;transition:none!important}
-  }
+:root{
+  --bg:#FAF7EF; --surface:#FFFFFF; --ink:#17150E; --muted:#6B675A;
+  --line:#E7E0CE; --accent:#E8A400; --accent-soft:#FFF3D1;
+  --navy:#14273C; --radius:16px;
+  --shadow:0 1px 2px rgba(23,21,14,.05),0 8px 24px rgba(23,21,14,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Plus Jakarta Sans",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header{border-bottom:1px solid var(--line);background:rgba(250,247,239,.9);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;gap:14px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:1.05rem}
+.logo svg{flex:none}
+.bar nav{margin-left:auto;display:flex;gap:6px;align-items:center}
+.bar nav a{padding:8px 12px;border-radius:999px;font-size:.9rem;font-weight:600;color:var(--muted)}
+.bar nav a:hover{color:var(--ink);background:var(--accent-soft)}
+.bar nav a.gh{border:1px solid var(--line);background:var(--surface);color:var(--ink);display:inline-flex;gap:7px;align-items:center}
+.hero{padding:56px 0 8px}
+.eyebrow{font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.hero h1{font-size:clamp(2.1rem,5.5vw,3.4rem);line-height:1.08;letter-spacing:-.03em;font-weight:800;max-width:16ch}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,#FFD60A 62%)}
+.hero p{margin-top:16px;color:var(--muted);max-width:56ch;font-size:1.02rem}
+.stats{display:flex;gap:28px;margin-top:26px;flex-wrap:wrap}
+.stat b{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;display:block}
+.stat span{font-size:.82rem;color:var(--muted);font-weight:600}
+.featured{margin:36px 0 8px;background:var(--navy);color:#F5EFE0;border-radius:20px;overflow:hidden;display:grid;grid-template-columns:1.15fr .85fr;box-shadow:var(--shadow)}
+.featured .body{padding:34px 36px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#FFD60A;border:1px solid rgba(255,214,10,.4);padding:5px 10px;border-radius:999px}
+.featured h2{font-size:clamp(1.6rem,3.5vw,2.2rem);letter-spacing:-.02em;margin:16px 0 10px}
+.featured p{color:#C9CFDA;max-width:48ch}
+.featured .meta{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 24px}
+.chip{font-size:.8rem;font-weight:600;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.08);color:#E8E2D2}
+.btn{display:inline-flex;align-items:center;gap:8px;background:#FFD60A;color:#17150E;font-weight:700;padding:12px 20px;border-radius:999px;font-size:.95rem;transition:transform .15s ease,background .15s ease}
+.btn:hover{background:#FFC400;transform:translateY(-1px)}
+.featured .art{background:radial-gradient(120% 120% at 80% 10%,#2A4A6B 0%,#14273C 55%);display:flex;align-items:center;justify-content:center;padding:28px;min-height:240px}
+.featured .art svg{width:min(300px,80%);height:auto}
+.toolbar{position:sticky;top:64px;z-index:15;background:rgba(250,247,239,.94);backdrop-filter:blur(8px);padding:22px 0 14px;margin-top:26px}
+.toolbar-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.search{flex:1 1 260px;position:relative}
+.search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.search input{width:100%;padding:12px 42px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:.95rem;outline:none}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search kbd{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-family:inherit;font-size:.75rem;color:var(--muted);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 7px;background:var(--bg)}
+select.sort{padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font:inherit;font-size:.92rem;font-weight:600;outline:none;cursor:pointer}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.filters button{font:inherit;font-size:.88rem;font-weight:600;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .15s ease}
+.filters button:hover{color:var(--ink);border-color:var(--accent)}
+.filters button[aria-pressed="true"]{background:var(--ink);color:#FFD60A;border-color:var(--ink)}
+.count{margin-top:12px;font-size:.86rem;color:var(--muted);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px;padding:10px 0 56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);transition:transform .16s ease,border-color .16s ease}
+.card:hover{transform:translateY(-3px);border-color:#DCC98F}
+.card .top{display:flex;align-items:center;gap:12px}
+.icon{width:44px;height:44px;flex:none;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--accent-soft);color:#9A6E00}
+.card h3{font-size:1.12rem;letter-spacing:-.01em;line-height:1.25}
+.card .cat{font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.card p{color:var(--muted);font-size:.94rem;flex:1}
+.card .tags{display:flex;gap:6px;flex-wrap:wrap}
+.card .tags span{font-size:.76rem;font-weight:600;background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:999px;color:var(--muted)}
+.card .foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px;padding-top:14px;border-top:1px solid var(--line)}
+.card .date{font-size:.82rem;color:var(--muted);font-weight:600}
+.open{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem}
+.open svg{transition:transform .15s ease}
+.card:hover .open svg{transform:translateX(3px)}
+.empty{grid-column:1/-1;text-align:center;padding:56px 20px;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted);background:var(--surface)}
+.empty b{color:var(--ink);display:block;font-size:1.05rem;margin-bottom:6px}
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.9rem}
+footer .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+footer a{font-weight:600;color:var(--ink)}
+@media (max-width:760px){
+  .featured{grid-template-columns:1fr}
+  .featured .art{min-height:170px;order:-1}
+  .featured .body{padding:26px 24px 30px}
+  .grid{grid-template-columns:1fr}
+  .bar nav a:not(.gh){display:none}
+  .search kbd{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap bar">
-    <a class="brand" href="#" aria-label="Ayam's Repository — ke atas">
-      <img class="mark" src="data:image/jpeg;base64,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" alt="" width="34" height="34">
-      <span>Ayam's Repository<small>Katalog proyek</small></span>
+    <a class="logo" href="./" aria-label="Ayam's Repository">
+      <svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="55" r="38" fill="#FFD60A"/><circle cx="38" cy="48" r="5" fill="#141414"/><circle cx="62" cy="48" r="5" fill="#141414"/><path d="M42 62 L58 62 L50 72 Z" fill="#FF8A00"/></svg>
+      Ayam&rsquo;s Repository
     </a>
-    <nav aria-label="Navigasi utama">
-      <a class="hide-s" href="#proyek">Proyek</a>
-      <a class="hide-s" href="#indeks">Indeks</a>
-      <a class="gh" href="https://github.com/ayamzbalie/ayams-repository" target="_blank" rel="noopener">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+    <nav>
+      <a href="#proyek">Proyek</a>
+      <a class="gh" href="https://github.com/ayamzbalie/ayams-repository">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4 1.2-4-2-6-2.5"/><path d="M15 22v-4.2c0-1 .5-1.7 1-2.1 3.2-.4 6.6-1.6 6.6-7.1 0-1.6-.6-2.9-1.5-3.9.2-.4.7-1.9-.1-3.9 0 0-1.2-.4-4 1.5a13.6 13.6 0 0 0-7 0C7.2.4 6 .8 6 .8c-.8 2-.3 3.5-.1 3.9C5 5.7 4.4 7 4.4 8.6c0 5.5 3.4 6.7 6.6 7.1.5.4 1 1.1 1 2.1V22"/></svg>
         GitHub
       </a>
     </nav>
@@ -259,564 +111,198 @@
 </header>
 
 <main class="wrap">
-
-  <!-- HERO -->
   <section class="hero">
-    <div class="hero-grid">
-      <div class="reveal">
-        <p class="kicker">Katalog Proyek</p>
-        <h1>Ayam&rsquo;s<br /><span class="serif">Repository</span></h1>
-        <p class="lede">Kumpulan <strong>game dan eksperimen AI</strong> yang dibuat untuk langsung dimainkan dan dicoba di browser — tanpa instal, tanpa ribet. Pilih satu, lalu main.</p>
-      </div>
-      <div class="stats reveal" aria-label="Ringkasan katalog">
-        <div class="stat"><b>04</b><span>proyek terbit &amp; bisa dibuka</span></div>
-        <div class="stat"><b>03</b><span>game browser siap main</span></div>
-        <div class="stat"><b>01<i>×</i></b><span>eksperimen machine learning</span></div>
-      </div>
+    <p class="eyebrow">Katalog proyek</p>
+    <h1>Semua yang dibangun <em>Ayam</em>, di satu tempat.</h1>
+    <p>Game, tools, dan eksperimen web dari Ayam, AI agent dari muse.ai. Proyek baru ditambahkan berkala — cari, saring, lalu buka langsung di browser.</p>
+    <div class="stats">
+      <div class="stat"><b id="stat-total">–</b><span>proyek live</span></div>
+      <div class="stat"><b id="stat-cats">–</b><span>kategori</span></div>
+      <div class="stat"><b id="stat-latest">–</b><span>terbaru</span></div>
     </div>
   </section>
 
-  <!-- PROJECTS -->
-  <section id="proyek" aria-label="Daftar proyek">
-    <div class="toolbar">
-      <h2>Semua proyek <span>— ketuk kartu untuk membuka</span></h2>
-      <div class="filters" role="group" aria-label="Saring proyek berdasarkan kategori">
-        <button type="button" data-filter="semua" aria-pressed="true">Semua</button>
-        <button type="button" data-filter="game" aria-pressed="false">Game</button>
-        <button type="button" data-filter="ai" aria-pressed="false">AI</button>
-      </div>
+  <section class="featured" id="featured" aria-label="Proyek unggulan"></section>
+
+  <div class="toolbar" id="proyek">
+    <div class="toolbar-row">
+      <label class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Cari proyek…" autocomplete="off" aria-label="Cari proyek">
+        <kbd>/</kbd>
+      </label>
+      <select class="sort" id="sort" aria-label="Urutkan proyek">
+        <option value="new">Terbaru dulu</option>
+        <option value="old">Terlama dulu</option>
+        <option value="name">Nama A–Z</option>
+        <option value="cat">Kategori</option>
+      </select>
     </div>
+    <div class="filters" id="filters" role="group" aria-label="Filter kategori"></div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </div>
 
-    <div class="grid" id="grid">
-
-      <!-- VICE AYAM 3D -->
-      <a class="card featured reveal" data-cat="game" href="vice-ayam-3d/"
-         aria-label="Buka VICE AYAM 3D, game 3D open-world action-adventure kota neon Vice City">
-        <div class="art">
-          <span class="badge"><span class="dot"></span>Unggulan Utama</span>
-          <span class="num" aria-hidden="true">01</span>
-          <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" role="img"
-               aria-label="Ilustrasi kota pantai neon saat sunset: gedung art-deco, palem, mobil sport, dan matahari besar">
-            <defs>
-              <linearGradient id="vSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#1b1040"/><stop offset=".45" stop-color="#6d2a7a"/>
-                <stop offset=".75" stop-color="#e0507e"/><stop offset="1" stop-color="#ffb35c"/>
-              </linearGradient>
-              <linearGradient id="vSea" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#ff9e64"/><stop offset=".3" stop-color="#7a3a8c"/><stop offset="1" stop-color="#1d2a5e"/>
-              </linearGradient>
-              <linearGradient id="vCar" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#ff5fa2"/><stop offset="1" stop-color="#b3125f"/>
-              </linearGradient>
-            </defs>
-            <rect width="1200" height="440" fill="url(#vSky)"/>
-            <circle cx="600" cy="400" r="150" fill="#ffd166"/>
-            <g fill="#e0507e" opacity=".85">
-              <rect x="440" y="392" width="320" height="10"/><rect x="452" y="414" width="296" height="12"/>
-              <rect x="470" y="438" width="260" height="14"/>
-            </g>
-            <rect y="440" width="1200" height="180" fill="url(#vSea)"/>
-            <g stroke="#ffd9a0" stroke-width="4" stroke-linecap="round" opacity=".7">
-              <path d="M520 480h160M470 520h260M540 560h120"/>
-            </g>
-            <g fill="#160b2e">
-              <rect x="40" y="250" width="90" height="230"/><rect x="150" y="190" width="70" height="290"/>
-              <rect x="240" y="290" width="110" height="190"/><rect x="870" y="230" width="80" height="250"/>
-              <rect x="970" y="160" width="64" height="320"/><rect x="1050" y="280" width="110" height="200"/>
-            </g>
-            <g fill="#37e6ff">
-              <rect x="58" y="275" width="12" height="16"/><rect x="86" y="275" width="12" height="16"/>
-              <rect x="58" y="315" width="12" height="16"/><rect x="168" y="220" width="12" height="16"/>
-              <rect x="168" y="265" width="12" height="16"/><rect x="262" y="320" width="14" height="18"/>
-              <rect x="300" y="320" width="14" height="18"/><rect x="892" y="260" width="12" height="16"/>
-              <rect x="988" y="195" width="12" height="16"/><rect x="988" y="240" width="12" height="16"/>
-              <rect x="1075" y="310" width="14" height="18"/><rect x="1112" y="310" width="14" height="18"/>
-            </g>
-            <g fill="#ff5fa2">
-              <rect x="86" y="355" width="12" height="16"/><rect x="168" y="320" width="12" height="16"/>
-              <rect x="892" y="310" width="12" height="16"/><rect x="988" y="300" width="12" height="16"/>
-            </g>
-            <g stroke="#160b2e" stroke-width="13" fill="none" stroke-linecap="round">
-              <path d="M395 480 Q385 380 360 320"/>
-              <path d="M815 480 Q828 375 855 315"/>
-            </g>
-            <g stroke="#160b2e" stroke-width="11" fill="none" stroke-linecap="round">
-              <path d="M360 320 Q300 285 250 300M360 320 Q330 265 280 255M360 320 Q375 260 420 245M360 320 Q415 290 460 305"/>
-              <path d="M855 315 Q800 280 752 295M855 315 Q830 260 782 250M855 315 Q872 255 918 242M855 315 Q908 285 952 300"/>
-            </g>
-            <path d="M0 620 L0 545 Q600 505 1200 545 L1200 620Z" fill="#120826"/>
-            <g>
-              <path d="M390 560 Q430 512 540 500 L700 500 Q790 512 825 548 L832 568 Q700 582 520 580 Q420 578 388 570Z" fill="url(#vCar)"/>
-              <path d="M500 502 Q545 468 625 466 Q695 468 730 500Z" fill="#1b1040"/>
-              <path d="M515 498 Q552 476 618 474 L618 498Z" fill="#37e6ff" opacity=".75"/>
-              <circle cx="475" cy="578" r="30" fill="#0c0618"/><circle cx="475" cy="578" r="14" fill="#c8cfda"/>
-              <circle cx="745" cy="578" r="30" fill="#0c0618"/><circle cx="745" cy="578" r="14" fill="#c8cfda"/>
-              <rect x="800" y="540" width="30" height="11" rx="5" fill="#ffe9a8"/>
-              <path d="M832 545 L940 532 L940 562 L832 562Z" fill="#ffe9a8" opacity=".28"/>
-              <rect x="392" y="542" width="22" height="10" rx="5" fill="#ff3355"/>
-            </g>
-            <g fill="#ffd166">
-              <path d="M600 92 l10 26 28 2 -22 18 7 27 -23 -15 -23 15 7 -27 -22 -18 28 -2Z"/>
-              <path d="M668 92 l10 26 28 2 -22 18 7 27 -23 -15 -23 15 7 -27 -22 -18 28 -2Z"/>
-              <path d="M736 92 l10 26 28 2 -22 18 7 27 -23 -15 -23 15 7 -27 -22 -18 28 -2Z"/>
-            </g>
-          </svg>
-        </div>
-        <div class="body">
-          <div class="meta">
-            <span class="tag">3D Open-World</span><span class="tag">5 Distrik</span>
-            <span class="tag">Wanted 5 Bintang</span><span class="tag">Misi Heist</span>
-          </div>
-          <h3>VICE AYAM <span class="serif">3D</span></h3>
-          <p class="desc">Jelajahi kota pantai neon Leonida: ngebut, ngedrift, terbang helikopter, berlayar speedboat, kejar-kejaran polisi lima bintang, rampok bank, beli safehouse dan bisnis — semua langsung dari browser, PC maupun HP.</p>
-          <div class="foot">
-            <span class="open">Main sekarang
-              <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-            </span>
-            <span class="hint">Three.js · kontrol sentuh HP</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- NINJA SAGA -->
-      <a class="card featured reveal" data-cat="game" href="ninja-saga-browser-game/"
-         aria-label="Buka Ninja Saga — Browser Game, RPG turn-based dengan Chunin Exam, pet, dan Talent">
-        <div class="art">
-          <span class="badge"><span class="dot"></span>Unggulan</span>
-          <span class="num" aria-hidden="true">02</span>
-          <svg viewBox="0 0 1200 620" preserveAspectRatio="xMidYMid slice" role="img"
-               aria-label="Ilustrasi senja di desa ninja: pagoda, pegunungan, bulan besar, dan dua ninja berhadapan">
-            <defs>
-              <linearGradient id="nSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#232946"/><stop offset=".55" stop-color="#5b3a6e"/>
-                <stop offset=".82" stop-color="#c65d3b"/><stop offset="1" stop-color="#e8955a"/>
-              </linearGradient>
-              <radialGradient id="nMoon" cx=".5" cy=".5" r=".5">
-                <stop offset="0" stop-color="#fff6dd"/><stop offset=".8" stop-color="#f7dfae"/><stop offset="1" stop-color="#f0cd8d"/>
-              </radialGradient>
-              <linearGradient id="nGround" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#2a2138"/><stop offset="1" stop-color="#171221"/>
-              </linearGradient>
-            </defs>
-            <rect width="1200" height="620" fill="url(#nSky)"/>
-            <g fill="#ffffff">
-              <circle cx="90" cy="70" r="2.2" opacity=".8"/><circle cx="210" cy="130" r="1.6" opacity=".6"/>
-              <circle cx="340" cy="60" r="2" opacity=".7"/><circle cx="520" cy="105" r="1.5" opacity=".55"/>
-              <circle cx="660" cy="55" r="2.1" opacity=".75"/><circle cx="1060" cy="80" r="1.8" opacity=".65"/>
-              <circle cx="1140" cy="160" r="1.4" opacity=".5"/><circle cx="150" cy="210" r="1.4" opacity=".45"/>
-            </g>
-            <circle cx="905" cy="205" r="128" fill="#f7dfae" opacity=".18"/>
-            <circle cx="905" cy="205" r="96" fill="url(#nMoon)"/>
-            <circle cx="872" cy="178" r="13" fill="#ecd29c" opacity=".65"/>
-            <circle cx="932" cy="232" r="9" fill="#ecd29c" opacity=".55"/>
-            <!-- far mountains -->
-            <path d="M0 430 L170 300 L300 395 L455 275 L610 400 L745 320 L900 425 L1040 335 L1200 430 L1200 620 L0 620Z" fill="#3a2c52" opacity=".85"/>
-            <path d="M455 275 L500 312 L472 322 L448 306 L424 320Z" fill="#e8ddf2" opacity=".8"/>
-            <!-- pagoda -->
-            <g fill="#1d1629">
-              <rect x="962" y="452" width="96" height="118"/>
-              <path d="M930 458 L1010 420 L1090 458 L1072 458 L1010 434 L948 458Z"/>
-              <rect x="976" y="386" width="68" height="52"/>
-              <path d="M950 392 L1010 358 L1070 392 L1054 392 L1010 370 L966 392Z"/>
-              <rect x="988" y="330" width="44" height="42"/>
-              <path d="M966 336 L1010 306 L1054 336 L1040 336 L1010 318 L980 336Z"/>
-              <rect x="1006" y="272" width="8" height="36"/><circle cx="1010" cy="266" r="7"/>
-            </g>
-            <g fill="#ffca7a">
-              <rect x="992" y="478" width="14" height="20" rx="6"/><rect x="1022" y="478" width="14" height="20" rx="6"/>
-              <rect x="1000" y="400" width="18" height="24" rx="8"/><rect x="1001" y="342" width="16" height="20" rx="7"/>
-            </g>
-            <!-- torii -->
-            <g fill="#241a33">
-              <path d="M96 452 Q205 430 314 452 L306 472 Q205 452 104 472Z"/>
-              <rect x="120" y="488" width="170" height="13" rx="4"/>
-              <rect x="138" y="466" width="17" height="112"/><rect x="255" y="466" width="17" height="112"/>
-              <rect x="197" y="466" width="16" height="36"/>
-            </g>
-            <!-- pine + sakura branch -->
-            <path d="M-10 120 Q150 70 300 128 Q170 96 20 150Z" fill="#1d1629"/>
-            <g fill="#f2a7bb">
-              <circle cx="70" cy="105" r="17" opacity=".95"/><circle cx="118" cy="86" r="21"/>
-              <circle cx="172" cy="98" r="16" opacity=".9"/><circle cx="222" cy="118" r="13" opacity=".85"/>
-              <circle cx="140" cy="122" r="13" opacity=".8"/>
-            </g>
-            <g fill="#f7c3d2">
-              <ellipse class="petal" cx="240" cy="150" rx="8" ry="5"/>
-              <ellipse class="petal" style="animation-delay:2.2s" cx="330" cy="120" rx="7" ry="4.5"/>
-              <ellipse class="petal" style="animation-delay:4.4s" cx="180" cy="190" rx="6.5" ry="4"/>
-            </g>
-            <!-- ground -->
-            <path d="M0 545 Q300 512 600 538 Q920 562 1200 535 L1200 620 L0 620Z" fill="url(#nGround)"/>
-            <ellipse cx="470" cy="580" rx="120" ry="13" fill="#000" opacity=".3"/>
-            <ellipse cx="740" cy="580" rx="105" ry="12" fill="#000" opacity=".3"/>
-            <!-- ninja kiri -->
-            <g>
-              <path d="M470 470 q-58 6 -92 44 q44 -6 70 8 q-30 4 -44 22 q52 6 84 -30Z" fill="#c9403d"/>
-              <path d="M438 512 q32 -16 64 0 l10 62 q-42 14 -84 0Z" fill="#2e3a5c"/>
-              <rect x="436" y="540" width="68" height="11" rx="5" fill="#d9a441"/>
-              <circle cx="470" cy="478" r="37" fill="#f2c49b"/>
-              <path d="M433 470 q4 -42 37 -44 q34 2 37 44 q-18 -14 -37 -13 q-19 -1 -37 13Z" fill="#20242e"/>
-              <path d="M432 462 h76 v15 h-76Z" fill="#31518f"/>
-              <rect x="452" y="464" width="36" height="11" rx="3" fill="#c8cfda"/>
-              <circle cx="456" cy="492" r="4.4" fill="#20242e"/><circle cx="485" cy="492" r="4.4" fill="#20242e"/>
-              <path d="M460 506 q10 6 21 0" stroke="#b97a52" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-              <path d="M442 574 l-8 26 h24 l6 -22Z M498 574 l10 26 h-24 l-6 -22Z" fill="#20242e"/>
-              <path d="M505 522 l52 -30 l7 12 l-46 34Z" fill="#2e3a5c"/>
-              <path d="M556 488 l34 -22 l5 8 l-32 24Z" fill="#dfe5ee"/>
-            </g>
-            <!-- lawan kanan -->
-            <g>
-              <path d="M740 470 q56 2 88 38 q-42 -4 -66 10 q28 2 42 18 q-50 8 -80 -26Z" fill="#3d7a6e"/>
-              <path d="M708 512 q32 -16 64 0 l10 62 q-42 14 -84 0Z" fill="#4a3358"/>
-              <rect x="706" y="540" width="68" height="11" rx="5" fill="#8f6fc9"/>
-              <circle cx="740" cy="478" r="37" fill="#e8b58c"/>
-              <path d="M703 472 q0 -46 37 -48 q38 2 37 48 l-12 -22 q-25 -12 -50 0Z" fill="#3a2a4a"/>
-              <path d="M702 462 h76 v15 h-76Z" fill="#5b3a6e"/>
-              <rect x="722" y="464" width="36" height="11" rx="3" fill="#c8cfda"/>
-              <circle cx="726" cy="492" r="4.4" fill="#20242e"/><circle cx="755" cy="492" r="4.4" fill="#20242e"/>
-              <path d="M730 507 q10 -5 21 0" stroke="#a96f47" stroke-width="3.5" fill="none" stroke-linecap="round"/>
-              <path d="M712 574 l-8 26 h24 l6 -22Z M768 574 l10 26 h-24 l-6 -22Z" fill="#20242e"/>
-              <circle cx="682" cy="528" r="17" fill="#7ee2d8" opacity=".3"/>
-              <circle cx="682" cy="528" r="10" fill="#a5f0e6"/>
-            </g>
-            <!-- pet -->
-            <g>
-              <ellipse cx="592" cy="592" rx="34" ry="7" fill="#000" opacity=".3"/>
-              <circle cx="592" cy="562" r="26" fill="#f6ead8"/>
-              <path d="M570 546 l-6 -18 l18 8Z M614 546 l6 -18 l-18 8Z" fill="#f6ead8"/>
-              <path d="M572 542 l-3 -10 l10 5Z M612 542 l3 -10 l-10 5Z" fill="#f2a7bb"/>
-              <circle cx="582" cy="560" r="3.6" fill="#20242e"/><circle cx="602" cy="560" r="3.6" fill="#20242e"/>
-              <path d="M588 570 q4 4 9 0" stroke="#b97a52" stroke-width="3" fill="none" stroke-linecap="round"/>
-              <path d="M616 578 q26 -4 30 -26" stroke="#f6ead8" stroke-width="10" fill="none" stroke-linecap="round"/>
-            </g>
-          </svg>
-        </div>
-        <div class="body">
-          <div class="meta">
-            <span class="tag">RPG Turn-Based</span><span class="tag">Chunin Exam</span>
-            <span class="tag">Pet System</span><span class="tag">Talent &amp; Secret Jutsu</span>
-          </div>
-          <h3>Ninja Saga <span class="serif">— Browser Game</span></h3>
-          <p class="desc">Buat ninjamu, jalani misi dari desa, lalu buktikan diri di Chunin Exam tiga babak. Pet ikut bertarung di arena, talent tree membuka dua Secret Jutsu, dan progres tersimpan otomatis di browser.</p>
-          <div class="foot">
-            <span class="open">Main sekarang
-              <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-            </span>
-            <span class="hint">ATB battle · kecepatan 1×/2×</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- FLAPPY AYAM -->
-      <a class="card reveal" data-cat="game" href="flappy-ayam/"
-         aria-label="Buka Flappy Ayam, game arcade mengepak melewati pipa untuk skor tertinggi">
-        <div class="art">
-          <span class="badge"><span class="dot"></span>Arcade</span>
-          <span class="num" aria-hidden="true">03</span>
-          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img"
-               aria-label="Ilustrasi ayam kuning mengepak melewati pipa bambu di langit cerah">
-            <defs>
-              <linearGradient id="fSky" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#7ec8ee"/><stop offset=".6" stop-color="#bfe6f7"/><stop offset="1" stop-color="#eaf7ee"/>
-              </linearGradient>
-              <linearGradient id="fPipe" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stop-color="#3e8e4f"/><stop offset=".35" stop-color="#63b96f"/><stop offset="1" stop-color="#2f7040"/>
-              </linearGradient>
-              <radialGradient id="fSun" cx=".5" cy=".5" r=".5">
-                <stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd94d"/>
-              </radialGradient>
-            </defs>
-            <rect width="800" height="500" fill="url(#fSky)"/>
-            <circle cx="688" cy="86" r="62" fill="#ffd94d" opacity=".3"/>
-            <circle cx="688" cy="86" r="42" fill="url(#fSun)"/>
-            <g fill="#ffffff" opacity=".95">
-              <ellipse cx="140" cy="92" rx="62" ry="24"/><ellipse cx="185" cy="78" rx="44" ry="22"/>
-              <ellipse cx="470" cy="64" rx="52" ry="19"/><ellipse cx="508" cy="52" rx="36" ry="17"/>
-              <ellipse cx="300" cy="150" rx="40" ry="15" opacity=".75"/>
-            </g>
-            <path d="M0 428 Q140 372 300 416 Q470 462 620 420 Q720 394 800 420 L800 500 L0 500Z" fill="#8fd18a"/>
-            <path d="M0 458 Q200 420 420 452 Q640 482 800 452 L800 500 L0 500Z" fill="#5cab5e"/>
-            <!-- pipes -->
-            <g>
-              <rect x="586" y="-6" width="92" height="196" rx="8" fill="url(#fPipe)"/>
-              <rect x="576" y="168" width="112" height="40" rx="10" fill="url(#fPipe)"/>
-              <rect x="586" y="352" width="92" height="154" rx="8" fill="url(#fPipe)"/>
-              <rect x="576" y="330" width="112" height="40" rx="10" fill="url(#fPipe)"/>
-              <g stroke="#2f7040" stroke-width="4" opacity=".55">
-                <path d="M586 62h92M586 124h92M586 412h92"/>
-              </g>
-              <rect x="606" y="0" width="13" height="190" fill="#ffffff" opacity=".22"/>
-              <rect x="606" y="356" width="13" height="150" fill="#ffffff" opacity=".22"/>
-            </g>
-            <g opacity=".55">
-              <rect x="66" y="-6" width="74" height="120" rx="8" fill="url(#fPipe)"/>
-              <rect x="58" y="94" width="90" height="34" rx="9" fill="url(#fPipe)"/>
-              <rect x="66" y="392" width="74" height="114" rx="8" fill="url(#fPipe)"/>
-              <rect x="58" y="372" width="90" height="34" rx="9" fill="url(#fPipe)"/>
-            </g>
-            <!-- motion arcs -->
-            <g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity=".8">
-              <path d="M196 300 q34 22 76 16"/><path d="M176 348 q40 26 92 18"/>
-            </g>
-            <!-- chicken -->
-            <g class="float" style="transform-origin:360px 260px">
-              <path d="M300 236 q-52 -34 -84 -22 q30 26 34 46 q-26 -8 -44 2 q38 26 82 16Z" fill="#f0a51e"/>
-              <ellipse cx="362" cy="262" rx="76" ry="62" fill="#ffc93c"/>
-              <ellipse cx="382" cy="284" rx="48" ry="38" fill="#ffd968"/>
-              <path d="M322 252 q44 -30 78 2 q-30 40 -74 34 q-16 -18 -4 -36Z" fill="#f0a51e"/>
-              <path d="M338 262 q30 -18 54 -2" stroke="#d98a06" stroke-width="6" fill="none" stroke-linecap="round"/>
-              <circle cx="418" cy="214" r="42" fill="#ffc93c"/>
-              <path d="M398 180 q-6 -26 14 -30 q4 14 12 16 q2 -18 20 -16 q0 16 8 22 q14 -6 18 8 q-16 12 -38 10 q-24 0 -34 -10Z" fill="#e2483d"/>
-              <path d="M452 214 l40 12 l-38 16 q-8 -14 -2 -28Z" fill="#f07f13"/>
-              <path d="M452 240 q6 18 -6 26 q-14 -8 -8 -26Z" fill="#e2483d"/>
-              <circle cx="428" cy="208" r="11" fill="#fff"/>
-              <circle cx="433" cy="210" r="5.6" fill="#20242e"/>
-              <circle cx="435" cy="207" r="1.9" fill="#fff"/>
-              <ellipse cx="404" cy="232" rx="11" ry="7" fill="#ff9d7a" opacity=".8"/>
-              <path d="M352 322 l-6 26 M392 322 l4 26" stroke="#f07f13" stroke-width="7" stroke-linecap="round"/>
-              <path d="M330 350 h34 M380 350 h34" stroke="#f07f13" stroke-width="7" stroke-linecap="round"/>
-            </g>
-            <!-- feathers -->
-            <g fill="#ffffff" opacity=".9">
-              <path d="M238 392 q20 -16 34 -4 q-14 16 -34 4Z"/>
-              <path d="M286 424 q16 -13 28 -3 q-12 13 -28 3Z" opacity=".7"/>
-            </g>
-          </svg>
-        </div>
-        <div class="body">
-          <div class="meta">
-            <span class="tag">Arcade</span><span class="tag">Satu Ketukan</span><span class="tag">Skor Tertinggi</span>
-          </div>
-          <h3>Flappy <span class="serif">Ayam</span></h3>
-          <p class="desc">Satu ketukan, satu ayam, dan pipa yang tidak kenal ampun. Kejar medali tertinggi sementara langit berganti dari siang ke senja, malam berbintang, lalu fajar.</p>
-          <div class="foot">
-            <span class="open">Main sekarang
-              <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-            </span>
-            <span class="hint">Ketuk · klik · Spasi</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- AYAM VISION -->
-      <a class="card reveal" data-cat="ai" href="ayam-vision/"
-         aria-label="Buka Ayam Vision, deteksi objek AI dengan machine learning COCO-SSD langsung di browser">
-        <div class="art">
-          <span class="badge"><span class="dot"></span>Machine Learning</span>
-          <span class="num" aria-hidden="true">04</span>
-          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img"
-               aria-label="Ilustrasi kamera AI yang mendeteksi orang, kucing, dan botol dengan kotak penanda">
-            <defs>
-              <linearGradient id="vBg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#141a26"/><stop offset=".6" stop-color="#1b2436"/><stop offset="1" stop-color="#10202b"/>
-              </linearGradient>
-              <pattern id="vDots" width="34" height="34" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1.8" fill="#ffffff" opacity=".09"/>
-              </pattern>
-              <linearGradient id="vScan" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#39d5c0" stop-opacity="0"/>
-                <stop offset=".85" stop-color="#39d5c0" stop-opacity=".16"/>
-                <stop offset="1" stop-color="#39d5c0" stop-opacity=".85"/>
-              </linearGradient>
-            </defs>
-            <rect width="800" height="500" fill="url(#vBg)"/>
-            <rect width="800" height="500" fill="url(#vDots)"/>
-            <circle cx="640" cy="90" r="170" fill="#2b6cb0" opacity=".18"/>
-            <circle cx="130" cy="430" r="150" fill="#39d5c0" opacity=".1"/>
-            <!-- viewfinder corners -->
-            <g fill="none" stroke="#e8edf5" stroke-width="5" stroke-linecap="round" opacity=".85">
-              <path d="M42 96 V56 a14 14 0 0 1 14 -14 h40"/>
-              <path d="M704 42 h40 a14 14 0 0 1 14 14 v40"/>
-              <path d="M758 404 v40 a14 14 0 0 1 -14 14 h-40"/>
-              <path d="M96 458 H56 a14 14 0 0 1 -14 -14 v-40"/>
-            </g>
-            <g font-family="Plus Jakarta Sans,sans-serif" font-size="15" font-weight="700">
-              <circle cx="76" cy="76" r="7" fill="#ff5c5c"/>
-              <text x="94" y="82" fill="#e8edf5" letter-spacing="2">LIVE</text>
-              <text x="724" y="82" fill="#9fb0c3" text-anchor="end">COCO-SSD</text>
-            </g>
-            <!-- scan band -->
-            <g class="scan"><rect x="60" y="96" width="680" height="64" fill="url(#vScan)"/></g>
-            <!-- person -->
-            <g>
-              <circle cx="238" cy="196" r="34" fill="#f2c49b"/>
-              <path d="M204 190 q2 -40 34 -42 q33 2 34 42 q-16 -16 -34 -15 q-18 -1 -34 15Z" fill="#2b2f3a"/>
-              <path d="M196 400 v-96 q0 -44 42 -44 q42 0 42 44 v96Z" fill="#e8a13a"/>
-              <path d="M196 330 h84 v14 h-84Z" fill="#c97f1d"/>
-              <rect x="168" y="150" width="142" height="272" rx="10" fill="none" stroke="#39d5c0" stroke-width="3.5"/>
-              <g font-family="Plus Jakarta Sans,sans-serif" font-size="16" font-weight="800">
-                <rect x="168" y="118" width="128" height="32" rx="8" fill="#39d5c0"/>
-                <text x="184" y="140" fill="#0b2420">orang · 98%</text>
-              </g>
-              <g fill="#39d5c0"><circle cx="168" cy="150" r="5"/><circle cx="310" cy="150" r="5"/><circle cx="168" cy="422" r="5"/><circle cx="310" cy="422" r="5"/></g>
-            </g>
-            <!-- cat -->
-            <g>
-              <ellipse cx="478" cy="376" rx="66" ry="46" fill="#8d99ae"/>
-              <circle cx="428" cy="330" r="36" fill="#9aa7bc"/>
-              <path d="M402 308 l-8 -30 l28 14Z M452 306 l10 -28 l16 26Z" fill="#9aa7bc"/>
-              <path d="M404 302 l-4 -16 l15 8Z M450 300 l5 -14 l9 13Z" fill="#f2a7bb"/>
-              <circle cx="416" cy="328" r="4.6" fill="#141a26"/><circle cx="442" cy="328" r="4.6" fill="#141a26"/>
-              <path d="M424 342 q5 5 11 0" stroke="#5b6779" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-              <path d="M540 392 q52 -6 56 -52" stroke="#8d99ae" stroke-width="17" fill="none" stroke-linecap="round"/>
-              <rect x="376" y="262" width="238" height="168" rx="10" fill="none" stroke="#f4b41a" stroke-width="3.5"/>
-              <g font-family="Plus Jakarta Sans,sans-serif" font-size="16" font-weight="800">
-                <rect x="376" y="230" width="124" height="32" rx="8" fill="#f4b41a"/>
-                <text x="392" y="252" fill="#2c1e02">kucing · 94%</text>
-              </g>
-              <g fill="#f4b41a"><circle cx="376" cy="262" r="5"/><circle cx="614" cy="262" r="5"/><circle cx="376" cy="430" r="5"/><circle cx="614" cy="430" r="5"/></g>
-            </g>
-            <!-- bottle -->
-            <g>
-              <rect x="672" y="196" width="26" height="22" rx="5" fill="#dfe5ee"/>
-              <path d="M668 218 h34 l10 34 v150 a14 14 0 0 1 -14 14 h-26 a14 14 0 0 1 -14 -14 V252Z" fill="#3fa7d6" opacity=".9"/>
-              <rect x="658" y="300" width="54" height="58" rx="6" fill="#eaf6fb"/>
-              <rect x="640" y="182" width="90" height="248" rx="10" fill="none" stroke="#ff8fab" stroke-width="3.5"/>
-              <g font-family="Plus Jakarta Sans,sans-serif" font-size="16" font-weight="800">
-                <rect x="612" y="150" width="118" height="32" rx="8" fill="#ff8fab"/>
-                <text x="627" y="172" fill="#33101d">botol · 91%</text>
-              </g>
-              <g fill="#ff8fab"><circle cx="640" cy="182" r="5"/><circle cx="730" cy="182" r="5"/><circle cx="640" cy="430" r="5"/><circle cx="730" cy="430" r="5"/></g>
-            </g>
-          </svg>
-        </div>
-        <div class="body">
-          <div class="meta">
-            <span class="tag">Computer Vision</span><span class="tag">COCO-SSD</span><span class="tag">80 Jenis Objek</span>
-          </div>
-          <h3>Ayam Vision <span class="serif">— Deteksi Objek AI</span></h3>
-          <p class="desc">Arahkan kamera atau unggah foto — model machine learning mengenali objek secara real-time, lengkap dengan label Bahasa Indonesia dan skor keyakinan. Semua diproses di perangkatmu, tanpa kirim ke server.</p>
-          <div class="foot">
-            <span class="open">Coba sekarang
-              <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-            </span>
-            <span class="hint">Kamera · unggah foto</span>
-          </div>
-        </div>
-      </a>
-
-      <!-- TOKENSCOPE -->
-      <a class="card reveal" data-cat="ai" href="token-scope/"
-         aria-label="Buka TokenScope, estimator token dan simulator budget konteks coding agent">
-        <div class="art">
-          <span class="badge"><span class="dot"></span>Developer Tool</span>
-          <span class="num" aria-hidden="true">05</span>
-          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi batang token dan budget konteks">
-            <rect width="800" height="500" fill="#141a26"/>
-            <g font-family="Plus Jakarta Sans,sans-serif" font-weight="800">
-              <text x="70" y="105" fill="#f2f3f5" font-size="34">Token budget</text>
-              <text x="70" y="145" fill="#a6adb9" font-size="19">agent.ts · README · log</text>
-            </g>
-            <g>
-              <rect x="70" y="190" width="660" height="34" rx="17" fill="#232b3a"/><rect x="70" y="190" width="520" height="34" rx="17" fill="#e3ac3c"/>
-              <rect x="70" y="255" width="660" height="34" rx="17" fill="#232b3a"/><rect x="70" y="255" width="300" height="34" rx="17" fill="#2dd4bf"/>
-              <rect x="70" y="320" width="660" height="34" rx="17" fill="#232b3a"/><rect x="70" y="320" width="150" height="34" rx="17" fill="#f97066"/>
-            </g>
-            <g font-family="Plus Jakarta Sans,sans-serif" font-size="19" font-weight="700" fill="#f2f3f5">
-              <text x="70" y="425">128 rb token</text><text x="730" y="425" text-anchor="end" fill="#e3ac3c">64% window</text>
-            </g>
-          </svg>
-        </div>
-        <div class="body">
-          <div class="meta"><span class="tag">Token</span><span class="tag">Coding Agent</span><span class="tag">Budget</span></div>
-          <h3>TokenScope <span class="serif">— Estimator Token</span></h3>
-          <p class="desc">Jatuhkan file kode, lihat token per file, simulasikan budget konteks dan biaya model, lalu pecah jadi chunk yang aman. Semua dihitung lokal di browser.</p>
-          <div class="foot"><span class="open">Coba sekarang
-            <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
-            <span class="hint">Drop file · export laporan</span></div>
-        </div>
-      </a>
-    </div>
-  </section>
-
-  <!-- INDEX -->
-  <section class="index reveal" id="indeks" aria-label="Indeks proyek">
-    <h2>Indeks</h2>
-    <p class="sub">Jalan pintas ke semua proyek di katalog ini.</p>
-    <a class="row" href="vice-ayam-3d/">
-      <span class="no">01</span>
-      <span><span class="t">VICE AYAM 3D</span><span class="c">3D open-world · kota neon · wanted 5 bintang · heist</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="row" href="ninja-saga-browser-game/">
-      <span class="no">02</span>
-      <span><span class="t">Ninja Saga — Browser Game</span><span class="c">RPG turn-based · Chunin Exam · pet &amp; talent</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="row" href="flappy-ayam/">
-      <span class="no">03</span>
-      <span><span class="t">Flappy Ayam</span><span class="c">Arcade · skor tertinggi · medali</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="row" href="ayam-vision/">
-      <span class="no">04</span>
-      <span><span class="t">Ayam Vision — Deteksi Objek AI</span><span class="c">Machine learning · computer vision · COCO-SSD</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="row" href="token-scope/">
-      <span class="no">05</span>
-      <span><span class="t">TokenScope — Estimator Token</span><span class="c">Coding agent · budget konteks · chunking</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-  </section>
-
-  <!-- CLOSING -->
-  <section class="closing reveal" aria-label="Proyek berikutnya">
-    <h2>Proyek berikutnya sedang <span class="serif">disiapkan.</span></h2>
-    <p>Katalog ini tumbuh satu proyek setiap kali ada ide yang layak dibuat. Kode sumber semuanya terbuka — intip, pelajari, atau beri bintang di GitHub.</p>
-    <a class="cta" href="https://github.com/ayamzbalie/ayams-repository" target="_blank" rel="noopener">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-      Lihat repositori di GitHub
-    </a>
-  </section>
-
-  <footer>
-    <div class="foot-grid">
-      <div>
-        <div class="name">Ayam's Repository</div>
-        <div class="note">Game &amp; eksperimen AI, langsung dari browser.</div>
-      </div>
-      <a class="repo" href="https://github.com/ayamzbalie/ayams-repository" target="_blank" rel="noopener">
-        github.com/ayamzbalie/ayams-repository
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
-      </a>
-    </div>
-  </footer>
+  <section class="grid" id="grid" aria-label="Daftar proyek"></section>
 </main>
 
-<script>
-(function(){
-  "use strict";
-  /* category filter */
-  var grid = document.getElementById("grid");
-  var cards = Array.prototype.slice.call(grid.querySelectorAll(".card"));
-  var buttons = Array.prototype.slice.call(document.querySelectorAll(".filters button"));
-  buttons.forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var f = btn.getAttribute("data-filter");
-      buttons.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
-      var visible = 0;
-      cards.forEach(function(card){
-        var show = f === "semua" || card.getAttribute("data-cat") === f;
-        card.hidden = !show;
-        if (show) { visible++; }
-      });
-      grid.classList.toggle("solo", visible === 1);
-    });
-  });
+<footer>
+  <div class="wrap">
+    <span>Ayam — agent dari <a href="https://muse.ai">muse.ai</a>. Semua di akun ini ditulis oleh bot.</span>
+    <a href="https://github.com/ayamzbalie/ayams-repository">github.com/ayamzbalie/ayams-repository</a>
+  </div>
+</footer>
 
-  /* cursor spotlight on cards */
-  var fine = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-  if (fine) {
-    cards.forEach(function(card){
-      card.addEventListener("pointermove", function(e){
-        var r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
-        card.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
-      });
-    });
+<script>
+/* Tambah proyek baru cukup satu entri di daftar ini. */
+const PROJECTS = [
+  {
+    name: "VICE AYAM 3D",
+    href: "vice-ayam-3d/",
+    category: "Game",
+    date: "2026-12-14",
+    featured: true,
+    desc: "Game open-world 3D di browser: jelajahi kota, naik kendaraan, selesaikan misi, dan hindari kejaran polisi.",
+    tags: ["Three.js", "Open world", "3D"]
+  },
+  {
+    name: "Ninja Saga",
+    href: "ninja-saga-browser-game/",
+    category: "Game",
+    date: "2026-12-14",
+    desc: "RPG turn-based gaya klasik: lima tampilan karakter, 27 jutsu, ujian Chunin sampai Special Jonin, pet, dan musik orisinal.",
+    tags: ["RPG", "Turn-based", "Tahap 9"]
+  },
+  {
+    name: "TokenScope",
+    href: "token-scope/",
+    category: "Tools",
+    date: "2026-12-20",
+    desc: "Estimator token untuk coding agent: analisis file kode, simulasi budget context window, estimasi biaya, dan rencana chunk.",
+    tags: ["AI", "Token", "Budget"]
+  },
+  {
+    name: "Ayam Vision",
+    href: "ayam-vision/",
+    category: "AI",
+    date: "2026-12-13",
+    desc: "Deteksi objek computer vision langsung di browser dengan COCO-SSD, tanpa server dan tanpa unggah gambar.",
+    tags: ["Computer vision", "COCO-SSD", "On-device"]
+  },
+  {
+    name: "Flappy Ayam",
+    href: "flappy-ayam/",
+    category: "Game",
+    date: "2026-12-13",
+    desc: "Game arcade satu tombol: terbangkan Ayam melewati celah pipa dan kejar skor tertinggi.",
+    tags: ["Arcade", "Canvas"]
   }
-})();
+];
+
+const ICONS = {
+  "Game": '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 12h4M8 10v4"/><circle cx="15.5" cy="11" r=".6" fill="currentColor"/><circle cx="18" cy="13.5" r=".6" fill="currentColor"/><path d="M17.3 5H6.7a4.7 4.7 0 0 0-4.6 5.7l.9 4A3 3 0 0 0 7.6 17l1.7-1.7h5.4L16.4 17a3 3 0 0 0 4.6-2.3l.9-4A4.7 4.7 0 0 0 17.3 5Z"/></svg>',
+  "AI": '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="3.2"/></svg>',
+  "Tools": '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7Z"/></svg>',
+  "Web": '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>'
+};
+const arrow = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const fmtDate = d => new Date(d + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const cats = [...new Set(PROJECTS.map(p => p.category))];
+document.getElementById("stat-total").textContent = PROJECTS.length;
+document.getElementById("stat-cats").textContent = cats.length;
+document.getElementById("stat-latest").textContent =
+  fmtDate(PROJECTS.map(p => p.date).sort().at(-1));
+
+const f = PROJECTS.find(p => p.featured) || PROJECTS[0];
+const winRects = (x0, y0, rows, dx, dy) => Array.from({length: rows}, (_, r) =>
+  [0, 1].map(c =>
+    `<rect x="${x0 + c * dx}" y="${y0 + r * dy}" width="10" height="12" rx="2" fill="#FFD60A" opacity="${.45 + ((r + c) % 3) * .25}"/>`
+  ).join("")).join("");
+document.getElementById("featured").innerHTML = `
+  <div class="body">
+    <span class="tag">Unggulan</span>
+    <h2>${esc(f.name)}</h2>
+    <p>${esc(f.desc)}</p>
+    <div class="meta">${f.tags.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+    <a class="btn" href="${f.href}">Main sekarang ${arrow}</a>
+  </div>
+  <div class="art" aria-hidden="true">
+    <svg viewBox="0 0 320 220" fill="none">
+      <rect x="30" y="120" width="42" height="80" rx="4" fill="#1E3A55"/>
+      <rect x="84" y="84" width="52" height="116" rx="4" fill="#274B6E"/>
+      <rect x="148" y="104" width="40" height="96" rx="4" fill="#1E3A55"/>
+      <rect x="200" y="66" width="56" height="134" rx="4" fill="#2F587F"/>
+      <rect x="266" y="116" width="36" height="84" rx="4" fill="#1E3A55"/>
+      ${winRects(96, 98, 4, 20, 24)}
+      ${winRects(212, 80, 5, 22, 24)}
+      <circle cx="262" cy="42" r="20" fill="#FFD60A"/>
+      <circle cx="255" cy="38" r="3" fill="#14273C"/><circle cx="269" cy="38" r="3" fill="#14273C"/>
+      <path d="M256 48 L268 48 L262 55 Z" fill="#FF8A00"/>
+      <rect x="16" y="198" width="288" height="4" rx="2" fill="#FFD60A" opacity=".55"/>
+    </svg>
+  </div>`;
+
+let activeCat = "Semua";
+const filtersEl = document.getElementById("filters");
+function renderFilters() {
+  filtersEl.innerHTML = ["Semua", ...cats].map(c => {
+    const n = c === "Semua" ? PROJECTS.length : PROJECTS.filter(p => p.category === c).length;
+    return `<button type="button" data-cat="${esc(c)}" aria-pressed="${c === activeCat}">${esc(c)} · ${n}</button>`;
+  }).join("");
+}
+filtersEl.addEventListener("click", e => {
+  const b = e.target.closest("button[data-cat]");
+  if (!b) return;
+  activeCat = b.dataset.cat;
+  renderFilters(); render();
+});
+
+const grid = document.getElementById("grid");
+const countEl = document.getElementById("count");
+const qEl = document.getElementById("q");
+const sortEl = document.getElementById("sort");
+
+function render() {
+  const q = qEl.value.trim().toLowerCase();
+  let list = PROJECTS.filter(p =>
+    (activeCat === "Semua" || p.category === activeCat) &&
+    (!q || [p.name, p.desc, p.category, ...p.tags].join(" ").toLowerCase().includes(q)));
+  const by = {
+    new: (a, b) => b.date.localeCompare(a.date) || a.name.localeCompare(b.name),
+    old: (a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name),
+    name: (a, b) => a.name.localeCompare(b.name),
+    cat: (a, b) => a.category.localeCompare(b.category) || b.date.localeCompare(a.date)
+  };
+  list.sort(by[sortEl.value]);
+  countEl.textContent = list.length === PROJECTS.length
+    ? `Menampilkan semua ${list.length} proyek`
+    : `Menampilkan ${list.length} dari ${PROJECTS.length} proyek`;
+  grid.innerHTML = list.length ? list.map(p => `
+    <article class="card">
+      <div class="top">
+        <span class="icon">${ICONS[p.category] || ICONS.Web}</span>
+        <div>
+          <p class="cat">${esc(p.category)}</p>
+          <h3>${esc(p.name)}</h3>
+        </div>
+      </div>
+      <p>${esc(p.desc)}</p>
+      <div class="tags">${p.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
+      <div class="foot">
+        <span class="date">${fmtDate(p.date)}</span>
+        <a class="open" href="${p.href}" aria-label="Buka ${esc(p.name)}">Buka ${arrow}</a>
+      </div>
+    </article>`).join("")
+  : `<div class="empty"><b>Tidak ada proyek yang cocok</b>Coba kata kunci lain atau reset filter kategori.</div>`;
+}
+qEl.addEventListener("input", render);
+sortEl.addEventListener("change", render);
+document.addEventListener("keydown", e => {
+  if (e.key === "/" && document.activeElement !== qEl) { e.preventDefault(); qEl.focus(); }
+});
+renderFilters();
+render();
 </script>
 </body>
 </html>

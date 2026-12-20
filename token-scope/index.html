@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="TokenScope — estimator token, simulator budget konteks, dan perencana chunk untuk coding agent.">
+<link rel="icon" href="data:,">
+<title>TokenScope — Estimator Token Coding Agent</title>
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" aria-label="Kembali ke katalog Ayam's Repository">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 17c4-1 5-4 5-8V5l3 3 3-3v4c0 4 1 7 5 8-3 2-6 3-8 3s-5-1-8-3Z"/><circle cx="12" cy="14" r="1.6"/></svg></span>
+    <span>TokenScope</span>
+  </a>
+  <span class="version">v1.0</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Coding agent token budget</p>
+    <h1>Lihat tokenmu sebelum agent membakarnya.</h1>
+    <p class="lede">Tempel atau jatuhkan file kode, ukur estimasi token per file, simulasikan budget konteks model, lalu pecah konten besar jadi chunk yang aman. Semua dihitung lokal di browser.</p>
+  </section>
+
+  <section class="stats" aria-label="Ringkasan token">
+    <article class="stat"><span class="stat-label">Total token</span><strong id="stat-tokens">0</strong><span class="stat-sub" id="stat-files">0 file</span></article>
+    <article class="stat"><span class="stat-label">Karakter</span><strong id="stat-chars">0</strong><span class="stat-sub" id="stat-lines">0 baris</span></article>
+    <article class="stat"><span class="stat-label">Budget terpakai</span><strong id="stat-budget">0%</strong><span class="stat-sub" id="stat-model">—</span></article>
+    <article class="stat"><span class="stat-label">Estimasi biaya input</span><strong id="stat-cost">$0.0000</strong><span class="stat-sub">per satu kali kirim</span></article>
+  </section>
+
+  <div class="grid">
+    <section class="panel input-panel" aria-labelledby="input-title">
+      <div class="panel-head">
+        <h2 id="input-title">Konten</h2>
+        <div class="actions">
+          <button type="button" class="btn ghost" id="btn-sample">Data contoh</button>
+          <button type="button" class="btn ghost danger" id="btn-clear">Bersihkan</button>
+        </div>
+      </div>
+      <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Pilih atau jatuhkan file teks dan kode">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <p><strong>Jatuhkan file di sini</strong> atau klik untuk memilih</p>
+        <p class="hint">Teks &amp; kode, maks 2 MB per file. Tidak diunggah ke mana pun.</p>
+        <input type="file" id="file-input" multiple hidden>
+      </div>
+      <label class="field-label" for="paste-name">Nama tempelan</label>
+      <input id="paste-name" type="text" value="tempelan.txt" autocomplete="off">
+      <label class="field-label" for="paste-area">Atau tempel teks / kode</label>
+      <textarea id="paste-area" rows="9" placeholder="Tempel kode, prompt, log, atau dokumen di sini…" spellcheck="false"></textarea>
+      <button type="button" class="btn primary" id="btn-add-paste">Tambahkan tempelan</button>
+      <p class="notice" id="notice" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" aria-labelledby="files-title">
+      <div class="panel-head"><h2 id="files-title">Ranking file</h2><span class="hint" id="files-hint">Terbesar di atas</span></div>
+      <div id="chart" class="chart"></div>
+      <ul id="file-list" class="file-list"></ul>
+      <p class="empty" id="files-empty">Belum ada konten. Tambahkan file, tempelan, atau data contoh untuk mulai mengukur.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="budget-title">
+      <div class="panel-head"><h2 id="budget-title">Simulator budget</h2></div>
+      <label class="field-label" for="model-select">Model</label>
+      <select id="model-select"></select>
+      <div class="budget-bar" role="img" aria-label="Bar pemakaian context window"><div id="budget-fill"></div></div>
+      <dl class="kv">
+        <div><dt>Context window</dt><dd id="kv-window">—</dd></div>
+        <div><dt>Terpakai</dt><dd id="kv-used">0 token</dd></div>
+        <div><dt>Sisa</dt><dd id="kv-left">—</dd></div>
+        <div><dt>Harga input</dt><dd id="kv-price">—</dd></div>
+      </dl>
+      <label class="field-label" for="reserve-range">Cadangan untuk jawaban &amp; tool: <span id="reserve-val">20%</span></label>
+      <input id="reserve-range" type="range" min="0" max="60" step="5" value="20">
+      <p class="verdict" id="budget-verdict"></p>
+      <div class="actions wrap">
+        <button type="button" class="btn" id="btn-export-md">Export Markdown</button>
+        <button type="button" class="btn" id="btn-export-json">Export JSON</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="chunk-title">
+      <div class="panel-head">
+        <h2 id="chunk-title">Rencana chunk</h2>
+        <button type="button" class="btn ghost" id="btn-copy-chunks">Salin ringkasan</button>
+      </div>
+      <p class="hint">Chunk dihitung dari budget efektif model terpilih setelah cadangan. File utuh diprioritaskan; file raksasa dipecah per baris.</p>
+      <div id="chunk-list" class="chunk-list"></div>
+      <h3>Saran penghematan</h3>
+      <ul id="tips" class="tips"></ul>
+    </section>
+  </div>
+
+  <footer>
+    <p>TokenScope menghitung estimasi heuristik, bukan tokenizer resmi provider. Angka biaya memakai harga input publik per 1 juta token dan bisa berubah — cek halaman harga model sebelum mengambil keputusan.</p>
+  </footer>
+</main>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

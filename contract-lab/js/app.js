@@ -118,3 +118,31 @@
     }
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown" }));
+    a.download = "contractlab-laporan.md"; a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $("shareBtn").addEventListener("click", async () => {
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(spec()))));
+    const url = location.origin + location.pathname + "#s=" + encoded;
+    await navigator.clipboard.writeText(url);
+    $("shareBtn").textContent = "Tautan tersalin";
+    setTimeout(() => ($("shareBtn").textContent = "Salin tautan berbagi"), 1600);
+  });
+
+  function restoreFromHash() {
+    const m = location.hash.match(/#s=([A-Za-z0-9+/=]+)/);
+    if (!m) return false;
+    try {
+      const s = JSON.parse(decodeURIComponent(escape(atob(m[1]))));
+      $("fnBody").value = s.fnBody || ""; $("requires").value = s.requires || "true";
+      $("ensures").value = s.ensures || ""; $("generator").value = s.generator || "intArray";
+      $("runs").value = s.runs || 500; $("seed").value = s.seed || 42;
+      $("presetNote").textContent = "Kontrak dari tautan berbagi.";
+      return true;
+    } catch { return false; }
+  }
+
+  if (!restoreFromHash()) loadPreset(presets[2]); // buggy dedupe first: find it
+  drawChart();
+})();

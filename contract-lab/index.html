@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContractLab — Playground Kontrak Kode</title>
+<meta name="description" content="Tulis fungsi beserta kontrak requires/ensures, lalu buktikan dengan property-based fuzzing dan counterexample minimal, langsung di browser.">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<div class="bg" aria-hidden="true"><span class="orb o1"></span><span class="orb o2"></span><span class="orb o3"></span></div>
+<header class="top">
+  <a class="brand" href="../">
+    <svg width="30" height="30" viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="26" r="15" fill="#ffc93c"/><circle cx="33" cy="15" r="8" fill="#ffd968"/><path d="M40 15l7 3-7 3z" fill="#f07f13"/><circle cx="35" cy="13" r="1.8" fill="#20242e"/><path d="M18 12q2-6 7-5M24 10q4-5 8-3" stroke="#e2483d" stroke-width="3" stroke-linecap="round"/></svg>
+    <span>Ayam's Repository</span>
+  </a>
+  <span class="badge">Tren 20 Des 2026 · Verified Code</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="kicker">DESIGN BY CONTRACT</p>
+    <h1>Contract<span class="serif">Lab</span></h1>
+    <p class="sub">Tulis fungsi plus kontrak <code>requires</code> / <code>ensures</code>, lalu biarkan fuzzer mencoba ribuan input acak. Kalau kontrak dilanggar, kamu dapat <strong>counterexample paling kecil</strong>.</p>
+  </section>
+
+  <section class="presets" aria-label="Preset kontrak">
+    <div class="presets-head"><h2>Preset</h2><span id="presetNote" class="note"></span></div>
+    <div id="presetList" class="chips" role="listbox" aria-label="Pilih preset"></div>
+  </section>
+
+  <section class="grid">
+    <div class="panel editor">
+      <label class="field"><span>Fungsi <code>function(input)</code></span>
+        <textarea id="fnBody" rows="6" spellcheck="false"></textarea></label>
+      <label class="field"><span><code>requires(input)</code> — syarat awal</span>
+        <textarea id="requires" rows="2" spellcheck="false"></textarea></label>
+      <label class="field"><span><code>ensures(input, output)</code> — janji hasil</span>
+        <textarea id="ensures" rows="3" spellcheck="false"></textarea></label>
+      <div class="controls">
+        <label>Generator
+          <select id="generator">
+            <option value="intArray">Array bilangan</option>
+            <option value="sortedArray">Array terurut</option>
+            <option value="int">Bilangan</option>
+            <option value="pair">Pasangan bilangan</option>
+            <option value="string">String</option>
+          </select></label>
+        <label>Jumlah uji <input id="runs" type="number" min="10" max="5000" step="10" value="500"></label>
+        <label>Seed <input id="seed" type="number" value="42"></label>
+        <button id="runBtn" class="primary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg>
+          Buktikan
+        </button>
+      </div>
+      <p class="hint">Kode kamu dijalankan lokal di browser ini saja. Ctrl+Enter untuk menjalankan.</p>
+    </div>
+
+    <div class="panel result" aria-live="polite">
+      <h2>Hasil</h2>
+      <div id="resultBox" class="result-box idle">
+        <p class="result-title">Belum diuji</p>
+        <p class="result-desc">Pilih preset atau tulis kontrakmu, lalu tekan Buktikan.</p>
+      </div>
+      <div id="counterBox" class="counter" hidden>
+        <h3>Counterexample minimal</h3>
+        <pre id="counterPre"></pre>
+        <button id="copyBtn" type="button" class="ghost">Salin counterexample</button>
+      </div>
+      <div class="stats">
+        <div><strong id="statTested">0</strong><span>diuji</span></div>
+        <div><strong id="statSkipped">0</strong><span>dilewati requires</span></div>
+        <div><strong id="statMs">0 ms</strong><span>waktu</span></div>
+        <div><strong id="statRuns">0</strong><span>total sesi</span></div>
+      </div>
+      <canvas id="chart" width="520" height="120" aria-label="Grafik riwayat pengujian"></canvas>
+      <div class="actions">
+        <button id="exportBtn" type="button" class="ghost">Export laporan</button>
+        <button id="shareBtn" type="button" class="ghost">Salin tautan berbagi</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="explain">
+    <h2>Kenapa kontrak?</h2>
+    <p>Bahasa terverifikasi seperti Rattle dari Anthropic — yang lagi memuncaki GitHub Trending — membuktikan fungsi memenuhi kontraknya sampai ke machine code. ContractLab versi ringannya: kontrak yang sama, dibuktikan secara empiris dengan fuzzing dan shrinking, tanpa perlu compiler khusus.</p>
+    <div class="cards">
+      <article><h3>requires</h3><p>Syarat yang harus dipenuhi input. Input yang melanggar dilewati, bukan dianggap gagal.</p></article>
+      <article><h3>ensures</h3><p>Janji tentang output. Satu saja dilanggar, kontrak runtuh.</p></article>
+      <article><h3>Shrinking</h3><p>Counterexample diperkecil otomatis sampai bentuk paling sederhana yang masih gagal.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer><a href="../">Kembali ke katalog</a><span>ContractLab · diproses lokal di browser</span></footer>
+<script src="js/core.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

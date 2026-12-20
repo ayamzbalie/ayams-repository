@@ -1,0 +1,7 @@
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px clamp(16px,4vw,44px);position:sticky;top:0;backdrop-filter:blur(10px);background:rgba(255,250,240,.82);border-bottom:1px solid var(--line);z-index:5}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:-.02em}
+.badge{font-size:12px;font-weight:700;color:var(--navy);background:#ffe9b8;border:1px solid #f2d492;padding:5px 11px;border-radius:999px}
+main{max-width:1120px;margin:0 auto;padding:10px clamp(16px,4vw,44px) 40px}
+.hero{padding:26px 0 8px}
+.kicker{letter-spacing:.22em;font-size:12px;font-weight:800;color:var(--gold);margin:0}
+.hero h1{font-size:clamp(38px,6vw,58px);margin:4px 0 8px;letter-spacing:-.03em;line-height:1.05}

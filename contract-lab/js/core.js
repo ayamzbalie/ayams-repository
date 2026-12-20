@@ -48,3 +48,28 @@
           const c = clone(input); c[i] = Math.trunc(v / 2); out.push(c);
           const z = clone(input); z[i] = 0; out.push(z);
         }
+      });
+    } else if (typeof input === "number" && input !== 0) {
+      out.push(Math.trunc(input / 2), 0);
+    } else if (typeof input === "string" && input.length) {
+      out.push(input.slice(0, Math.floor(input.length / 2)), input.slice(1), "");
+    }
+    return out;
+  }
+
+  function compile(expr, params) {
+    // Expressions are the user's own code, evaluated locally in their browser.
+    return new Function(...params, '"use strict"; return (' + expr + ");");
+  }
+
+  function compileFn(body) {
+    return new Function("input", '"use strict";\n' + body);
+  }
+
+  // spec: {fnBody, requires, ensures, generator, runs, seed}
+  // requires(input), ensures(input, output)
+  function runContract(spec) {
+    const fn = compileFn(spec.fnBody);
+    const req = spec.requires.trim() ? compile(spec.requires, ["input"]) : () => true;
+    const ens = compile(spec.ensures, ["input", "output"]);
+    const gen = generators[spec.generator] || generators.intArray;

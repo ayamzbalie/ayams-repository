@@ -73,3 +73,28 @@
     const req = spec.requires.trim() ? compile(spec.requires, ["input"]) : () => true;
     const ens = compile(spec.ensures, ["input", "output"]);
     const gen = generators[spec.generator] || generators.intArray;
+    const rng = mulberry32(spec.seed || 42);
+    const runs = Math.min(Math.max(spec.runs || 200, 1), 5000);
+    let tested = 0, skipped = 0;
+    const started = Date.now();
+
+    function check(input) {
+      if (!req(clone(input))) return "skip";
+      let output;
+      try { output = fn(clone(input)); }
+      catch (e) { return { error: String(e && e.message || e), output: undefined }; }
+      let ok;
+      try { ok = !!ens(clone(input), clone(output)); }
+      catch (e) { return { error: "ensures: " + String(e && e.message || e), output }; }
+      return ok ? "pass" : { output };
+    }
+
+    for (let i = 0; i < runs; i++) {
+      const input = gen(rng);
+      const r = check(input);
+      if (r === "skip") { skipped++; continue; }
+      tested++;
+      if (r !== "pass") {
+        // shrink to a minimal counterexample
+        let best = input, bestOut = r.output, bestErr = r.error;
+        let improved = true, guard = 0;

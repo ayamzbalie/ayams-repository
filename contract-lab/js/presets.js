@@ -21,3 +21,25 @@ window.ContractPresets = [
     ensures: "new Set(output).size === output.length && [...new Set(input)].every(v => output.includes(v))",
     note: "Sengaja dibuat bug: angka 0 hilang. Temukan counterexample-nya.",
   },
+  {
+    id: "reverse", name: "Balik string", generator: "string",
+    fnBody: "return [...input].reverse().join('');",
+    requires: "true",
+    ensures: "output.length === input.length && [...output].reverse().join('') === input",
+    note: "Membalik dua kali harus kembali seperti semula.",
+  },
+  {
+    id: "max", name: "Nilai maksimum", generator: "intArray",
+    fnBody: "return input.length ? Math.max(...input) : null;",
+    requires: "input.length > 0",
+    ensures: "input.includes(output) && input.every(v => v <= output)",
+    note: "requires menyaring array kosong sebelum diuji.",
+  },
+  {
+    id: "abs-diff", name: "Selisih mutlak", generator: "pair",
+    fnBody: "return Math.abs(input[0] - input[1]);",
+    requires: "true",
+    ensures: "output >= 0 && output === Math.abs(input[1] - input[0])",
+    note: "Selisih mutlak tidak pernah negatif dan simetris.",
+  },
+];

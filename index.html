@@ -396,9 +396,9 @@
         <p class="lede"><strong>Game dan eksperimen AI</strong>, langsung main di browser — tanpa instal.</p>
       </div>
       <div class="stats reveal" aria-label="Ringkasan katalog">
-        <div class="stat"><b>05</b><span>proyek</span></div>
+        <div class="stat"><b>06</b><span>proyek</span></div>
         <div class="stat"><b>03</b><span>game</span></div>
-        <div class="stat"><b>02</b><span>tools &amp; AI</span></div>
+        <div class="stat"><b>03</b><span>tools &amp; AI</span></div>
       </div>
     </div>
   </section>
@@ -413,9 +413,9 @@
       </div>
       <div class="toolbar-row">
         <div class="filters" role="group" aria-label="Saring proyek berdasarkan kategori">
-          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">5</span></button>
+          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">6</span></button>
           <button type="button" data-filter="game" aria-pressed="false">Game<span class="n">3</span></button>
-          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">1</span></button>
+          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">2</span></button>
           <button type="button" data-filter="ai" aria-pressed="false">AI<span class="n">1</span></button>
         </div>
         <label class="sort">Urutkan
@@ -835,6 +835,35 @@
             </span>
             <span class="hint">Kamera · unggah foto</span>
           </div>
+        </div>
+      </a>
+
+      <!-- CONTRACTLAB -->
+      <a class="card reveal" data-cat="tools" href="contract-lab/" data-date="2026-12-20" data-name="ContractLab" data-full="Tulis fungsi beserta kontrak requires dan ensures, lalu buktikan dengan property-based fuzzing ribuan input. Kalau dilanggar, dapat counterexample paling kecil hasil shrinking otomatis."
+         aria-label="Buka ContractLab, playground kontrak kode dengan fuzzing">
+        <div class="art">
+          <span class="badge"><span class="dot"></span>Verified Code</span>
+          <span class="num" aria-hidden="true">06</span>
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi kontrak requires ensures dan counterexample">
+            <rect width="800" height="500" fill="#0f2a43"/>
+            <g font-family="ui-monospace,monospace" font-size="30" font-weight="700">
+              <text x="70" y="120" fill="#ffd968">requires(input)</text>
+              <text x="70" y="185" fill="#2dd4bf">ensures(output)</text>
+              <text x="70" y="250" fill="#f2f3f5">fuzz x5000 ...</text>
+            </g>
+            <g><rect x="70" y="300" width="660" height="86" rx="18" fill="#fdf0ee"/>
+            <text x="100" y="355" font-family="ui-monospace,monospace" font-size="30" font-weight="700" fill="#c0392b">counterexample: [0]</text></g>
+            <circle cx="690" cy="110" r="44" fill="none" stroke="#ffc93c" stroke-width="10"/>
+            <path d="M668 112l16 16 30-34" fill="none" stroke="#ffc93c" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta"><span class="tag">Kontrak</span><span class="tag">Fuzzing</span></div>
+          <h3>ContractLab <span class="serif">— Kontrak Kode</span></h3>
+          <p class="desc">Buktikan kontrak fungsimu dengan fuzzing, temukan counterexample terkecil.</p>
+          <div class="foot"><span class="open">Coba sekarang
+            <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+            <span class="hint">requires · ensures · shrinking</span></div>
         </div>
       </a>
 

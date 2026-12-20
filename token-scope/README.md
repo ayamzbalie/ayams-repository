@@ -21,6 +21,7 @@ bagaimana memecahnya jadi chunk yang aman — sebelum token benar-benar terbakar
 - Estimasi biaya input per kirim
 - Rencana chunk dan saran penghematan
 - Export laporan Markdown dan JSON
+- Pintasan Ctrl+Enter untuk menambahkan tempelan
 
 ## Catatan
 

@@ -23,3 +23,28 @@
       return Array.from({ length: n }, () => intIn(rng, -50, 50));
     },
     sortedArray(rng) {
+      return generators.intArray(rng).sort((a, b) => a - b);
+    },
+    int(rng) { return intIn(rng, -100, 100); },
+    pair(rng) { return [intIn(rng, -50, 50), intIn(rng, -50, 50)]; },
+    string(rng) {
+      const chars = "abcXYZ 019";
+      const n = intIn(rng, 0, 14);
+      return Array.from({ length: n }, () => chars[intIn(rng, 0, chars.length - 1)]).join("");
+    },
+  };
+
+  function clone(v) { return JSON.parse(JSON.stringify(v)); }
+
+  // Try to shrink a failing input: shorter arrays, values toward zero.
+  function shrinkCandidates(input) {
+    const out = [];
+    if (Array.isArray(input)) {
+      for (let i = 0; i < input.length; i++) {
+        const c = clone(input); c.splice(i, 1); out.push(c);
+      }
+      input.forEach((v, i) => {
+        if (typeof v === "number" && v !== 0) {
+          const c = clone(input); c[i] = Math.trunc(v / 2); out.push(c);
+          const z = clone(input); z[i] = 0; out.push(z);
+        }

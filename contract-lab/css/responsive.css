@@ -1,0 +1,2 @@
+@media(max-width:860px){.grid{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.primary{grid-column:1/-1;justify-content:center}.badge{display:none}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.panel{padding:16px}.hero{padding-top:16px}}

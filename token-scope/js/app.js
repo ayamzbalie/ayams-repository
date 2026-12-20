@@ -100,6 +100,7 @@ function init(){
     addFile($('paste-name').value.trim()||'tempelan.txt',text);
     $('paste-area').value='';render();notice('Tempelan ditambahkan.');
   });
+  $('paste-area').addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')$('btn-add-paste').click()});
   $('btn-sample').addEventListener('click',()=>{
     for(const s of SAMPLES)addFile(s.name,s.text);
     render();notice('Data contoh ditambahkan.');

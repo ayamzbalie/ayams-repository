@@ -24,3 +24,29 @@
   <section class="hero">
     <p class="kicker">DESIGN BY CONTRACT</p>
     <h1>Contract<span class="serif">Lab</span></h1>
+    <p class="sub">Tulis fungsi plus kontrak <code>requires</code> / <code>ensures</code>, lalu biarkan fuzzer mencoba ribuan input acak. Kalau kontrak dilanggar, kamu dapat <strong>counterexample paling kecil</strong>.</p>
+  </section>
+
+  <section class="presets" aria-label="Preset kontrak">
+    <div class="presets-head"><h2>Preset</h2><span id="presetNote" class="note"></span></div>
+    <div id="presetList" class="chips" role="listbox" aria-label="Pilih preset"></div>
+  </section>
+
+  <section class="grid">
+    <div class="panel editor">
+      <label class="field"><span>Fungsi <code>function(input)</code></span>
+        <textarea id="fnBody" rows="6" spellcheck="false"></textarea></label>
+      <label class="field"><span><code>requires(input)</code> — syarat awal</span>
+        <textarea id="requires" rows="2" spellcheck="false"></textarea></label>
+      <label class="field"><span><code>ensures(input, output)</code> — janji hasil</span>
+        <textarea id="ensures" rows="3" spellcheck="false"></textarea></label>
+      <div class="controls">
+        <label>Generator
+          <select id="generator">
+            <option value="intArray">Array bilangan</option>
+            <option value="sortedArray">Array terurut</option>
+            <option value="int">Bilangan</option>
+            <option value="pair">Pasangan bilangan</option>
+            <option value="string">String</option>
+          </select></label>
+        <label>Jumlah uji <input id="runs" type="number" min="10" max="5000" step="10" value="500"></label>

@@ -76,3 +76,28 @@
         <div><strong id="statMs">0 ms</strong><span>waktu</span></div>
         <div><strong id="statRuns">0</strong><span>total sesi</span></div>
       </div>
+      <canvas id="chart" width="520" height="120" aria-label="Grafik riwayat pengujian"></canvas>
+      <div class="actions">
+        <button id="exportBtn" type="button" class="ghost">Export laporan</button>
+        <button id="shareBtn" type="button" class="ghost">Salin tautan berbagi</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="explain">
+    <h2>Kenapa kontrak?</h2>
+    <p>Bahasa terverifikasi seperti Rattle dari Anthropic — yang lagi memuncaki GitHub Trending — membuktikan fungsi memenuhi kontraknya sampai ke machine code. ContractLab versi ringannya: kontrak yang sama, dibuktikan secara empiris dengan fuzzing dan shrinking, tanpa perlu compiler khusus.</p>
+    <div class="cards">
+      <article><h3>requires</h3><p>Syarat yang harus dipenuhi input. Input yang melanggar dilewati, bukan dianggap gagal.</p></article>
+      <article><h3>ensures</h3><p>Janji tentang output. Satu saja dilanggar, kontrak runtuh.</p></article>
+      <article><h3>Shrinking</h3><p>Counterexample diperkecil otomatis sampai bentuk paling sederhana yang masih gagal.</p></article>
+    </div>
+  </section>
+</main>
+
+<footer><a href="../">Kembali ke katalog</a><span>ContractLab · diproses lokal di browser</span></footer>
+<script src="js/core.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

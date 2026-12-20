@@ -61,10 +61,65 @@ footer a{font-weight:600;color:var(--ink)}
   .search kbd{display:none}
   select.sort{margin-left:0}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* --- Animated layer (tasteful, rich) --- */
+body{position:relative;overflow-x:hidden}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:linear-gradient(160deg,#FAF7EF,#FFF6DE 45%,#F3EFE2)}
+.bg::before{content:"";position:absolute;inset:-40%;background:
+ radial-gradient(38% 32% at 18% 22%,rgba(255,214,10,.34),transparent 70%),
+ radial-gradient(34% 30% at 84% 16%,rgba(255,138,0,.22),transparent 70%),
+ radial-gradient(40% 36% at 78% 86%,rgba(15,42,67,.14),transparent 70%),
+ radial-gradient(30% 28% at 12% 88%,rgba(255,214,10,.20),transparent 70%);
+ animation:mesh 22s ease-in-out infinite alternate;will-change:transform}
+.bg::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(23,21,14,.055) 1px,transparent 1.4px);background-size:26px 26px;mask-image:linear-gradient(180deg,black,transparent 75%)}
+@keyframes mesh{from{transform:translate3d(-2%,-1%,0) scale(1) rotate(0deg)}to{transform:translate3d(2%,2%,0) scale(1.08) rotate(2deg)}}
+.orb{position:absolute;border-radius:50%;filter:blur(2px);opacity:.55;will-change:transform}
+.orb.a{width:150px;height:150px;left:6%;top:16%;background:radial-gradient(circle at 32% 30%,#FFE873,#FFD60A 60%,#F5B800);animation:float1 11s ease-in-out infinite}
+.orb.b{width:84px;height:84px;right:10%;top:30%;background:radial-gradient(circle at 32% 30%,#FFC46B,#FF8A00 65%,#E06F00);animation:float2 13s ease-in-out infinite}
+.orb.c{width:56px;height:56px;left:16%;bottom:14%;background:radial-gradient(circle at 32% 30%,#3D5A78,#0F2A43 70%);opacity:.32;animation:float1 15s ease-in-out infinite reverse}
+.orb.d{width:34px;height:34px;right:22%;bottom:24%;border:2px solid rgba(185,126,0,.45);background:transparent;animation:float2 9s ease-in-out infinite}
+@keyframes float1{0%,100%{transform:translateY(0) translateX(0)}50%{transform:translateY(-26px) translateX(12px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(20px) translateX(-14px)}}
+header .top,header .sub{animation:rise .7s cubic-bezier(.2,.8,.25,1) both}
+header .sub{animation-delay:.08s}
+.controls{animation:rise .7s .14s cubic-bezier(.2,.8,.25,1) both;background:rgba(250,247,239,.82)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.logo svg{animation:bob 3.6s ease-in-out infinite;transform-origin:50% 70%}
+.logo:hover svg{animation:wiggle .55s ease-in-out}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-2deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg) scale(1.08)}75%{transform:rotate(8deg) scale(1.08)}}
+.logo{background:linear-gradient(92deg,var(--ink) 55%,#B97E00 75%,#FF8A00 90%,var(--ink));background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 7s ease-in-out infinite}
+.logo svg{-webkit-text-fill-color:initial}
+@keyframes sheen{0%,100%{background-position:0% 0}50%{background-position:100% 0}}
+.search input{transition:border-color .2s,box-shadow .25s,transform .2s}
+.search:focus-within input{transform:translateY(-1px);box-shadow:0 0 0 3px var(--accent-soft),0 14px 34px -16px rgba(185,126,0,.55)}
+.search:focus-within svg{color:var(--accent)}
+.filters button{transition:all .22s cubic-bezier(.2,.8,.25,1)}
+.filters button:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(23,21,14,.45)}
+.filters button:active{transform:translateY(0) scale(.97)}
+.filters button[aria-pressed="true"]{background:linear-gradient(120deg,#17150E,#3A2E08);box-shadow:0 10px 22px -12px rgba(23,21,14,.7)}
+.card{position:relative;overflow:hidden;transform-style:preserve-3d;will-change:transform;transition:box-shadow .3s ease,border-color .3s ease;animation:cardIn .65s cubic-bezier(.2,.85,.3,1.15) both;animation-delay:calc(var(--i,0)*70ms)}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,214,10,.20),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none}
+.card::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,#FFD60A,#FF8A00,#0F2A43);transform:scaleX(0);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.25,1)}
+.card:hover{border-color:#DCC98F;box-shadow:0 22px 40px -20px rgba(90,66,0,.45),0 4px 14px -6px rgba(23,21,14,.14)}
+.card:hover::before{opacity:1}
+.card:hover::after{transform:scaleX(1)}
+.card .icon{transition:transform .35s cubic-bezier(.2,.85,.3,1.4),background .3s}
+.card:hover .icon{transform:rotate(-7deg) scale(1.12);background:linear-gradient(135deg,#FFE873,#FFD60A)}
+.card.leaving{opacity:0;transform:scale(.94) translateY(8px);transition:opacity .18s ease,transform .18s ease}
+.empty{animation:cardIn .5s both}
+.top .gh{transition:all .22s}
+.top .gh:hover{transform:translateY(-2px);box-shadow:0 10px 20px -12px rgba(23,21,14,.5)}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .card{opacity:1!important;transform:none!important}
+}
+
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><span class="orb a"></span><span class="orb b"></span><span class="orb c"></span><span class="orb d"></span></div>
 
 <header>
   <div class="wrap">
@@ -175,8 +230,8 @@ function render(){
   countEl.textContent = list.length === PROJECTS.length
     ? `${list.length} proyek`
     : `${list.length} dari ${PROJECTS.length} proyek`;
-  grid.innerHTML = list.length ? list.map(p => `
-    <article class="card">
+  grid.innerHTML = list.length ? list.map((p,i) => `
+    <article class="card" style="--i:${i}">
       <div class="head">
         <span class="icon">${ICONS[p.category] || ICONS.Web}</span>
         <div>
@@ -197,6 +252,30 @@ sortEl.addEventListener("change", render);
 document.addEventListener("keydown", e => {
   if (e.key === "/" && document.activeElement !== qEl){ e.preventDefault(); qEl.focus(); }
 });
+
+// Hover tilt + glow tracking (desktop pointer only, reduced-motion safe)
+const fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
+const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
+if (fine && !reduced){
+  grid.addEventListener("pointermove", e => {
+    const card = e.target.closest(".card"); if (!card) return;
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+    card.style.setProperty("--mx", (x*100) + "%");
+    card.style.setProperty("--my", (y*100) + "%");
+    card.style.transform = `perspective(700px) rotateX(${(0.5-y)*5}deg) rotateY(${(x-0.5)*6}deg) translateY(-4px)`;
+  });
+  grid.addEventListener("pointerout", e => {
+    const card = e.target.closest(".card");
+    if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
+  });
+  // Subtle parallax on background orbs
+  const orbs = document.querySelectorAll(".orb");
+  addEventListener("pointermove", e => {
+    const dx = e.clientX / innerWidth - .5, dy = e.clientY / innerHeight - .5;
+    orbs.forEach((o,i)=>{ o.style.translate = `${dx*(10+i*7)}px ${dy*(8+i*6)}px`; });
+  }, {passive:true});
+}
 renderFilters();
 render();
 </script>

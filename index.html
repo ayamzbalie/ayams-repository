@@ -237,6 +237,53 @@
     html{scroll-behavior:auto}
     *,*::before,*::after{animation:none!important;transition:none!important}
   }
+
+  /* ===== layout: uniform small cards + search (identity preserved) ===== */
+  .hero{padding:clamp(34px,5vw,56px) 0 26px}
+  h1{font-size:clamp(40px,6.5vw,72px)}
+  .lede{margin-top:16px}
+  .toolbar{display:block;margin:8px 0 22px;position:sticky;top:64px;z-index:15;
+    background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px) saturate(1.4);
+    -webkit-backdrop-filter:blur(14px) saturate(1.4);padding:14px 0 12px}
+  .search{position:relative;margin-bottom:12px}
+  .search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
+  .search input{width:100%;font:inherit;font-size:16px;font-weight:600;color:var(--ink);
+    background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;
+    padding:15px 52px 15px 50px;box-shadow:var(--shadow);outline:none;transition:border-color .3s,box-shadow .3s}
+  .search input:focus{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-soft),var(--shadow)}
+  .search input::placeholder{color:var(--faint);font-weight:500}
+  .search kbd{position:absolute;right:16px;top:50%;transform:translateY(-50%);font:inherit;font-size:12px;font-weight:700;
+    color:var(--faint);border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;padding:3px 8px;background:var(--surface-2)}
+  .toolbar-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .filters{flex-wrap:wrap;border-radius:999px}
+  .filters button{padding:8px 15px;min-height:36px;font-size:13px}
+  .filters button .n{opacity:.55;font-weight:600;margin-left:5px}
+  .sort{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--muted)}
+  .sort select{font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--surface);
+    border:1px solid var(--line);border-radius:999px;padding:9px 34px 9px 15px;cursor:pointer;appearance:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a919e' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 14px center}
+  .count{margin:0 0 14px;font-size:13px;font-weight:700;color:var(--faint)}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(252px,1fr))}
+  @media(max-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.sort{margin-left:0}}
+  .card,.card.featured{grid-column:auto;height:348px;border-radius:20px}
+  @media(max-width:560px){.card,.card.featured{height:318px}}
+  .card .art,.card.featured .art,.card:not(.featured) .art{aspect-ratio:auto;height:138px;flex:none}
+  @media(max-width:560px){.card .art,.card.featured .art{height:104px}}
+  .badge{top:11px;left:11px;padding:5px 10px;font-size:10px}
+  .num{top:8px;right:13px;font-size:20px}
+  .body,.card.featured .body{padding:16px 17px 15px}
+  .meta{margin-bottom:10px;gap:5px;max-height:26px;overflow:hidden}
+  .tag{font-size:10.5px;padding:4px 8px;white-space:nowrap}
+  .card h3,.card.featured h3{font-size:19px;line-height:1.18;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .desc{margin-top:8px;font-size:13px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .foot{padding-top:12px}
+  .open{font-size:13px}
+  .open .arr{width:29px;height:29px}
+  .hint{display:none}
+  .empty{display:none;text-align:center;padding:56px 20px;border:1px dashed var(--line-strong);border-radius:20px;color:var(--muted);font-weight:600}
+  .empty.show{display:block}
+  .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -249,7 +296,6 @@
     </a>
     <nav aria-label="Navigasi utama">
       <a class="hide-s" href="#proyek">Proyek</a>
-      <a class="hide-s" href="#indeks">Indeks</a>
       <a class="gh" href="https://github.com/ayamzbalie/ayams-repository" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
         GitHub
@@ -269,9 +315,9 @@
         <p class="lede">Kumpulan <strong>game dan eksperimen AI</strong> yang dibuat untuk langsung dimainkan dan dicoba di browser — tanpa instal, tanpa ribet. Pilih satu, lalu main.</p>
       </div>
       <div class="stats reveal" aria-label="Ringkasan katalog">
-        <div class="stat"><b>04</b><span>proyek terbit &amp; bisa dibuka</span></div>
+        <div class="stat"><b>05</b><span>proyek terbit &amp; bisa dibuka</span></div>
         <div class="stat"><b>03</b><span>game browser siap main</span></div>
-        <div class="stat"><b>01<i>×</i></b><span>eksperimen machine learning</span></div>
+        <div class="stat"><b>02</b><span>tools &amp; eksperimen AI</span></div>
       </div>
     </div>
   </section>
@@ -279,18 +325,35 @@
   <!-- PROJECTS -->
   <section id="proyek" aria-label="Daftar proyek">
     <div class="toolbar">
-      <h2>Semua proyek <span>— ketuk kartu untuk membuka</span></h2>
-      <div class="filters" role="group" aria-label="Saring proyek berdasarkan kategori">
-        <button type="button" data-filter="semua" aria-pressed="true">Semua</button>
-        <button type="button" data-filter="game" aria-pressed="false">Game</button>
-        <button type="button" data-filter="ai" aria-pressed="false">AI</button>
+      <div class="search">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="q" type="search" placeholder="Cari proyek…" aria-label="Cari proyek" autocomplete="off" />
+        <kbd aria-hidden="true">/</kbd>
       </div>
+      <div class="toolbar-row">
+        <div class="filters" role="group" aria-label="Saring proyek berdasarkan kategori">
+          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">5</span></button>
+          <button type="button" data-filter="game" aria-pressed="false">Game<span class="n">3</span></button>
+          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">1</span></button>
+          <button type="button" data-filter="ai" aria-pressed="false">AI<span class="n">1</span></button>
+        </div>
+        <label class="sort">Urutkan
+          <select id="sort" aria-label="Urutkan proyek">
+            <option value="terbaru">Terbaru</option>
+            <option value="terlama">Terlama</option>
+            <option value="nama">Nama A–Z</option>
+            <option value="kategori">Kategori</option>
+          </select>
+        </label>
+      </div>
+    </div>
+    <p class="count" id="count" aria-live="polite">5 proyek</p>
     </div>
 
     <div class="grid" id="grid">
 
       <!-- VICE AYAM 3D -->
-      <a class="card featured reveal" data-cat="game" href="vice-ayam-3d/"
+      <a class="card featured reveal" data-cat="game" href="vice-ayam-3d/" data-date="2026-12-14" data-name="VICE AYAM 3D"
          aria-label="Buka VICE AYAM 3D, game 3D open-world action-adventure kota neon Vice City">
         <div class="art">
           <span class="badge"><span class="dot"></span>Unggulan Utama</span>
@@ -379,7 +442,7 @@
       </a>
 
       <!-- NINJA SAGA -->
-      <a class="card featured reveal" data-cat="game" href="ninja-saga-browser-game/"
+      <a class="card featured reveal" data-cat="game" href="ninja-saga-browser-game/" data-date="2026-12-14" data-name="Ninja Saga"
          aria-label="Buka Ninja Saga — Browser Game, RPG turn-based dengan Chunin Exam, pet, dan Talent">
         <div class="art">
           <span class="badge"><span class="dot"></span>Unggulan</span>
@@ -508,7 +571,7 @@
       </a>
 
       <!-- FLAPPY AYAM -->
-      <a class="card reveal" data-cat="game" href="flappy-ayam/"
+      <a class="card reveal" data-cat="game" href="flappy-ayam/" data-date="2026-12-13" data-name="Flappy Ayam"
          aria-label="Buka Flappy Ayam, game arcade mengepak melewati pipa untuk skor tertinggi">
         <div class="art">
           <span class="badge"><span class="dot"></span>Arcade</span>
@@ -599,7 +662,7 @@
       </a>
 
       <!-- AYAM VISION -->
-      <a class="card reveal" data-cat="ai" href="ayam-vision/"
+      <a class="card reveal" data-cat="ai" href="ayam-vision/" data-date="2026-12-13" data-name="Ayam Vision"
          aria-label="Buka Ayam Vision, deteksi objek AI dengan machine learning COCO-SSD langsung di browser">
         <div class="art">
           <span class="badge"><span class="dot"></span>Machine Learning</span>
@@ -696,7 +759,7 @@
       </a>
 
       <!-- TOKENSCOPE -->
-      <a class="card reveal" data-cat="ai" href="token-scope/"
+      <a class="card reveal" data-cat="tools" href="token-scope/" data-date="2026-12-20" data-name="TokenScope"
          aria-label="Buka TokenScope, estimator token dan simulator budget konteks coding agent">
         <div class="art">
           <span class="badge"><span class="dot"></span>Developer Tool</span>
@@ -727,48 +790,9 @@
         </div>
       </a>
     </div>
+    <div class="empty" id="empty"><b>Tidak ada proyek yang cocok</b>Coba kata kunci atau kategori lain.</div>
   </section>
 
-  <!-- INDEX -->
-  <section class="index reveal" id="indeks" aria-label="Indeks proyek">
-    <h2>Indeks</h2>
-    <p class="sub">Jalan pintas ke semua proyek di katalog ini.</p>
-    <a class="row" href="vice-ayam-3d/">
-      <span class="no">01</span>
-      <span><span class="t">VICE AYAM 3D</span><span class="c">3D open-world · kota neon · wanted 5 bintang · heist</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="row" href="ninja-saga-browser-game/">
-      <span class="no">02</span>
-      <span><span class="t">Ninja Saga — Browser Game</span><span class="c">RPG turn-based · Chunin Exam · pet &amp; talent</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="row" href="flappy-ayam/">
-      <span class="no">03</span>
-      <span><span class="t">Flappy Ayam</span><span class="c">Arcade · skor tertinggi · medali</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="row" href="ayam-vision/">
-      <span class="no">04</span>
-      <span><span class="t">Ayam Vision — Deteksi Objek AI</span><span class="c">Machine learning · computer vision · COCO-SSD</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-    <a class="row" href="token-scope/">
-      <span class="no">05</span>
-      <span><span class="t">TokenScope — Estimator Token</span><span class="c">Coding agent · budget konteks · chunking</span></span>
-      <span class="go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-    </a>
-  </section>
-
-  <!-- CLOSING -->
-  <section class="closing reveal" aria-label="Proyek berikutnya">
-    <h2>Proyek berikutnya sedang <span class="serif">disiapkan.</span></h2>
-    <p>Katalog ini tumbuh satu proyek setiap kali ada ide yang layak dibuat. Kode sumber semuanya terbuka — intip, pelajari, atau beri bintang di GitHub.</p>
-    <a class="cta" href="https://github.com/ayamzbalie/ayams-repository" target="_blank" rel="noopener">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-      Lihat repositori di GitHub
-    </a>
-  </section>
 
   <footer>
     <div class="foot-grid">
@@ -787,35 +811,48 @@
 <script>
 (function(){
   "use strict";
-  /* category filter */
-  var grid = document.getElementById("grid");
-  var cards = Array.prototype.slice.call(grid.querySelectorAll(".card"));
-  var buttons = Array.prototype.slice.call(document.querySelectorAll(".filters button"));
-  buttons.forEach(function(btn){
-    btn.addEventListener("click", function(){
-      var f = btn.getAttribute("data-filter");
-      buttons.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
-      var visible = 0;
-      cards.forEach(function(card){
-        var show = f === "semua" || card.getAttribute("data-cat") === f;
-        card.hidden = !show;
-        if (show) { visible++; }
-      });
-      grid.classList.toggle("solo", visible === 1);
+  var grid=document.getElementById("grid");
+  var cards=Array.prototype.slice.call(grid.querySelectorAll(".card"));
+  var buttons=Array.prototype.slice.call(document.querySelectorAll(".filters button"));
+  var q=document.getElementById("q"), sort=document.getElementById("sort");
+  var count=document.getElementById("count"), empty=document.getElementById("empty");
+  var filter="semua";
+  cards.forEach(function(c){c.dataset.search=(c.textContent+" "+c.dataset.name+" "+c.dataset.cat).toLowerCase();});
+  function apply(){
+    var term=q.value.trim().toLowerCase(), visible=0;
+    var ordered=cards.slice().sort(function(a,b){
+      if(sort.value==="nama")return a.dataset.name.localeCompare(b.dataset.name);
+      if(sort.value==="kategori")return a.dataset.cat.localeCompare(b.dataset.cat)||a.dataset.name.localeCompare(b.dataset.name);
+      if(sort.value==="terlama")return a.dataset.date.localeCompare(b.dataset.date);
+      return b.dataset.date.localeCompare(a.dataset.date);
     });
-  });
-
-  /* cursor spotlight on cards */
-  var fine = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
-  if (fine) {
-    cards.forEach(function(card){
-      card.addEventListener("pointermove", function(e){
-        var r = card.getBoundingClientRect();
-        card.style.setProperty("--mx", ((e.clientX - r.left) / r.width * 100) + "%");
-        card.style.setProperty("--my", ((e.clientY - r.top) / r.height * 100) + "%");
-      });
+    ordered.forEach(function(card){
+      grid.appendChild(card);
+      var show=(filter==="semua"||card.dataset.cat===filter)&&(!term||card.dataset.search.indexOf(term)>-1);
+      card.hidden=!show; if(show)visible++;
     });
+    count.textContent=visible+" proyek";
+    empty.classList.toggle("show",visible===0);
   }
+  buttons.forEach(function(btn){btn.addEventListener("click",function(){
+    filter=btn.getAttribute("data-filter");
+    buttons.forEach(function(b){b.setAttribute("aria-pressed",b===btn?"true":"false");});
+    apply();
+  });});
+  q.addEventListener("input",apply);
+  sort.addEventListener("change",apply);
+  document.addEventListener("keydown",function(e){
+    if(e.key==="/"&&document.activeElement!==q&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){
+      e.preventDefault();q.focus();
+    }
+  });
+  apply();
+  var fine=window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  if(fine){cards.forEach(function(card){card.addEventListener("pointermove",function(e){
+    var r=card.getBoundingClientRect();
+    card.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
+    card.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
+  });});}
 })();
 </script>
 </body>

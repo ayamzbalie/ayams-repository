@@ -316,6 +316,55 @@
   .preview .popen{margin-top:11px;font-size:12px;font-weight:800;color:var(--gold)}
   @media(max-width:560px){.desc{-webkit-line-clamp:3;min-height:4.05em;font-size:12px}.card h3,.card.featured h3{font-size:16.5px}.meta{overflow:hidden}}
   @media (hover:none),(pointer:coarse){.preview{display:none!important}}
+
+  /* ===== animated background: elegant mesh + floating orbs ===== */
+  body::before,body::after{content:"";position:fixed;inset:-12vmax;z-index:-1;pointer-events:none;will-change:transform,opacity}
+  body::before{
+    background:
+      radial-gradient(38vmax 38vmax at 12% 8%,rgba(244,180,26,.20),transparent 62%),
+      radial-gradient(34vmax 34vmax at 88% 14%,rgba(185,126,16,.14),transparent 62%),
+      radial-gradient(42vmax 42vmax at 78% 88%,rgba(15,42,67,.13),transparent 64%),
+      radial-gradient(30vmax 30vmax at 8% 92%,rgba(255,138,0,.10),transparent 62%),
+      radial-gradient(26vmax 26vmax at 52% 46%,rgba(246,232,200,.55),transparent 66%);
+    animation:bgMesh 26s ease-in-out infinite alternate;
+  }
+  body::after{
+    background:
+      radial-gradient(2px 2px at 18% 24%,rgba(185,126,16,.45),transparent 60%),
+      radial-gradient(2.5px 2.5px at 72% 18%,rgba(244,180,26,.5),transparent 60%),
+      radial-gradient(2px 2px at 86% 58%,rgba(15,42,67,.35),transparent 60%),
+      radial-gradient(2.5px 2.5px at 30% 78%,rgba(255,138,0,.4),transparent 60%),
+      radial-gradient(2px 2px at 58% 88%,rgba(185,126,16,.4),transparent 60%),
+      radial-gradient(2px 2px at 44% 36%,rgba(15,42,67,.28),transparent 60%),
+      radial-gradient(circle,rgba(20,22,27,.055) 1px,transparent 1.4px);
+    background-size:auto,auto,auto,auto,auto,auto,26px 26px;
+    animation:bgDrift 34s ease-in-out infinite alternate;
+  }
+  @keyframes bgMesh{
+    0%{transform:translate3d(-2.5%,-1.5%,0) scale(1) rotate(0deg);opacity:.9}
+    50%{transform:translate3d(2%,2.5%,0) scale(1.07) rotate(2deg);opacity:1}
+    100%{transform:translate3d(3.5%,-2%,0) scale(1.04) rotate(-2deg);opacity:.92}
+  }
+  @keyframes bgDrift{
+    0%{transform:translate3d(0,0,0);opacity:.75}
+    50%{transform:translate3d(-18px,-26px,0);opacity:1}
+    100%{transform:translate3d(14px,-44px,0);opacity:.8}
+  }
+  @media (prefers-color-scheme:dark){
+    body::before{
+      background:
+        radial-gradient(38vmax 38vmax at 12% 8%,rgba(244,180,26,.13),transparent 62%),
+        radial-gradient(34vmax 34vmax at 88% 14%,rgba(227,172,60,.09),transparent 62%),
+        radial-gradient(42vmax 42vmax at 78% 88%,rgba(38,80,120,.20),transparent 64%),
+        radial-gradient(30vmax 30vmax at 8% 92%,rgba(255,138,0,.07),transparent 62%),
+        radial-gradient(26vmax 26vmax at 52% 46%,rgba(44,36,19,.5),transparent 66%);
+    }
+    body::after{opacity:.7}
+  }
+  @media(max-width:560px){
+    body::before{animation-duration:38s;opacity:.85}
+    body::after{animation-duration:48s;background-size:auto,auto,auto,auto,auto,auto,22px 22px}
+  }
 </style>
 </head>
 <body>

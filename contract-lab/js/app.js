@@ -88,3 +88,33 @@
 
   $("runBtn").addEventListener("click", run);
   document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") run();
+  });
+  ["fnBody", "requires", "ensures"].forEach((id) =>
+    $(id).addEventListener("input", () => {
+      document.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
+      $("presetNote").textContent = "Kontrak kustom.";
+    }));
+
+  $("copyBtn").addEventListener("click", async () => {
+    if (!lastResult || lastResult.ok) return;
+    await navigator.clipboard.writeText(fmt(lastResult.counterexample));
+    $("copyBtn").textContent = "Tersalin";
+    setTimeout(() => ($("copyBtn").textContent = "Salin counterexample"), 1600);
+  });
+
+  $("exportBtn").addEventListener("click", () => {
+    const s = spec();
+    const lines = ["# Laporan ContractLab", "",
+      "## Fungsi", "```js", s.fnBody, "```",
+      "## requires", "```js", s.requires, "```",
+      "## ensures", "```js", s.ensures, "```",
+      "Generator: " + s.generator + " · runs: " + s.runs + " · seed: " + s.seed, ""];
+    if (lastResult) {
+      lines.push("## Hasil", lastResult.ok
+        ? "Kontrak bertahan pada " + lastResult.tested + " input."
+        : "Kontrak dilanggar. Counterexample: `" + fmt(lastResult.counterexample) +
+          "` -> output `" + fmt(lastResult.output) + "`");
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/markdown" }));

@@ -294,6 +294,28 @@
   .empty{display:none;text-align:center;padding:56px 20px;border:1px dashed var(--line-strong);border-radius:20px;color:var(--muted);font-weight:600}
   .empty.show{display:block}
   .empty b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+
+  /* ===== card fix: no overlap, no truncation, hover preview ===== */
+  .card{overflow:hidden}
+  .body{min-height:0}
+  .meta{flex-wrap:nowrap;max-height:none;overflow:visible;margin-bottom:9px}
+  .tag{flex:none}
+  .card h3,.card.featured h3{min-height:2.36em}
+  .desc{-webkit-line-clamp:2;min-height:2.7em}
+  .foot{border-top:1px solid var(--line);padding-top:11px;margin-top:auto}
+  .preview{position:fixed;z-index:60;width:min(320px,calc(100vw - 24px));pointer-events:none;
+    background:var(--surface);color:var(--ink);border:1px solid var(--line-strong);border-radius:16px;
+    box-shadow:var(--shadow-hover);padding:16px 17px 14px;opacity:0;transform:translateY(6px) scale(.98);
+    transition:opacity .22s var(--ease),transform .22s var(--ease)}
+  .preview.show{opacity:1;transform:none}
+  .preview h4{margin:0 0 7px;font-size:15.5px;font-weight:800;letter-spacing:-.02em}
+  .preview p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6;font-weight:500}
+  .preview .ptags{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
+  .preview .ptags span{font-size:10.5px;font-weight:700;color:var(--muted);border:1px solid var(--line);
+    background:var(--surface-2);padding:4px 8px;border-radius:999px}
+  .preview .popen{margin-top:11px;font-size:12px;font-weight:800;color:var(--gold)}
+  @media(max-width:560px){.desc{-webkit-line-clamp:3;min-height:4.05em;font-size:12px}.card h3,.card.featured h3{font-size:16.5px}.meta{overflow:hidden}}
+  @media (hover:none),(pointer:coarse){.preview{display:none!important}}
 </style>
 </head>
 <body>
@@ -363,7 +385,7 @@
     <div class="grid" id="grid">
 
       <!-- VICE AYAM 3D -->
-      <a class="card featured reveal" data-cat="game" href="vice-ayam-3d/" data-date="2026-12-14" data-name="VICE AYAM 3D"
+      <a class="card featured reveal" data-cat="game" href="vice-ayam-3d/" data-date="2026-12-14" data-name="VICE AYAM 3D" data-full="Jelajahi kota pantai neon Leonida: ngebut, ngedrift, terbang helikopter, berlayar speedboat, kejar-kejaran polisi lima bintang, rampok bank, beli safehouse dan bisnis — semua langsung dari browser, PC maupun HP."
          aria-label="Buka VICE AYAM 3D, game 3D open-world action-adventure kota neon Vice City">
         <div class="art">
           <span class="badge"><span class="dot"></span>Unggulan Utama</span>
@@ -437,11 +459,10 @@
         </div>
         <div class="body">
           <div class="meta">
-            <span class="tag">3D Open-World</span><span class="tag">5 Distrik</span>
-            <span class="tag">Wanted 5 Bintang</span><span class="tag">Misi Heist</span>
+            <span class="tag">3D Open-World</span><span class="tag">Wanted 5 Bintang</span>
           </div>
           <h3>VICE AYAM <span class="serif">3D</span></h3>
-          <p class="desc">Jelajahi kota pantai neon Leonida: ngebut, ngedrift, terbang helikopter, berlayar speedboat, kejar-kejaran polisi lima bintang, rampok bank, beli safehouse dan bisnis — semua langsung dari browser, PC maupun HP.</p>
+          <p class="desc">Jelajahi kota pantai neon: ngebut, misi heist, dan kejar-kejaran polisi lima bintang.</p>
           <div class="foot">
             <span class="open">Main sekarang
               <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -452,7 +473,7 @@
       </a>
 
       <!-- NINJA SAGA -->
-      <a class="card featured reveal" data-cat="game" href="ninja-saga-browser-game/" data-date="2026-12-14" data-name="Ninja Saga"
+      <a class="card featured reveal" data-cat="game" href="ninja-saga-browser-game/" data-date="2026-12-14" data-name="Ninja Saga" data-full="Buat ninjamu, jalani misi dari desa, lalu buktikan diri di Chunin Exam tiga babak. Pet ikut bertarung di arena, talent tree membuka dua Secret Jutsu, dan progres tersimpan otomatis di browser."
          aria-label="Buka Ninja Saga — Browser Game, RPG turn-based dengan Chunin Exam, pet, dan Talent">
         <div class="art">
           <span class="badge"><span class="dot"></span>Unggulan</span>
@@ -567,10 +588,10 @@
         <div class="body">
           <div class="meta">
             <span class="tag">RPG Turn-Based</span><span class="tag">Chunin Exam</span>
-            <span class="tag">Pet System</span><span class="tag">Talent &amp; Secret Jutsu</span>
+            <span class="tag">Pet System</span>
           </div>
           <h3>Ninja Saga <span class="serif">— Browser Game</span></h3>
-          <p class="desc">Buat ninjamu, jalani misi dari desa, lalu buktikan diri di Chunin Exam tiga babak. Pet ikut bertarung di arena, talent tree membuka dua Secret Jutsu, dan progres tersimpan otomatis di browser.</p>
+          <p class="desc">Buat ninjamu, jalani misi desa, dan buktikan diri di Chunin Exam tiga babak.</p>
           <div class="foot">
             <span class="open">Main sekarang
               <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -581,7 +602,7 @@
       </a>
 
       <!-- FLAPPY AYAM -->
-      <a class="card reveal" data-cat="game" href="flappy-ayam/" data-date="2026-12-13" data-name="Flappy Ayam"
+      <a class="card reveal" data-cat="game" href="flappy-ayam/" data-date="2026-12-13" data-name="Flappy Ayam" data-full="Satu ketukan, satu ayam, dan pipa yang tidak kenal ampun. Kejar medali tertinggi sementara langit berganti dari siang ke senja, malam berbintang, lalu fajar."
          aria-label="Buka Flappy Ayam, game arcade mengepak melewati pipa untuk skor tertinggi">
         <div class="art">
           <span class="badge"><span class="dot"></span>Arcade</span>
@@ -661,7 +682,7 @@
             <span class="tag">Arcade</span><span class="tag">Satu Ketukan</span><span class="tag">Skor Tertinggi</span>
           </div>
           <h3>Flappy <span class="serif">Ayam</span></h3>
-          <p class="desc">Satu ketukan, satu ayam, dan pipa yang tidak kenal ampun. Kejar medali tertinggi sementara langit berganti dari siang ke senja, malam berbintang, lalu fajar.</p>
+          <p class="desc">Satu ketukan, satu ayam, pipa tanpa ampun. Kejar medali tertinggimu.</p>
           <div class="foot">
             <span class="open">Main sekarang
               <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -672,7 +693,7 @@
       </a>
 
       <!-- AYAM VISION -->
-      <a class="card reveal" data-cat="ai" href="ayam-vision/" data-date="2026-12-13" data-name="Ayam Vision"
+      <a class="card reveal" data-cat="ai" href="ayam-vision/" data-date="2026-12-13" data-name="Ayam Vision" data-full="Arahkan kamera atau unggah foto — model machine learning mengenali objek secara real-time, lengkap dengan label Bahasa Indonesia dan skor keyakinan. Semua diproses di perangkatmu, tanpa kirim ke server."
          aria-label="Buka Ayam Vision, deteksi objek AI dengan machine learning COCO-SSD langsung di browser">
         <div class="art">
           <span class="badge"><span class="dot"></span>Machine Learning</span>
@@ -755,10 +776,10 @@
         </div>
         <div class="body">
           <div class="meta">
-            <span class="tag">Computer Vision</span><span class="tag">COCO-SSD</span><span class="tag">80 Jenis Objek</span>
+            <span class="tag">Computer Vision</span><span class="tag">COCO-SSD</span>
           </div>
           <h3>Ayam Vision <span class="serif">— Deteksi Objek AI</span></h3>
-          <p class="desc">Arahkan kamera atau unggah foto — model machine learning mengenali objek secara real-time, lengkap dengan label Bahasa Indonesia dan skor keyakinan. Semua diproses di perangkatmu, tanpa kirim ke server.</p>
+          <p class="desc">Arahkan kamera atau unggah foto, AI mengenali objek secara real-time.</p>
           <div class="foot">
             <span class="open">Coba sekarang
               <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
@@ -769,7 +790,7 @@
       </a>
 
       <!-- TOKENSCOPE -->
-      <a class="card reveal" data-cat="tools" href="token-scope/" data-date="2026-12-20" data-name="TokenScope"
+      <a class="card reveal" data-cat="tools" href="token-scope/" data-date="2026-12-20" data-name="TokenScope" data-full="Jatuhkan file kode, lihat token per file, simulasikan budget konteks dan biaya model, lalu pecah jadi chunk yang aman. Semua dihitung lokal di browser."
          aria-label="Buka TokenScope, estimator token dan simulator budget konteks coding agent">
         <div class="art">
           <span class="badge"><span class="dot"></span>Developer Tool</span>
@@ -791,9 +812,9 @@
           </svg>
         </div>
         <div class="body">
-          <div class="meta"><span class="tag">Token</span><span class="tag">Coding Agent</span><span class="tag">Budget</span></div>
+          <div class="meta"><span class="tag">Token</span><span class="tag">Coding Agent</span></div>
           <h3>TokenScope <span class="serif">— Estimator Token</span></h3>
-          <p class="desc">Jatuhkan file kode, lihat token per file, simulasikan budget konteks dan biaya model, lalu pecah jadi chunk yang aman. Semua dihitung lokal di browser.</p>
+          <p class="desc">Lihat token per file, simulasi budget konteks, lalu pecah jadi chunk aman.</p>
           <div class="foot"><span class="open">Coba sekarang
             <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
             <span class="hint">Drop file · export laporan</span></div>
@@ -863,6 +884,45 @@
     card.style.setProperty("--mx",((e.clientX-r.left)/r.width*100)+"%");
     card.style.setProperty("--my",((e.clientY-r.top)/r.height*100)+"%");
   });});}
+
+  /* hover preview popup (desktop fine pointer only; mobile tap opens project) */
+  if(fine){
+    var pv=document.createElement("div");pv.className="preview";pv.setAttribute("aria-hidden","true");
+    document.body.appendChild(pv);
+    var timer=null,current=null;
+    function show(card){
+      var tags=Array.prototype.map.call(card.querySelectorAll(".tag"),function(t){return t.textContent;});
+      var extra={"VICE AYAM 3D":["5 Distrik","Misi Heist"],"Ninja Saga":["Pet System","Talent & Secret Jutsu"],
+        "Ayam Vision":["80 Jenis Objek"],"TokenScope":["Budget"]}[card.dataset.name]||[];
+      tags=tags.concat(extra);
+      pv.innerHTML="";
+      var h=document.createElement("h4");h.textContent=card.dataset.name;pv.appendChild(h);
+      var d=document.createElement("p");d.textContent=card.dataset.full||"";pv.appendChild(d);
+      var tw=document.createElement("div");tw.className="ptags";
+      tags.forEach(function(t){var sp=document.createElement("span");sp.textContent=t;tw.appendChild(sp);});
+      pv.appendChild(tw);
+      var o=document.createElement("div");o.className="popen";o.textContent="Klik untuk membuka \u2192";pv.appendChild(o);
+      var r=card.getBoundingClientRect(),w=Math.min(320,window.innerWidth-24);
+      pv.style.width=w+"px";
+      var left=Math.max(12,Math.min(r.left+r.width/2-w/2,window.innerWidth-w-12));
+      pv.style.left=left+"px";
+      pv.classList.add("show");
+      var ph=pv.offsetHeight;
+      var top=r.top-ph-12;
+      if(top<76)top=r.bottom+12;
+      if(top+ph>window.innerHeight-12)top=Math.max(76,window.innerHeight-ph-12);
+      pv.style.top=top+"px";
+    }
+    function hide(){pv.classList.remove("show");current=null;}
+    cards.forEach(function(card){
+      card.addEventListener("pointerenter",function(){current=card;clearTimeout(timer);
+        timer=setTimeout(function(){if(current===card)show(card);},280);});
+      card.addEventListener("pointerleave",function(){clearTimeout(timer);hide();});
+      card.addEventListener("focus",function(){show(card);});
+      card.addEventListener("blur",hide);
+    });
+    window.addEventListener("scroll",hide,{passive:true});
+  }
 })();
 </script>
 </body>

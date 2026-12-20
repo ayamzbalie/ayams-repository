@@ -98,3 +98,27 @@
         // shrink to a minimal counterexample
         let best = input, bestOut = r.output, bestErr = r.error;
         let improved = true, guard = 0;
+        while (improved && guard++ < 60) {
+          improved = false;
+          for (const cand of shrinkCandidates(best)) {
+            const cr = check(cand);
+            if (cr !== "pass" && cr !== "skip") {
+              best = cand; bestOut = cr.output; bestErr = cr.error;
+              improved = true; break;
+            }
+          }
+        }
+        return {
+          ok: false, tested, skipped, runs,
+          counterexample: best, output: bestOut, error: bestErr || null,
+          originalInput: input, ms: Date.now() - started,
+        };
+      }
+    }
+    return { ok: true, tested, skipped, runs, ms: Date.now() - started };
+  }
+
+  const api = { mulberry32, intIn, generators, shrinkCandidates, runContract, clone };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.ContractCore = api;
+})(typeof window !== "undefined" ? window : globalThis);

@@ -58,3 +58,33 @@
     try {
       const r = window.ContractCore.runContract(spec());
       lastResult = r; sessionRuns++;
+      history.push({ ok: r.ok, tested: r.tested });
+      if (history.length > 24) history.shift();
+      box.className = "result-box " + (r.ok ? "ok" : "bad");
+      box.querySelector(".result-title").textContent = r.ok
+        ? "Kontrak bertahan" : "Kontrak dilanggar";
+      box.querySelector(".result-desc").textContent = r.ok
+        ? r.tested + " input lolos requires dan semuanya memenuhi ensures. Belum bukti formal, tapi tanda yang kuat."
+        : "Ditemukan input yang melanggar ensures" + (r.error ? " (error: " + r.error + ")" : "") + ". Counterexample sudah diperkecil otomatis.";
+      $("counterBox").hidden = r.ok;
+      if (!r.ok) {
+        $("counterPre").textContent =
+          "input  = " + fmt(r.counterexample) + "\noutput = " + fmt(r.output) +
+          (r.error ? "\nerror  = " + r.error : "") +
+          "\n\n(input awal sebelum shrinking: " + fmt(r.originalInput) + ")";
+      }
+      $("statTested").textContent = r.tested;
+      $("statSkipped").textContent = r.skipped;
+      $("statMs").textContent = r.ms + " ms";
+      $("statRuns").textContent = sessionRuns;
+    } catch (e) {
+      box.className = "result-box bad";
+      box.querySelector(".result-title").textContent = "Kode belum valid";
+      box.querySelector(".result-desc").textContent = String(e && e.message || e);
+      $("counterBox").hidden = true;
+    }
+    drawChart();
+  }
+
+  $("runBtn").addEventListener("click", run);
+  document.addEventListener("keydown", (e) => {

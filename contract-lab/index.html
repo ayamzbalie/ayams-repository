@@ -50,3 +50,29 @@
             <option value="string">String</option>
           </select></label>
         <label>Jumlah uji <input id="runs" type="number" min="10" max="5000" step="10" value="500"></label>
+        <label>Seed <input id="seed" type="number" value="42"></label>
+        <button id="runBtn" class="primary" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l14 8-14 8z"/></svg>
+          Buktikan
+        </button>
+      </div>
+      <p class="hint">Kode kamu dijalankan lokal di browser ini saja. Ctrl+Enter untuk menjalankan.</p>
+    </div>
+
+    <div class="panel result" aria-live="polite">
+      <h2>Hasil</h2>
+      <div id="resultBox" class="result-box idle">
+        <p class="result-title">Belum diuji</p>
+        <p class="result-desc">Pilih preset atau tulis kontrakmu, lalu tekan Buktikan.</p>
+      </div>
+      <div id="counterBox" class="counter" hidden>
+        <h3>Counterexample minimal</h3>
+        <pre id="counterPre"></pre>
+        <button id="copyBtn" type="button" class="ghost">Salin counterexample</button>
+      </div>
+      <div class="stats">
+        <div><strong id="statTested">0</strong><span>diuji</span></div>
+        <div><strong id="statSkipped">0</strong><span>dilewati requires</span></div>
+        <div><strong id="statMs">0 ms</strong><span>waktu</span></div>
+        <div><strong id="statRuns">0</strong><span>total sesi</span></div>
+      </div>

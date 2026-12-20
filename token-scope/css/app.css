@@ -76,3 +76,5 @@ footer{color:var(--muted);font-size:.84rem;line-height:1.65;margin-top:22px;max-
 @media (max-width:860px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 @media (max-width:480px){.stats{grid-template-columns:1fr 1fr}.bar-row{grid-template-columns:82px 1fr auto}.panel{padding:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+::selection{background:var(--gold-soft)}
+@media print{.topbar,.input-panel .actions,.dropzone{display:none}.panel,.stat{box-shadow:none}}

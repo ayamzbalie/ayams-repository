@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ContextSieve — Saring Output Tool untuk Coding Agent</title>
-<meta name="theme-color" content="#0d1420">
 <meta name="description" content="Tempel output tool yang raksasa, indeks lokal dengan BM25, dan kirim hanya snippet relevan ke konteks coding agent.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +19,7 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
       Katalog
     </a>
-    <p class="eyebrow">Tren hari ini · context-mode · sandbox + FTS untuk agent</p>
+    <p class="eyebrow">Saring output tool · indeks lokal · hemat token konteks</p>
     <h1>Context<span>Sieve</span></h1>
     <p class="lede">Output tool yang raksasa jangan dibuang mentah-mentah ke konteks agent.
       Saring di sini: bersihkan, lipat yang berulang, sensor rahasia, indeks lokal ala FTS,
@@ -72,7 +71,7 @@
       <div class="history" v-if="history.length">
         <button v-for="h in history" :key="h" @click="query=h; runSearch()">{{ h }}</button>
       </div>
-      <p class="hint">Peringkat BM25 atas indeks lokal — semangat FTS5 context-mode, tanpa server.
+      <p class="hint">Peringkat BM25 atas indeks lokal di browser, tanpa server.
         Centang snippet yang layak masuk konteks.</p>
       <div class="results">
         <article v-for="r in results" :key="r.id" class="result" :class="[severity(r.text), {off: !selected.has(r.id)}]">
@@ -106,10 +105,9 @@
 
   <footer>
     <p>ContextSieve · Vue 3 + modul ES · semua diproses lokal di browser, tidak ada data yang dikirim ke server.
-      Terinspirasi tren context-mode (21 Des 2026): output tool disandbox dan diindeks, agent hanya mengambil snippet.</p>
+      Output tool diindeks secara lokal, agent hanya mengambil snippet yang relevan.</p>
   </footer>
 </div>
-<noscript><p style="padding:20px">ContextSieve butuh JavaScript untuk menyaring output secara lokal.</p></noscript>
 <script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
 <script type="module" src="js/app.js"></script>
 </body>

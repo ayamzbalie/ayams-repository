@@ -81,6 +81,7 @@ createApp({
     onMounted(() => {
       loadPreset(PRESETS[0]);
       addEventListener('keydown', e => {
+        if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) { e.preventDefault(); queryBox.value?.focus(); }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); queryBox.value?.focus(); }
       });
     });

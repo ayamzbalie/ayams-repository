@@ -163,7 +163,7 @@ async function init() {
   addEventListener('resize', onResize);
   await nextFrame();
 
-  setLoading(100, 'Gas, tuan muda! 🐥');
+  setLoading(100, 'Gas!');
   setTimeout(() => {
     $('loading').classList.add('hidden');
     $('menu').classList.remove('hidden');
@@ -280,7 +280,7 @@ function startGame(fresh) {
   started = true;
   snapCamera();
   touch.setMode('foot');
-  hud.toast(fresh ? 'Selamat datang di Kota Ayam, tuan muda! Ikuti penanda kuning buat misi pertama.' : 'Lanjut lagi, bos. Kota nungguin lo.');
+  hud.toast(fresh ? 'Selamat datang di Kota Ayam! Ikuti penanda kuning buat misi pertama.' : 'Lanjut lagi, bos. Kota nungguin lo.');
   bus.emit('objective', 'Jelajahi kota, sikat misi, atau ngebut di Pantai Timur 🌴');
 }
 function quitToMenu() {

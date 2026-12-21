@@ -1,0 +1,17 @@
+.hero{max-width:1180px;margin:0 auto;padding:28px 20px 8px}
+.back{display:inline-flex;gap:7px;align-items:center;color:var(--muted);text-decoration:none;font-weight:700;font-size:14px}
+.back:hover{color:var(--teal)}
+.eyebrow{color:var(--amber);font-weight:800;letter-spacing:.08em;text-transform:uppercase;font-size:12px;margin:26px 0 6px}
+h1{font-size:clamp(42px,7vw,72px);margin:0;line-height:1;letter-spacing:-.02em}
+h1 span{color:var(--teal)}
+.lede{color:var(--muted);max-width:720px;font-size:17px;line-height:1.65}
+.lede b{color:var(--text)}
+.hero-stats{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:20px 0 6px}
+.hero-stats>div{display:flex;flex-direction:column}
+.hero-stats strong{font-size:30px}
+.hero-stats small{color:var(--muted)}
+.hero-stats .teal{color:var(--teal)} .hero-stats .amber{color:var(--amber)}
+.hero-stats .arrow{color:var(--muted)}
+.grid{max-width:1180px;margin:18px auto;padding:0 20px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pack{grid-column:1/-1}
+footer{max-width:1180px;margin:0 auto;padding:10px 20px 42px;color:var(--muted);font-size:14px;line-height:1.6}

@@ -1,0 +1,14 @@
+:root{
+  --bg:#0d1420; --panel:#141e2e; --panel2:#101827; --line:#26344a;
+  --text:#eef2f7; --muted:#9fb0c3; --teal:#2dd4bf; --amber:#ffc93c; --red:#f97066;
+  --radius:18px; --font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+[v-cloak]{display:none}
+body{margin:0;font-family:var(--font);color:var(--text);
+  background:radial-gradient(900px 480px at 85% -10%,rgba(45,212,191,.16),transparent 60%),
+             radial-gradient(800px 500px at -10% 0%,rgba(255,201,60,.12),transparent 55%),var(--bg)}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

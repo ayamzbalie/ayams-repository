@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ContextSieve — Saring Output Tool untuk Coding Agent</title>
+<meta name="description" content="Tempel output tool yang raksasa, indeks lokal dengan BM25, dan kirim hanya snippet relevan ke konteks coding agent.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/layout.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/responsive.css">
+</head>
+<body>
+<div id="app" v-cloak>
+  <header class="hero">
+    <a class="back" href="../" aria-label="Kembali ke katalog">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+      Katalog
+    </a>
+    <p class="eyebrow">Tren hari ini · context-mode · sandbox + FTS untuk agent</p>
+    <h1>Context<span>Sieve</span></h1>
+    <p class="lede">Output tool yang raksasa jangan dibuang mentah-mentah ke konteks agent.
+      Saring di sini: bersihkan, lipat yang berulang, sensor rahasia, indeks lokal ala FTS,
+      lalu kirim <b>hanya snippet yang relevan</b>.</p>
+    <div class="hero-stats" v-if="stats">
+      <div><strong>{{ fmt(stats.rawTokens) }}</strong><small>token mentah</small></div>
+      <div class="arrow" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </div>
+      <div><strong class="teal">{{ fmt(stats.packTokens) }}</strong><small>token masuk konteks</small></div>
+      <div><strong class="amber">−{{ stats.savedPct }}%</strong><small>penghematan</small></div>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="panel" aria-labelledby="input-title">
+      <div class="panel-head">
+        <h2 id="input-title">1 · Output mentah</h2>
+        <label class="file-btn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>
+          Unggah file
+          <input type="file" accept=".log,.txt,.json,.md,text/*" @change="onFile" hidden>
+        </label>
+      </div>
+      <div class="presets" role="group" aria-label="Contoh output">
+        <button v-for="p in presets" :key="p.id" :class="{active: activePreset===p.id}" @click="loadPreset(p)">{{ p.label }}</button>
+      </div>
+      <textarea v-model="raw" @input="activePreset=''" rows="14" spellcheck="false"
+        placeholder="Tempel output npm / test / deploy / API yang panjang di sini…" aria-label="Output tool mentah"></textarea>
+      <div class="toggles">
+        <label><input type="checkbox" v-model="opt.dedupe"> Lipat baris berulang</label>
+        <label><input type="checkbox" v-model="opt.noise"> Buang baris hiasan</label>
+        <label><input type="checkbox" v-model="opt.redact"> Sensor rahasia</label>
+        <label><input type="checkbox" v-model="opt.errorsOnly"> Utamakan error</label>
+      </div>
+      <p class="meta" v-if="stats">{{ fmt(stats.rawLines) }} baris · {{ fmt(stats.chunks) }} chunk terindeks ·
+        {{ fmt(stats.vocab) }} kata unik · {{ stats.deduped }} baris terlipat · {{ stats.secrets }} rahasia tersensor</p>
+      <p class="error" v-if="error" role="alert">{{ error }}</p>
+    </section>
+
+    <section class="panel" aria-labelledby="search-title">
+      <div class="panel-head"><h2 id="search-title">2 · Cari yang relevan</h2>
+        <span class="kbd">Ctrl K</span></div>
+      <div class="search-row">
+        <input ref="queryBox" v-model="query" @keyup.enter="runSearch" type="search"
+          placeholder='mis. ERESOLVE peer react  ·  +wajib  -terlarang  "frasa persis"' aria-label="Query pencarian">
+        <button class="primary" @click="runSearch">Saring</button>
+      </div>
+      <div class="history" v-if="history.length">
+        <button v-for="h in history" :key="h" @click="query=h; runSearch()">{{ h }}</button>
+      </div>
+      <p class="hint">Peringkat BM25 atas indeks lokal — semangat FTS5 context-mode, tanpa server.
+        Centang snippet yang layak masuk konteks.</p>
+      <div class="results">
+        <article v-for="r in results" :key="r.id" class="result" :class="[severity(r.text), {off: !selected.has(r.id)}]">
+          <header>
+            <label><input type="checkbox" :checked="selected.has(r.id)" @change="toggle(r.id)">
+              Baris {{ r.startLine }}–{{ r.endLine }}</label>
+            <span class="score">skor {{ r.score.toFixed(2) }}</span>
+            <span class="sev">{{ severity(r.text) }}</span>
+          </header>
+          <pre v-html="highlight(r.text, r.terms)"></pre>
+        </article>
+        <p class="empty" v-if="searched && !results.length">Tidak ada snippet cocok. Longgarkan query atau matikan operator +/−.</p>
+        <p class="empty" v-if="!searched">Pilih contoh atau tempel output, lalu tekan Saring.</p>
+      </div>
+    </section>
+
+    <section class="panel pack" aria-labelledby="pack-title">
+      <div class="panel-head"><h2 id="pack-title">3 · Context pack</h2>
+        <div class="actions">
+          <button @click="copyPack">{{ copied ? 'Tersalin' : 'Salin' }}</button>
+          <button @click="downloadPack">Unduh .md</button>
+        </div>
+      </div>
+      <p class="verdict" v-if="stats">{{ verdictText }}</p>
+      <div class="bar" v-if="stats" aria-hidden="true">
+        <span :style="{width: Math.max(2, 100-stats.savedPct)+'%'}"></span>
+      </div>
+      <pre class="pack-text">{{ packText || 'Context pack akan muncul di sini setelah penyaringan.' }}</pre>
+    </section>
+  </main>
+
+  <footer>
+    <p>ContextSieve · Vue 3 + modul ES · semua diproses lokal di browser, tidak ada data yang dikirim ke server.
+      Terinspirasi tren context-mode (21 Des 2026): output tool disandbox dan diindeks, agent hanya mengambil snippet.</p>
+  </footer>
+</div>
+<script src="https://unpkg.com/vue@3.5.13/dist/vue.global.prod.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

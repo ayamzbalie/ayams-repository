@@ -42,3 +42,4 @@ mark{background:rgba(255,201,60,.85);color:#241a00;border-radius:3px;padding:0 2
 .result{transition:border-color .15s,opacity .15s}
 .result:hover{border-color:#35507a}
 .primary:active{transform:translateY(1px)}
+.pack-text{scroll-padding-top:16px}

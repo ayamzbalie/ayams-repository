@@ -22,7 +22,7 @@ export function escapeHtml(s) {
 }
 export function highlight(text, terms) {
   let out = escapeHtml(text);
-  for (const term of [...new Set(terms)].sort((a, b) => b.length - a.length)) {
+  for (const term of [...new Set(terms)].slice(0, 12).sort((a, b) => b.length - a.length)) {
     if (term.length < 2) continue;
     out = out.replace(new RegExp(`(${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi'), '<mark>$1</mark>');
   }

@@ -6,7 +6,8 @@
   .panel{padding:16px}
   .search-row{flex-direction:column}
   .primary{padding:13px}
-  textarea{rows:10}
+  textarea{min-height:180px}
+  .hero-stats .arrow{display:none}
   .results{max-height:none}
 }
 @media print{

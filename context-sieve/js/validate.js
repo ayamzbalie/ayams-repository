@@ -16,3 +16,7 @@ export function readFileAsText(file) {
     r.readAsText(file);
   });
 }
+
+export function truncateLongLines(text, max = 4000) {
+  return text.split('\n').map(l => l.length > max ? l.slice(0, max) + ' …[baris dipotong]' : l).join('\n');
+}

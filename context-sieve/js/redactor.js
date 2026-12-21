@@ -5,6 +5,7 @@ const PATTERNS = [
   [/\bAKIA[0-9A-Z]{16}\b/g, '[AWS-KEY-DISENSOR]'],
   [/(Bearer\s+)[A-Za-z0-9._\-]{12,}/g, '$1[DISENSOR]'],
   [/((?:password|passwd|secret|api[_-]?key|token)\s*[:=]\s*)[^\s"']+/gi, '$1[DISENSOR]'],
+  [/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{6,}\b/g, '[JWT-DISENSOR]'],
   [/\b[\w.+-]+@[\w-]+\.[\w.]+\b/g, '[EMAIL-DISENSOR]'],
 ];
 export function redactSecrets(text) {

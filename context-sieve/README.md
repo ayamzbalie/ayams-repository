@@ -1,14 +1,12 @@
 # ContextSieve — Saring Output Tool untuk Coding Agent
 
-Project tren harian 21 Desember 2026, terinspirasi **context-mode** yang sedang ramai di GitHub Trending:
-output tool coding agent disandbox dan diindeks (SQLite FTS5) supaya tidak membanjiri jendela konteks;
-agent hanya mengambil snippet yang relevan saat dibutuhkan.
-
-ContextSieve membawa ide itu ke browser, murni lokal:
+Output tool coding agent sering terlalu besar untuk jendela konteks. ContextSieve
+mengindeks output tersebut secara lokal di browser supaya agent hanya mengambil
+snippet yang relevan saat dibutuhkan:
 
 1. Tempel atau unggah output tool (npm, test, deploy, API) — atau pakai contoh bawaan.
 2. Output dibersihkan: kode ANSI dibuang, baris berulang dilipat, baris hiasan dibuang, rahasia disensor.
-3. Teks dipecah jadi chunk dan diindeks dengan inverted index + peringkat BM25 (semangat FTS5).
+3. Teks dipecah jadi chunk dan diindeks dengan inverted index + peringkat BM25.
 4. Cari dengan query biasa, `+wajib`, `-terlarang`, atau `"frasa persis"`.
 5. Centang snippet terbaik, lalu salin/unduh **context pack** Markdown untuk agent.
 

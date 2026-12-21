@@ -38,3 +38,7 @@ mark{background:rgba(255,201,60,.85);color:#241a00;border-radius:3px;padding:0 2
 .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--amber));border-radius:99px;transition:width .4s}
 .pack-text{background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:16px;white-space:pre-wrap;
   word-break:break-word;font-family:var(--mono);font-size:12.5px;line-height:1.65;max-height:420px;overflow:auto;color:#cfe0ef}
+
+.result{transition:border-color .15s,opacity .15s}
+.result:hover{border-color:#35507a}
+.primary:active{transform:translateY(1px)}

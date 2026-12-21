@@ -1,0 +1,6 @@
+$ npm test
+ok modul auth 12 tests
+ok modul cart 8 tests
+error checkout kupon kedaluwarsa expected 120000 got 150000
+  at src/checkout.ts:84 applyCoupon
+Test Files 1 failed | 42 passed

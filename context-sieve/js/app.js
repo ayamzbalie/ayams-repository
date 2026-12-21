@@ -9,7 +9,7 @@ import { parseQuery, filterResults, highlight } from './query.js';
 import { buildPack, downloadText, copyText } from './pack.js';
 import { loadPrefs, savePrefs, pushHistory } from './storage.js';
 import { validateInput, readFileAsText } from './validate.js';
-import { formatNumber } from './tokenizer.js';
+import { formatNumber, estimateTokens } from './tokenizer.js';
 
 const { createApp, ref, computed, reactive, onMounted } = Vue;
 createApp({
@@ -71,9 +71,8 @@ createApp({
     });
     const packText = computed(() => {
       if (!chosen.value.length) return '';
-      const s = stats.value;
       return buildPack({ title: title.value, query: query.value, results: chosen.value,
-        statsLine: s ? `Token mentah ±${formatNumber(s.rawTokens)} → pack ini saja yang masuk konteks.` : '' });
+        statsLine: `Token mentah ±${formatNumber(estimateTokens(raw.value))} → pack ini saja yang masuk konteks.` });
     });
     const verdictText = computed(() => stats.value ? verdict(stats.value.savedPct) : '');
     async function copyPack() { copied.value = await copyText(packText.value); setTimeout(() => copied.value = false, 1600); }

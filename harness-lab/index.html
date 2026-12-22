@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HarnessLab — Simulator Harness Coding Agent</title>
+<meta name="description" content="Simulasikan konfigurasi harness coding agent: pass rate, biaya token, latensi, risiko keamanan, mode kegagalan, dan rekomendasi perbaikan.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="HarnessLab">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17V7l8-4 8 4v10l-8 4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
+    <span>Harness<strong>Lab</strong></span>
+  </a>
+  <span class="version">v1.0.0</span>
+  <span id="engineStatus" class="engine" role="status">Menyiapkan mesin Python…</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Evaluator harness coding agent</p>
+    <h1>Uji harness sebelum agent menyentuh repo.</h1>
+    <p class="lede">Atur instruksi, hook, sandbox, memori, perkakas, dan review. Simulasi Monte Carlo di Python memperkirakan hasil pada 18 tugas coding, lengkap dengan biaya, risiko, dan perbaikan paling berdampak.</p>
+  </section>
+
+  <section aria-labelledby="presetTitle">
+    <div class="section-head"><h2 id="presetTitle">Preset harness</h2><p>Pilih titik awal, lalu sesuaikan.</p></div>
+    <div id="presets" class="preset-grid"></div>
+  </section>
+
+  <div class="workspace">
+    <section class="panel controls" aria-labelledby="controlTitle">
+      <div class="section-head"><h2 id="controlTitle">Konfigurasi</h2><button id="resetBtn" class="ghost" type="button">Reset</button></div>
+      <div id="sliders"></div>
+      <div class="grid-2">
+        <label class="field">Budget token / tugas (ribu)<input id="tokenBudget" type="number" min="20" max="400" step="10"></label>
+        <label class="field">Retry maksimum<input id="retry" type="number" min="0" max="5" step="1"></label>
+        <label class="field">Seed simulasi<input id="seed" type="number" min="0" step="1"></label>
+        <label class="field">Jumlah trial
+          <select id="trials"><option value="360">360 — cepat</option><option value="900">900 — seimbang</option><option value="1800">1800 — halus</option><option value="3600">3600 — detail</option></select>
+        </label>
+      </div>
+      <div id="toggles" class="toggles"></div>
+      <button id="runBtn" class="primary" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+        Jalankan simulasi
+      </button>
+      <p class="note">Seed yang sama menghasilkan hasil yang sama persis, sehingga perbandingan konfigurasi adil.</p>
+      <div class="actions">
+        <button id="saveBtn" class="ghost" type="button">Simpan config</button>
+        <button id="exportMdBtn" class="ghost" type="button">Export Markdown</button>
+        <button id="exportJsonBtn" class="ghost" type="button">Export JSON</button>
+        <label class="ghost file-label">Import config<input id="importFile" type="file" accept="application/json,.json" hidden></label>
+      </div>
+      <p id="saveStatus" class="note" role="status"></p>
+    </section>
+
+    <section class="results" aria-labelledby="resultTitle">
+      <div class="section-head"><h2 id="resultTitle">Hasil simulasi</h2><p id="resultMeta">Belum dijalankan.</p></div>
+      <div id="kpis" class="kpi-grid"></div>
+      <div class="panel chart-panel">
+        <h3>Pass rate per kategori tugas</h3>
+        <canvas id="categoryChart" height="260" aria-label="Grafik batang pass rate per kategori"></canvas>
+      </div>
+      <div class="panel chart-panel">
+        <h3>Mode kegagalan dominan</h3>
+        <canvas id="failureChart" height="220" aria-label="Grafik batang mode kegagalan"></canvas>
+        <ul id="failureList" class="failure-list"></ul>
+      </div>
+      <div class="panel">
+        <h3>Rekomendasi perbaikan</h3>
+        <ol id="recommendations" class="recs"></ol>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-labelledby="compareTitle">
+    <div class="section-head"><h2 id="compareTitle">Perbandingan preset</h2><p>Seed sama, trial ringkas.</p></div>
+    <div class="table-wrap"><table id="compareTable"></table></div>
+  </section>
+
+  <section class="panel" aria-labelledby="taskTitle">
+    <div class="section-head"><h2 id="taskTitle">Tugas tersulit untuk konfigurasi ini</h2><p>Diurutkan dari pass rate terendah.</p></div>
+    <div class="table-wrap"><table id="taskTable"></table></div>
+  </section>
+
+  <section class="method panel">
+    <h2>Cara membaca hasil</h2>
+    <p>Skor gabungan menimbang pass rate 55%, risiko keamanan 20%, efisiensi biaya 15%, dan kecepatan 10%. Angka adalah estimasi model untuk membandingkan konfigurasi, bukan janji hasil agent sungguhan. Validasi pemenang simulasi pada tugas historis tim sebelum menerapkannya.</p>
+  </section>
+</main>
+<footer>HarnessLab · Simulasi berjalan lokal di browser dengan Python (Pyodide). Konfigurasi tersimpan hanya di perangkat ini.</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="js/format.js"></script>
+<script src="js/state.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/results.js"></script>
+<script src="js/compare.js"></script>
+<script src="js/export.js"></script>
+<script src="js/import.js"></script>
+<script src="js/pyodide-bridge.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "instruction": 88,
+  "hooks": 92,
+  "sandbox": 95,
+  "memory": 75,
+  "tools": 70,
+  "review": 85,
+  "token_budget_k": 260,
+  "retry": 3,
+  "network_access": false,
+  "auto_approve_tools": false,
+  "verbose_tracing": true,
+  "preset": "Ketat",
+  "seed": 42,
+  "trials": 900
+}

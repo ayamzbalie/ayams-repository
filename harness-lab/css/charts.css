@@ -1,0 +1,2 @@
+.chart-panel canvas{width:100%;display:block;background:#0d1628;border:1px solid var(--line);border-radius:14px}
+.chart-empty{color:var(--muted);font-size:.9rem}

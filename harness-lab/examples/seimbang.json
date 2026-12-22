@@ -1,0 +1,16 @@
+{
+  "instruction": 70,
+  "hooks": 60,
+  "sandbox": 70,
+  "memory": 55,
+  "tools": 60,
+  "review": 40,
+  "token_budget_k": 160,
+  "retry": 2,
+  "network_access": false,
+  "auto_approve_tools": false,
+  "verbose_tracing": true,
+  "preset": "Seimbang",
+  "seed": 42,
+  "trials": 900
+}

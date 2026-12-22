@@ -1,0 +1,16 @@
+{
+  "instruction": 58,
+  "hooks": 35,
+  "sandbox": 55,
+  "memory": 40,
+  "tools": 82,
+  "review": 12,
+  "token_budget_k": 110,
+  "retry": 1,
+  "network_access": false,
+  "auto_approve_tools": true,
+  "verbose_tracing": false,
+  "preset": "Cepat",
+  "seed": 42,
+  "trials": 900
+}

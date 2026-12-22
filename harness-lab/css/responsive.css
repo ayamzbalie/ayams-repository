@@ -1,0 +1,14 @@
+@media (max-width: 920px){
+  .workspace{grid-template-columns:1fr}
+  .preset-grid{grid-template-columns:repeat(2,1fr)}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width: 560px){
+  .preset-grid{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .engine{display:none}
+  .section-head{flex-direction:column;gap:.2rem}
+  .section-head p{text-align:left}
+  .kpi b{font-size:1.3rem}
+}

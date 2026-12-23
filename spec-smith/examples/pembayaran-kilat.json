@@ -1,0 +1,134 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Pembayaran Kilat",
+    "version": "1.4.0",
+    "description": "Tagihan, pembayaran QRIS, dan webhook."
+  },
+  "servers": [
+    {
+      "url": "https://api.bayar-kilat.id"
+    }
+  ],
+  "paths": {
+    "/tagihan": {
+      "post": {
+        "operationId": "buatTagihan",
+        "summary": "Buat tagihan QRIS",
+        "tags": [
+          "Tagihan"
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "jumlah",
+                  "referensi"
+                ],
+                "properties": {
+                  "jumlah": {
+                    "type": "integer",
+                    "minimum": 1000
+                  },
+                  "referensi": {
+                    "type": "string"
+                  },
+                  "kedaluwarsaMenit": {
+                    "type": "integer",
+                    "default": 15
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Tagihan dibuat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "qrString",
+                    "status"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "qrString": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "aktif",
+                        "dibayar",
+                        "kedaluwarsa"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Jumlah tidak valid"
+          }
+        }
+      }
+    },
+    "/tagihan/{id}": {
+      "get": {
+        "operationId": "cekTagihan",
+        "summary": "Cek status tagihan",
+        "tags": [
+          "Tagihan"
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Status tagihan"
+          },
+          "404": {
+            "description": "Tidak ditemukan"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "apiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    },
+    "schemas": {}
+  }
+}

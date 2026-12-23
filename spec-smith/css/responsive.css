@@ -1,23 +1,52 @@
+/* Prevent any wide child (code, tables, long URLs) from stretching the page
+   past the phone viewport, which left a blank strip on the right. */
+html, body { max-width: 100%; overflow-x: clip; }
+.hero > *, .workspace > *, .stat-grid > *, .model-grid > *,
+.card-head > *, .detail-head > *, .score-badge > * { min-width: 0; }
+img, svg, video, canvas { max-width: 100%; }
+.code-block, table.data { max-width: 100%; }
+.model-grid { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.hero-panel .spec-meta, .detail-path, .op-btn .op-path,
+table.data code, .model-card code, .issue .where { overflow-wrap: anywhere; }
+
 @media (max-width: 1180px) {
-  .workspace { grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); }
+  .workspace { grid-template-columns: minmax(min(300px, 100%), 380px) minmax(0, 1fr); }
   .detail-card { grid-column: 1 / -1; }
   .endpoint-list { max-height: 560px; }
 }
 @media (max-width: 860px) {
-  .hero { grid-template-columns: 1fr; }
-  .workspace { grid-template-columns: 1fr; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .workspace { grid-template-columns: minmax(0, 1fr); }
   .topnav { display: none; }
-  .stat-grid { grid-template-columns: repeat(3, 1fr); }
+  .stat-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   #specInput { height: 260px; }
-  .check-row { grid-template-columns: 1fr 52px; }
+  .check-row { grid-template-columns: minmax(0, 1fr) 52px; }
   .check-row .bar { grid-column: 1 / -1; order: 3; }
-  table.data { display: block; overflow-x: auto; }
+  table.data { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .code-block { font-size: 0.78rem; padding: 14px; }
+  .card-head { flex-wrap: wrap; }
+  .tabs { max-width: 100%; }
+  .issue { flex-wrap: wrap; }
 }
 @media (max-width: 480px) {
-  .stat-grid { grid-template-columns: repeat(2, 1fr); }
-  .card { padding: 16px; }
-  .hero-actions .btn { flex: 1; justify-content: center; }
-  .sdk-actions { width: 100%; }
+  .topbar { gap: 10px; padding: 10px 14px; }
+  .brand { font-size: 1.05rem; }
+  .version { margin-left: auto; }
+  .hero { padding-left: 16px; padding-right: 16px; }
+  .hero h1 { font-size: 1.85rem; }
+  .hero-panel { padding: 18px 16px; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat { padding: 10px; }
+  .stat span { overflow-wrap: anywhere; }
+  .workspace { padding-left: 12px; padding-right: 12px; gap: 14px; }
+  .wide-card { width: calc(100% - 24px); }
+  .card { padding: 16px 14px; }
+  .hero-actions .btn { flex: 1 1 100%; justify-content: center; text-align: center; }
+  .sdk-actions, .detail-actions, .editor-actions { width: 100%; }
+  .sdk-actions .btn, .detail-actions .btn, .editor-actions .btn { flex: 1 1 auto; justify-content: center; }
+  .example-btn { flex: 1 1 100%; }
   .detail-path { font-size: 1rem; }
+  .score-badge { flex-wrap: wrap; }
+  .model-card li { flex-wrap: wrap; }
+  .footer { padding-left: 16px; padding-right: 16px; }
 }

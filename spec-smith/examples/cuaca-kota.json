@@ -1,0 +1,92 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API Cuaca Kota",
+    "version": "0.9.0"
+  },
+  "servers": [
+    {
+      "url": "https://cuaca.contoh.id/v1"
+    }
+  ],
+  "paths": {
+    "/prakiraan": {
+      "get": {
+        "operationId": "prakiraan",
+        "summary": "Prakiraan per jam",
+        "tags": [
+          "Cuaca"
+        ],
+        "parameters": [
+          {
+            "name": "kota",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Semarang"
+          },
+          {
+            "name": "jam",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "default": 24,
+              "maximum": 168
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prakiraan",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kota": {
+                      "type": "string"
+                    },
+                    "perJam": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "waktu": {
+                            "type": "string",
+                            "format": "date-time"
+                          },
+                          "suhu": {
+                            "type": "number"
+                          },
+                          "peluangHujan": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "kondisi": {
+                            "type": "string",
+                            "enum": [
+                              "cerah",
+                              "berawan",
+                              "hujan",
+                              "badai"
+                            ]
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {}
+  }
+}

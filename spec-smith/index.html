@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpecSmith — Generator SDK dari OpenAPI</title>
+<meta name="description" content="Tempel dokumen OpenAPI 3.x, jelajahi endpoint, periksa kualitas spec, lalu hasilkan SDK TypeScript dan Python yang bertipe. Semua berjalan lokal di browser.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/editor.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="SpecSmith">
+    <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18v3h3l5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>
+    <span>Spec<em>Smith</em></span>
+  </a>
+  <nav class="topnav" aria-label="Bagian halaman">
+    <a href="#explorer">Explorer</a>
+    <a href="#sdk">SDK</a>
+    <a href="#kualitas">Kualitas</a>
+    <a href="#model">Model</a>
+  </nav>
+  <span class="version" id="versionMarker">v1.0.0</span>
+</header>
+
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">OpenAPI 3.x &rarr; SDK bertipe</p>
+    <h1>Dari dokumen spec jadi klien API yang siap pakai.</h1>
+    <p class="lede">Tempel dokumen OpenAPI, jelajahi setiap endpoint, lihat mock respons, periksa kualitas spec, lalu unduh SDK TypeScript atau Python. Semuanya dihitung lokal di browser — dokumen tidak dikirim ke mana pun.</p>
+    <div class="hero-actions">
+      <a class="btn primary" href="#sdk">Lihat SDK hasil</a>
+      <a class="btn ghost" href="#kualitas">Skor kualitas spec</a>
+    </div>
+  </div>
+  <div class="hero-panel" id="heroStats" aria-label="Ringkasan spec aktif"></div>
+</section>
+
+<main id="explorer" class="workspace">
+  <section class="card editor-card" aria-label="Editor dokumen OpenAPI">
+    <div class="card-head">
+      <h2>Dokumen OpenAPI</h2>
+      <span class="pill" id="parseStatus">memuat…</span>
+    </div>
+    <div class="example-row" id="exampleRow" role="group" aria-label="Contoh dokumen"></div>
+    <label class="field-label" for="specInput">JSON OpenAPI 3.x</label>
+    <textarea id="specInput" spellcheck="false" aria-describedby="specHint"></textarea>
+    <p class="hint" id="specHint">Tempel JSON, unggah berkas .json, atau pilih contoh. Dokumen YAML perlu diubah ke JSON terlebih dahulu.</p>
+    <div class="editor-actions">
+      <label class="btn small ghost file-btn">
+        Unggah .json
+        <input type="file" id="fileInput" accept=".json,application/json" hidden>
+      </label>
+      <button class="btn small ghost" id="formatBtn" type="button">Rapikan JSON</button>
+      <button class="btn small ghost" id="copySpecBtn" type="button">Salin spec</button>
+    </div>
+    <div id="parseMessages" class="parse-messages" role="status"></div>
+    <div class="conn-grid">
+      <div>
+        <label class="field-label" for="baseUrl">Base URL</label>
+        <input id="baseUrl" type="url" placeholder="https://api.contoh.id" autocomplete="off">
+      </div>
+      <div>
+        <label class="field-label" for="tokenInput">Token (opsional)</label>
+        <input id="tokenInput" type="password" placeholder="Bearer token untuk uji kirim" autocomplete="off">
+      </div>
+    </div>
+    <p class="hint">Token hanya dipakai untuk tombol uji kirim dan tidak disimpan.</p>
+  </section>
+
+  <section class="card list-card" aria-label="Daftar endpoint">
+    <div class="card-head">
+      <h2>Endpoint</h2>
+      <span class="pill" id="opCount">0 operasi</span>
+    </div>
+    <label class="search-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" placeholder="Cari path, ringkasan, method…" aria-label="Cari endpoint">
+    </label>
+    <div class="method-row" id="methodRow" role="group" aria-label="Saring method"></div>
+    <div id="endpointList" class="endpoint-list"></div>
+  </section>
+
+  <section class="card detail-card" aria-label="Detail endpoint" id="detailCard"></section>
+</main>
+
+<section id="sdk" class="card wide-card" aria-label="SDK hasil generate">
+  <div class="card-head wrap">
+    <div>
+      <h2>SDK hasil generate</h2>
+      <p class="sub" id="sdkSub">Klien bertipe lengkap dengan penanganan galat.</p>
+    </div>
+    <div class="sdk-actions">
+      <div class="tabs" role="tablist" aria-label="Bahasa SDK">
+        <button class="tab active" data-lang="ts" role="tab" aria-selected="true" type="button">TypeScript</button>
+        <button class="tab" data-lang="py" role="tab" aria-selected="false" type="button">Python</button>
+      </div>
+      <button class="btn small ghost" id="copySdkBtn" type="button">Salin</button>
+      <button class="btn small primary" id="downloadSdkBtn" type="button">Unduh SDK</button>
+      <button class="btn small ghost" id="downloadReportBtn" type="button">Laporan .md</button>
+    </div>
+  </div>
+  <pre class="code-block tall" id="sdkCode" tabindex="0"></pre>
+</section>
+
+<section id="kualitas" class="card wide-card" aria-label="Kualitas spec">
+  <div class="card-head wrap">
+    <div>
+      <h2>Kualitas spec</h2>
+      <p class="sub">Pemeriksaan kelengkapan dokumentasi yang memengaruhi mutu SDK.</p>
+    </div>
+    <div class="score-badge" id="scoreBadge"></div>
+  </div>
+  <div id="lintBody"></div>
+</section>
+
+<section id="model" class="card wide-card" aria-label="Model schema">
+  <div class="card-head wrap">
+    <div>
+      <h2>Model</h2>
+      <p class="sub">Schema komponen yang menjadi interface dan TypedDict di SDK.</p>
+    </div>
+    <span class="pill" id="modelCount">0 schema</span>
+  </div>
+  <div id="modelGrid" class="model-grid"></div>
+</section>
+
+<footer class="footer">
+  <span>SpecSmith v1.0.0 — parser, generator, dan lint berjalan sepenuhnya di browser.</span>
+  <span>TypeScript strict · tanpa dependensi runtime</span>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="dist/main.js"></script>
+</body>
+</html>

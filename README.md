@@ -87,6 +87,12 @@ Pastikan halaman dibuka lewat HTTPS atau localhost dan izin kamera diberikan di 
 
 Coba muat ulang setelah memutar perangkat atau mengatur zoom browser ke 100%, lalu laporkan proyek dan ukuran layarnya lewat issue.
 
+## Proyek terkait
+
+- Suka game di browser? Coba [VICE AYAM 3D](https://ayamzbalie.github.io/ayams-repository/vice-ayam-3d/), [Ninja Saga](https://ayamzbalie.github.io/ayams-repository/ninja-saga-browser-game/), dan [Flappy Ayam](https://ayamzbalie.github.io/ayams-repository/flappy-ayam/).
+- Tertarik AI di browser? Lihat [Ayam Vision](https://ayamzbalie.github.io/ayams-repository/ayam-vision/) dan [TokenScope](https://ayamzbalie.github.io/ayams-repository/token-scope/).
+- Fokus ke tools developer? Jelajahi [ReplayForge](https://ayamzbalie.github.io/ayams-repository/replay-forge/), [SpecSmith](https://ayamzbalie.github.io/ayams-repository/spec-smith/), [HarnessLab](https://ayamzbalie.github.io/ayams-repository/harness-lab/), [ContextSieve](https://ayamzbalie.github.io/ayams-repository/context-sieve/), dan [ContractLab](https://ayamzbalie.github.io/ayams-repository/contract-lab/).
+
 ## Catatan
 
 Karena proyek-proyek di sini mengikuti tren harian, isinya akan terus bertambah dan beragam. Sebagian bersifat eksperimental: tujuannya mencoba ide dan teknologi yang sedang berkembang, lalu mewujudkannya menjadi sesuatu yang bisa langsung dimainkan atau dipakai.

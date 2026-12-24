@@ -18,4 +18,14 @@ int main(void) {
   CHECK(a == b && rf_trace_len == len_a &&
         rf_final_state.x == x_a && rf_final_state.y == y_a,
         "seed sama menghasilkan jadwal dan state yang sama");
+/*  /* Jadwal sekuensial murni (aktor dituntaskan satu per satu) aman. */
+  {
+    int seq[12] = {0,0,0,0, 1,1,1,1, 2,2,2,2};
+    CHECK(rf_simulate_choices(0, 3, seq, 12, 0) == 0,
+          "transfer sekuensial menjaga total saldo");
+    CHECK(rf_simulate_choices(1, 3, seq, 12, 0) == 0,
+          "pembelian sekuensial menjaga stok");
+    CHECK(rf_simulate_choices(2, 3, seq, 12, 0) == 0,
+          "counter sekuensial mencapai target");
+  }
 /*

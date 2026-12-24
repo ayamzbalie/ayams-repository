@@ -1,4 +1,3 @@
-/*
 /* Tes native inti C: gcc -O2 -Wall -o /tmp/test_core tests/test_core.c && /tmp/test_core */
 #include <stdio.h>
 #include "../src/search.h"
@@ -18,7 +17,7 @@ int main(void) {
   CHECK(a == b && rf_trace_len == len_a &&
         rf_final_state.x == x_a && rf_final_state.y == y_a,
         "seed sama menghasilkan jadwal dan state yang sama");
-/*  /* Jadwal sekuensial murni (aktor dituntaskan satu per satu) aman. */
+/* Jadwal sekuensial murni (aktor dituntaskan satu per satu) aman. */
   {
     int seq[12] = {0,0,0,0, 1,1,1,1, 2,2,2,2};
     CHECK(rf_simulate_choices(0, 3, seq, 12, 0) == 0,
@@ -28,7 +27,7 @@ int main(void) {
     CHECK(rf_simulate_choices(2, 3, seq, 12, 0) == 0,
           "counter sekuensial mencapai target");
   }
-/*  /* Interleaving klasik: semua membaca sebelum ada yang menulis. */
+/* Interleaving klasik: semua membaca sebelum ada yang menulis. */
   {
     int race[12] = {0,1,2, 0,1,2, 0,1,2, 0,1,2};
     int stale[8] = {0,1, 0,0,0, 1,1,1}; /* aktor 1 menulis dari bacaan basi */
@@ -38,7 +37,7 @@ int main(void) {
           "counter bersamaan kehilangan kenaikan");
     CHECK(rf_final_state.x == 1, "tiga kenaikan bersamaan menghasilkan counter 1");
   }
-/*  /* Pencarian menyapu seed dan menemukan kegagalan pertama. */
+/* Pencarian menyapu seed dan menemukan kegagalan pertama. */
   {
     int fails = rf_search(0, 3, 1, 2000);
     CHECK(fails > 0 && rf_search_first_seed > 0,
@@ -46,7 +45,7 @@ int main(void) {
     CHECK(rf_simulate_seed(0, 3, rf_search_first_seed) == 1,
           "seed gagal pertama benar-benar melanggar saat diputar ulang");
   }
-/*  /* Shrinking: lebih pendek atau sama, dan tetap melanggar. */
+/* Shrinking: lebih pendek atau sama, dan tetap melanggar. */
   {
     int before, after;
     rf_search(0, 4, 1, 2000);

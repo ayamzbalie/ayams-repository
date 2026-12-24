@@ -116,3 +116,6 @@ button:disabled{opacity:.45; cursor:not-allowed}
   .bar-row{grid-template-columns:92px minmax(0,1fr) 40px}
   .trace{max-height:300px}
 }
+
+/* Fokus keyboard yang terlihat jelas di semua kontrol. */
+:focus-visible{outline:3px solid var(--amber); outline-offset:2px; border-radius:6px}

@@ -58,4 +58,20 @@ freestanding (tanpa libc):
 
 JavaScript di `assets/app.js` hanya meneruskan masukan dan menggambar hasil;
 tidak ada simulasi yang dihitung ulang di sisi JavaScript.
-<!--
+<!--## Build dan tes
+
+Butuh `clang` dengan target `wasm32` dan `wasm-ld`:
+
+```sh
+./build.sh
+```
+
+Tes inti native dan smoke test WebAssembly:
+
+```sh
+gcc -O2 -Wall -o /tmp/test_core tests/test_core.c && /tmp/test_core
+node tests/wasm_smoke.mjs
+```
+
+Buka `index.html` lewat server statis apa pun (modul WebAssembly tidak bisa
+dimuat dari `file://` di sebagian browser).

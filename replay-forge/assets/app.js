@@ -198,6 +198,7 @@ function renderState() {
   const scrubber = $("scrubber");
   scrubber.max = String(trace.length);
   scrubber.value = String(cursor);
+  scrubber.setAttribute("aria-valuetext", `Langkah ${cursor} dari ${trace.length}`);
 }
 function renderReplay() { renderTrace(); renderState(); }
 function stopPlay() {

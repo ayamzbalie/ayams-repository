@@ -285,4 +285,12 @@ $("import-token").addEventListener("click", () => {
   if (e.key === "ArrowRight") { stopPlay(); cursor = Math.min(trace.length, cursor + 1); renderReplay(); }
   if (e.key === " ") { e.preventDefault(); $("play").click(); }
 });
-/*
+/*(async function init() {
+  try {
+    core = await loadCore();
+    readControls();
+    runSearch();
+  } catch (err) {
+    $("status").textContent = "Inti WebAssembly gagal dimuat. Muat ulang halaman untuk mencoba lagi.";
+  }
+})();

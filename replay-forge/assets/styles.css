@@ -119,3 +119,8 @@ button:disabled{opacity:.45; cursor:not-allowed}
 
 /* Fokus keyboard yang terlihat jelas di semua kontrol. */
 :focus-visible{outline:3px solid var(--amber); outline-offset:2px; border-radius:6px}
+
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none !important; animation:none !important}
+}

@@ -33,4 +33,15 @@ RF1.<skenario>.<aktor>.<pilihan>
 
 Contoh `RF1.0.3.21` berarti skenario 0 (transfer saldo), 3 aktor, dan urutan
 pilihan aktor `2` lalu `1`, diteruskan penuntasan sekuensial.
+<!--## Skenario dan invariant
+
+| Skenario | Operasi tiap aktor | Invariant |
+| --- | --- | --- |
+| Transfer saldo | baca A, baca B, tulis A−30, tulis B+30 | total saldo tetap 200 |
+| Stok inventori | baca stok, cek > 0, tulis stok−1, catat terjual | terjual tidak melebihi stok awal 5 |
+| Counter bersama | baca, tambah di register, tulis, tandai selesai | hasil akhir sama dengan jumlah aktor |
+
+Operasi sengaja tidak atomik: baca dan tulis adalah langkah terpisah, dan di
+celah itulah race condition bersembunyi. Jadwal sekuensial murni tidak pernah
+melanggar invariant; interleaving yang salah yang melanggarnya.
 <!--

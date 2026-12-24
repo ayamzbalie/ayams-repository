@@ -62,4 +62,24 @@ static int rf_simulate_choices(int scenario, int actors,
   return rf_invariant_violated(&s, scenario);
 }
 
-/*
+/*/* Scheduler deterministik: dari seed, hasilkan urutan pilihan aktor
+   (hanya aktor yang belum selesai yang boleh dipilih), lalu jalankan.
+   Urutan pilihan disimpan agar bisa di-shrink dan dijadikan token. */
+static int rf_simulate_seed(int scenario, int actors, int seed) {
+  rf_state probe;
+  int i;
+  rf_state_init(&probe, scenario, actors);
+  rf_rng_seed((rf_u64)(unsigned int)seed);
+  rf_choices_len = 0;
+  while (!rf_all_done(&probe, actors) && rf_choices_len < RF_MAX_TRACE) {
+    int open[RF_MAX_ACTORS], open_count = 0, pick;
+    for (i = 0; i < actors; i++)
+      if (!rf_actor_done(&probe, i)) open[open_count++] = i;
+    pick = open[rf_rng_below(open_count)];
+    rf_choices[rf_choices_len++] = pick;
+    rf_step(&probe, scenario, pick);
+  }
+  return rf_simulate_choices(scenario, actors, rf_choices, rf_choices_len, 0);
+}
+
+#endif

@@ -1,4 +1,3 @@
-/*
 "use strict";
 /* Antarmuka ReplayForge. Seluruh simulasi, pencarian seed, invariant,
    dan shrinking dihitung inti C (replay.wasm); berkas ini hanya
@@ -61,7 +60,7 @@ async function loadCore() {
   return instance.exports;
 }
 function fmt(n) { return n.toLocaleString("id-ID"); }
-/*function readControls() {
+function readControls() {
   actors = Number($("actors").value);
   $("actors-out").textContent = String(actors);
   return {
@@ -81,7 +80,7 @@ document.querySelectorAll(".scenario").forEach((btn) => {
 });
 $("actors").addEventListener("input", readControls);
 $("search").addEventListener("click", runSearch);
-/*function runSearch() {
+function runSearch() {
   if (!core) return;
   const { seed, runs } = readControls();
   const started = performance.now();
@@ -131,7 +130,7 @@ function collectTrace() {
   cursor = trace.length;
   renderReplay();
 }
-/*function renderTrace() {
+function renderTrace() {
   const list = $("trace");
   list.innerHTML = "";
   const meta = SCENARIOS[scenario];
@@ -159,7 +158,7 @@ function collectTrace() {
     list.appendChild(li);
   }
 }
-/*function initialState() {
+function initialState() {
   if (scenario === 0) return { x: 100, y: 100, z: 200 };
   if (scenario === 1) return { x: 5, y: 0, z: 5 };
   return { x: 0, y: 0, z: actors };
@@ -218,7 +217,7 @@ $("play").addEventListener("click", () => {
     if (cursor >= trace.length) stopPlay();
   }, 650);
 });
-/*$("shrink").addEventListener("click", () => {
+$("shrink").addEventListener("click", () => {
   if (!core || !trace.length) return;
   stopPlay();
   const before = core.rf_get_choices_len();
@@ -233,7 +232,7 @@ $("play").addEventListener("click", () => {
     `yang tidak menciptakan race baru, jadi ${after} langkah kunci itulah penyebabnya.`;
   updateToken();
 });
-/*function currentChoices() {
+function currentChoices() {
   const choices = [];
   for (let i = 0; i < core.rf_get_choices_len(); i++) choices.push(core.rf_get_choice(i));
   return choices;
@@ -280,13 +279,13 @@ $("import-token").addEventListener("click", () => {
     : "Token diimpor; jadwal ini ternyata tidak melanggar invariant.";
   $("replay-hint").textContent = `Menampilkan jadwal dari token pada skenario ${SCENARIOS[scenario].name} dengan ${actors} aktor.`;
 });
-/*document.addEventListener("keydown", (e) => {
+document.addEventListener("keydown", (e) => {
   if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
   if (e.key === "ArrowLeft") { stopPlay(); cursor = Math.max(0, cursor - 1); renderReplay(); }
   if (e.key === "ArrowRight") { stopPlay(); cursor = Math.min(trace.length, cursor + 1); renderReplay(); }
   if (e.key === " ") { e.preventDefault(); $("play").click(); }
 });
-/*(async function init() {
+(async function init() {
   try {
     core = await loadCore();
     readControls();

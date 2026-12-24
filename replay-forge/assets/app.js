@@ -279,4 +279,10 @@ $("import-token").addEventListener("click", () => {
     : "Token diimpor; jadwal ini ternyata tidak melanggar invariant.";
   $("replay-hint").textContent = `Menampilkan jadwal dari token pada skenario ${SCENARIOS[scenario].name} dengan ${actors} aktor.`;
 });
+/*document.addEventListener("keydown", (e) => {
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowLeft") { stopPlay(); cursor = Math.max(0, cursor - 1); renderReplay(); }
+  if (e.key === "ArrowRight") { stopPlay(); cursor = Math.min(trace.length, cursor + 1); renderReplay(); }
+  if (e.key === " ") { e.preventDefault(); $("play").click(); }
+});
 /*

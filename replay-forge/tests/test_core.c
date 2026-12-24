@@ -46,4 +46,18 @@ int main(void) {
     CHECK(rf_simulate_seed(0, 3, rf_search_first_seed) == 1,
           "seed gagal pertama benar-benar melanggar saat diputar ulang");
   }
-/*
+/*  /* Shrinking: lebih pendek atau sama, dan tetap melanggar. */
+  {
+    int before, after;
+    rf_search(0, 4, 1, 2000);
+    rf_simulate_seed(0, 4, rf_search_first_seed);
+    before = rf_choices_len;
+    after = rf_shrink(0, 4);
+    CHECK(after <= before, "hasil shrink tidak lebih panjang dari aslinya");
+    CHECK(rf_invariant_violated(&rf_final_state, 0) == 1,
+          "hasil shrink tetap melanggar invariant");
+    CHECK(after < before, "trace transfer 4 aktor benar-benar menyusut");
+  }
+  printf(failures ? "\n%d tes gagal\n" : "\nsemua tes lulus\n", failures);
+  return failures ? 1 : 0;
+}

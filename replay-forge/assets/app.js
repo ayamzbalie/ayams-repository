@@ -232,4 +232,51 @@ $("play").addEventListener("click", () => {
     `yang tidak menciptakan race baru, jadi ${after} langkah kunci itulah penyebabnya.`;
   updateToken();
 });
+/*function currentChoices() {
+  const choices = [];
+  for (let i = 0; i < core.rf_get_choices_len(); i++) choices.push(core.rf_get_choice(i));
+  return choices;
+}
+function updateToken() {
+  if (!core || !trace.length) { $("token").value = ""; return; }
+  $("token").value = `RF1.${scenario}.${actors}.${currentChoices().join("")}`;
+}
+$("copy-token").addEventListener("click", async () => {
+  const token = $("token").value.trim();
+  if (!token) return;
+  try {
+    await navigator.clipboard.writeText(token);
+    $("token-status").textContent = "Token tersalin. Tempel di kolom yang sama untuk mengimpornya kembali.";
+  } catch {
+    $("token").select();
+    $("token-status").textContent = "Salin manual token yang terpilih.";
+  }
+});
+$("import-token").addEventListener("click", () => {
+  const raw = $("token").value.trim();
+  const match = /^RF1\.([0-2])\.([2-6])\.([0-5]+)$/.exec(raw);
+  if (!match) {
+    $("token-status").textContent = "Format token tidak dikenal. Contoh yang sah: RF1.0.3.210120…";
+    return;
+  }
+  scenario = Number(match[1]);
+  actors = Number(match[2]);
+  $("actors").value = String(actors);
+  document.querySelectorAll(".scenario").forEach((b) => {
+    const active = Number(b.dataset.scenario) === scenario;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-checked", active ? "true" : "false");
+  });
+  const choices = [...match[3]].map(Number).filter((c) => c < actors);
+  choices.forEach((c, i) => core.rf_set_choice(i, c));
+  const violated = core.rf_run_choices(scenario, actors, choices.length);
+  keySteps = choices.length;
+  currentSeed = null;
+  shrunk = false;
+  collectTrace();
+  $("token-status").textContent = violated
+    ? "Token diimpor dan kegagalan yang sama berhasil direproduksi."
+    : "Token diimpor; jadwal ini ternyata tidak melanggar invariant.";
+  $("replay-hint").textContent = `Menampilkan jadwal dari token pada skenario ${SCENARIOS[scenario].name} dengan ${actors} aktor.`;
+});
 /*

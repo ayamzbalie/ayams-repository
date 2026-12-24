@@ -17,4 +17,20 @@ yang sama persis.
 3. Seed gagal pertama dimuat sebagai replay. Geser scrubber, tekan putar,
    atau klik baris trace untuk melihat state berubah langkah demi langkah.
    Tombol panah kiri/kanan dan spasi juga bekerja.
+<!--4. Tekan **Perkecil trace**. Delta debugging membuang langkah pilihan satu per
+   satu selama invariant tetap dilanggar, sampai tersisa interleaving kunci
+   terpendek. Langkah lain pada trace adalah penuntasan sekuensial: aktor
+   diselesaikan satu per satu, sehingga penuntasan itu sendiri tidak
+   menciptakan race baru.
+5. Salin token replay untuk dibagikan. Siapa pun yang mengimpornya melihat
+   kegagalan yang persis sama.
+
+## Format token
+
+```
+RF1.<skenario>.<aktor>.<pilihan>
+```
+
+Contoh `RF1.0.3.21` berarti skenario 0 (transfer saldo), 3 aktor, dan urutan
+pilihan aktor `2` lalu `1`, diteruskan penuntasan sekuensial.
 <!--

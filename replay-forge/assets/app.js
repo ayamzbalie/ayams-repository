@@ -131,4 +131,166 @@ function collectTrace() {
   cursor = trace.length;
   renderReplay();
 }
-/*
+/*function renderTrace() {
+  const list = $("trace");
+  list.innerHTML = "";
+  const meta = SCENARIOS[scenario];
+  trace.forEach((step, i) => {
+    const li = document.createElement("li");
+    li.className = "trace-step" + (i < cursor ? " is-done" : "") +
+      (i === cursor - 1 ? " is-current" : "") + (i >= keySteps ? " is-completion" : "");
+    const dot = document.createElement("span");
+    dot.className = "actor-dot";
+    dot.style.background = ACTOR_COLORS[step.actor % ACTOR_COLORS.length];
+    const text = document.createElement("span");
+    text.className = "trace-text";
+    text.textContent = `Aktor ${step.actor + 1} · ${meta.ops[step.op]} → ${step.value}`;
+    const badge = document.createElement("span");
+    badge.className = "trace-badge";
+    badge.textContent = i >= keySteps ? "penuntasan" : "kunci";
+    li.append(dot, text, badge);
+    li.addEventListener("click", () => { stopPlay(); cursor = i + 1; renderReplay(); });
+    list.appendChild(li);
+  });
+  if (!trace.length) {
+    const li = document.createElement("li");
+    li.className = "trace-empty";
+    li.textContent = "Belum ada trace. Sapu seed untuk menemukan kegagalan.";
+    list.appendChild(li);
+  }
+}
+/*function initialState() {
+  if (scenario === 0) return { x: 100, y: 100, z: 200 };
+  if (scenario === 1) return { x: 5, y: 0, z: 5 };
+  return { x: 0, y: 0, z: actors };
+}
+function renderState() {
+  const meta = SCENARIOS[scenario];
+  const state = cursor === 0 ? initialState() : trace[cursor - 1];
+  const box = $("state-bars");
+  box.innerHTML = "";
+  [state.x, state.y, state.z].forEach((value, i) => {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    const label = document.createElement("span");
+    label.className = "bar-label";
+    label.textContent = meta.fields[i].label;
+    const track = document.createElement("div");
+    track.className = "bar-track";
+    const fill = document.createElement("div");
+    fill.className = "bar-fill" + (i === 2 ? " is-target" : "");
+    fill.style.width = Math.max(0, Math.min(100, 100 * value / meta.fields[i].max)) + "%";
+    track.appendChild(fill);
+    const num = document.createElement("strong");
+    num.className = "bar-num";
+    num.textContent = String(value);
+    row.append(label, track, num);
+    box.appendChild(row);
+  });
+  const atEnd = cursor >= trace.length && trace.length > 0;
+  const verdict = $("verdict");
+  if (!trace.length) verdict.textContent = "–";
+  else if (atEnd) verdict.textContent = meta.verdict(state.x, state.y, state.z);
+  else verdict.textContent = `Langkah ${cursor} dari ${trace.length}. Invariant dinilai di akhir jadwal.`;
+  verdict.classList.toggle("is-bad", atEnd && /dilangg/.test(verdict.textContent));
+  verdict.classList.toggle("is-good", atEnd && /utuh/.test(verdict.textContent));
+  $("step-count").textContent = `${cursor} / ${trace.length}`;
+  const scrubber = $("scrubber");
+  scrubber.max = String(trace.length);
+  scrubber.value = String(cursor);
+}
+function renderReplay() { renderTrace(); renderState(); }
+function stopPlay() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  $("play").querySelector("span").textContent = "Putar";
+}
+$("scrubber").addEventListener("input", (e) => { stopPlay(); cursor = Number(e.target.value); renderReplay(); });
+$("prev").addEventListener("click", () => { stopPlay(); cursor = Math.max(0, cursor - 1); renderReplay(); });
+$("next").addEventListener("click", () => { stopPlay(); cursor = Math.min(trace.length, cursor + 1); renderReplay(); });
+$("play").addEventListener("click", () => {
+  if (playTimer) { stopPlay(); return; }
+  if (cursor >= trace.length) cursor = 0;
+  $("play").querySelector("span").textContent = "Jeda";
+  playTimer = setInterval(() => {
+    cursor += 1;
+    renderReplay();
+    if (cursor >= trace.length) stopPlay();
+  }, 650);
+});
+/*$("shrink").addEventListener("click", () => {
+  if (!core || !trace.length) return;
+  stopPlay();
+  const before = core.rf_get_choices_len();
+  const after = core.rf_run_shrink(scenario, actors);
+  const attempts = core.rf_shrink_attempt_count();
+  keySteps = after;
+  shrunk = true;
+  collectTrace();
+  $("shrink-result").textContent =
+    `Interleaving kunci diperkecil dari ${before} menjadi ${after} langkah ` +
+    `(${fmt(attempts)} kandidat diuji inti C). Langkah sisanya adalah penuntasan sekuensial ` +
+    `yang tidak menciptakan race baru, jadi ${after} langkah kunci itulah penyebabnya.`;
+  updateToken();
+});
+/*function currentChoices() {
+  const choices = [];
+  for (let i = 0; i < core.rf_get_choices_len(); i++) choices.push(core.rf_get_choice(i));
+  return choices;
+}
+function updateToken() {
+  if (!core || !trace.length) { $("token").value = ""; return; }
+  $("token").value = `RF1.${scenario}.${actors}.${currentChoices().join("")}`;
+}
+$("copy-token").addEventListener("click", async () => {
+  const token = $("token").value.trim();
+  if (!token) return;
+  try {
+    await navigator.clipboard.writeText(token);
+    $("token-status").textContent = "Token tersalin. Tempel di kolom yang sama untuk mengimpornya kembali.";
+  } catch {
+    $("token").select();
+    $("token-status").textContent = "Salin manual token yang terpilih.";
+  }
+});
+$("import-token").addEventListener("click", () => {
+  const raw = $("token").value.trim();
+  const match = /^RF1\.([0-2])\.([2-6])\.([0-5]+)$/.exec(raw);
+  if (!match) {
+    $("token-status").textContent = "Format token tidak dikenal. Contoh yang sah: RF1.0.3.210120…";
+    return;
+  }
+  scenario = Number(match[1]);
+  actors = Number(match[2]);
+  $("actors").value = String(actors);
+  document.querySelectorAll(".scenario").forEach((b) => {
+    const active = Number(b.dataset.scenario) === scenario;
+    b.classList.toggle("is-active", active);
+    b.setAttribute("aria-checked", active ? "true" : "false");
+  });
+  const choices = [...match[3]].map(Number).filter((c) => c < actors);
+  choices.forEach((c, i) => core.rf_set_choice(i, c));
+  const violated = core.rf_run_choices(scenario, actors, choices.length);
+  keySteps = choices.length;
+  currentSeed = null;
+  shrunk = false;
+  collectTrace();
+  $("token-status").textContent = violated
+    ? "Token diimpor dan kegagalan yang sama berhasil direproduksi."
+    : "Token diimpor; jadwal ini ternyata tidak melanggar invariant.";
+  $("replay-hint").textContent = `Menampilkan jadwal dari token pada skenario ${SCENARIOS[scenario].name} dengan ${actors} aktor.`;
+});
+/*document.addEventListener("keydown", (e) => {
+  if (/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === "ArrowLeft") { stopPlay(); cursor = Math.max(0, cursor - 1); renderReplay(); }
+  if (e.key === "ArrowRight") { stopPlay(); cursor = Math.min(trace.length, cursor + 1); renderReplay(); }
+  if (e.key === " ") { e.preventDefault(); $("play").click(); }
+});
+/*(async function init() {
+  try {
+    core = await loadCore();
+    readControls();
+    runSearch();
+  } catch (err) {
+    $("status").textContent = "Inti WebAssembly gagal dimuat. Muat ulang halaman untuk mencoba lagi.";
+  }
+})();

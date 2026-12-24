@@ -124,3 +124,9 @@ button:disabled{opacity:.45; cursor:not-allowed}
   html{scroll-behavior:auto}
   *,*::before,*::after{transition:none !important; animation:none !important}
 }
+
+/* Pengerasan anti-overflow untuk layar sempit dan font perangkat. */
+svg{max-width:100%}
+.token-row input{min-width:0}
+.trace-step,.bar-row,.controls label{min-width:0}
+@media (max-width:430px){.brand{gap:10px}.logo{width:44px;height:44px}.controls{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}

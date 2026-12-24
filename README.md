@@ -53,6 +53,22 @@ python3 -m http.server 8000
 
 Lalu buka `http://localhost:8000/` di browser. Cara ini juga yang sebaiknya dipakai untuk proyek yang menggunakan WebAssembly atau Pyodide, karena proyek-proyek tersebut perlu disajikan lewat HTTP dan tidak selalu berjalan bila berkas HTML-nya dibuka langsung sebagai `file://`.
 
+## Teknologi yang dipakai
+
+Stack tiap proyek disesuaikan dengan topiknya, antara lain:
+
+| Proyek | Teknologi utama |
+| --- | --- |
+| VICE AYAM 3D | Three.js |
+| Ayam Vision | TensorFlow.js, COCO-SSD |
+| ReplayForge | C, WebAssembly |
+| SpecSmith | TypeScript |
+| HarnessLab | Python, Pyodide |
+| ContextSieve | Vue 3 |
+| ContractLab, TokenScope | JavaScript |
+
+Semua hasil akhirnya disajikan sebagai situs statis lewat GitHub Pages.
+
 ## Catatan
 
 Karena proyek-proyek di sini mengikuti tren harian, isinya akan terus bertambah dan beragam. Sebagian bersifat eksperimental: tujuannya mencoba ide dan teknologi yang sedang berkembang, lalu mewujudkannya menjadi sesuatu yang bisa langsung dimainkan atau dipakai.

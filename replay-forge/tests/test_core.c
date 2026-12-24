@@ -28,4 +28,14 @@ int main(void) {
     CHECK(rf_simulate_choices(2, 3, seq, 12, 0) == 0,
           "counter sekuensial mencapai target");
   }
+/*  /* Interleaving klasik: semua membaca sebelum ada yang menulis. */
+  {
+    int race[12] = {0,1,2, 0,1,2, 0,1,2, 0,1,2};
+    int stale[8] = {0,1, 0,0,0, 1,1,1}; /* aktor 1 menulis dari bacaan basi */
+    CHECK(rf_simulate_choices(0, 2, stale, 8, 0) == 1,
+          "transfer bersamaan melanggar total saldo");
+    CHECK(rf_simulate_choices(2, 3, race, 12, 0) == 1,
+          "counter bersamaan kehilangan kenaikan");
+    CHECK(rf_final_state.x == 1, "tiga kenaikan bersamaan menghasilkan counter 1");
+  }
 /*

@@ -28,6 +28,21 @@ Pengembangan di repo ini mengikuti alur GitHub yang rapi: setiap pekerjaan dimul
 - Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `replay-forge/`, `spec-smith/`, atau `harness-lab/`.
 - Semua proyek berjalan langsung di browser. Tidak perlu instalasi dan tidak perlu akun.
 
+## Daftar proyek
+
+Semua proyek di bawah ini bisa langsung dibuka di browser:
+
+- [VICE AYAM 3D](https://ayamzbalie.github.io/ayams-repository/vice-ayam-3d/) — game open-world 3D di browser.
+- [Ninja Saga](https://ayamzbalie.github.io/ayams-repository/ninja-saga-browser-game/) — game RPG ninja bergaya klasik.
+- [Flappy Ayam](https://ayamzbalie.github.io/ayams-repository/flappy-ayam/) — game arcade sederhana.
+- [Ayam Vision](https://ayamzbalie.github.io/ayams-repository/ayam-vision/) — deteksi objek langsung dari kamera perangkat.
+- [ReplayForge](https://ayamzbalie.github.io/ayams-repository/replay-forge/) — pencarian dan penyusutan trace bug konkurensi yang deterministik.
+- [SpecSmith](https://ayamzbalie.github.io/ayams-repository/spec-smith/) — generator SDK dari spesifikasi OpenAPI.
+- [HarnessLab](https://ayamzbalie.github.io/ayams-repository/harness-lab/) — simulasi dan penilaian konfigurasi agent harness.
+- [ContextSieve](https://ayamzbalie.github.io/ayams-repository/context-sieve/) — penyaring konteks kode untuk coding agent.
+- [ContractLab](https://ayamzbalie.github.io/ayams-repository/contract-lab/) — pengujian fungsi JavaScript dengan design-by-contract dan fuzzing.
+- [TokenScope](https://ayamzbalie.github.io/ayams-repository/token-scope/) — estimasi token dan perencanaan anggaran konteks model bahasa.
+
 ## Catatan
 
 Karena proyek-proyek di sini mengikuti tren harian, isinya akan terus bertambah dan beragam. Sebagian bersifat eksperimental: tujuannya mencoba ide dan teknologi yang sedang berkembang, lalu mewujudkannya menjadi sesuatu yang bisa langsung dimainkan atau dipakai.

@@ -1,0 +1,150 @@
+<!--
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReplayForge — Buru Bug Konkurensi, Putar Ulang Persis</title>
+<meta name="description" content="Simulasi deterministik untuk memburu race condition: cari seed yang gagal, perkecil trace-nya, lalu putar ulang langkah demi langkah. Inti simulasi ditulis dalam C dan berjalan sebagai WebAssembly.">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 38V14"/><path d="M10 14h18l-5 6 5 6H10"/><path d="M30 38c5-2 8-6 8-11"/><path d="M38 21v6h-6"/></svg>
+      <div>
+        <h1>ReplayForge</h1>
+        <p class="tagline">Buru bug konkurensi. Putar ulang persis. Perkecil buktinya.</p>
+      </div>
+      <span class="version" aria-label="Versi 1.0.0">v1.0.0</span>
+    </div>
+    <p class="lede">Race condition muncul dan hilang sesuka jadwal thread. Di sini jadwalnya deterministik:
+      seed yang sama selalu menghasilkan interleaving yang sama, jadi kegagalan yang ditemukan bisa
+      direproduksi, diperkecil sampai langkah kuncinya saja, dan dibagikan sebagai token.</p>
+    <ul class="hero-points">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg> Scheduler ber-seed</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 12h4l2-6 4 12 2-6h4"/></svg> Invariant checker</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4H4M16 3v4h4M8 21v-4H4M16 21v-4h4"/></svg> Shrinking trace</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6"/></svg> Inti C ke WebAssembly</li>
+    </ul>
+  </div>
+</header>
+<main class="wrap">
+<!--  <section class="panel" aria-labelledby="kontrol-judul">
+    <h2 id="kontrol-judul">1. Pilih skenario dan sapu seed</h2>
+    <div class="scenarios" role="radiogroup" aria-label="Skenario race condition">
+      <button type="button" class="scenario is-active" data-scenario="0" role="radio" aria-checked="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+        <strong>Transfer saldo</strong>
+        <span>Beberapa aktor memindahkan 30 dari A ke B tanpa kunci. Total saldo harus tetap 200.</span>
+      </button>
+      <button type="button" class="scenario" data-scenario="1" role="radio" aria-checked="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-4 8 4v10l-8 4-8-4z"/><path d="M4 7l8 4 8-4M12 11v10"/></svg>
+        <strong>Stok inventori</strong>
+        <span>Pembeli berebut stok terakhir. Terjual tidak boleh melebihi stok awal 5.</span>
+      </button>
+      <button type="button" class="scenario" data-scenario="2" role="radio" aria-checked="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19V9M12 19V5M19 19v-8"/></svg>
+        <strong>Counter bersama</strong>
+        <span>Semua aktor menaikkan counter yang sama. Hasil akhir harus sama dengan jumlah aktor.</span>
+      </button>
+    </div>
+    <div class="controls">
+      <label>Seed awal
+        <input id="seed" type="number" value="1" min="0" max="999999999" inputmode="numeric">
+      </label>
+      <label>Jumlah run
+        <select id="runs">
+          <option value="200">200</option>
+          <option value="2000" selected>2.000</option>
+          <option value="20000">20.000</option>
+          <option value="100000">100.000</option>
+        </select>
+      </label>
+      <label class="range-label">Aktor bersamaan <output id="actors-out" for="actors">3</output>
+        <input id="actors" type="range" min="2" max="6" step="1" value="3">
+      </label>
+      <button type="button" id="search" class="primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        Sapu seed
+      </button>
+    </div>
+    <p class="status" id="status" role="status" aria-live="polite">Memuat inti WebAssembly…</p>
+    <div class="stats" id="stats" hidden>
+      <div class="stat"><span class="stat-num" id="stat-runs">–</span><span class="stat-label">run disapu</span></div>
+      <div class="stat danger"><span class="stat-num" id="stat-fails">–</span><span class="stat-label">melanggar invariant</span></div>
+      <div class="stat"><span class="stat-num" id="stat-rate">–</span><span class="stat-label">tingkat kegagalan</span></div>
+      <div class="stat"><span class="stat-num" id="stat-seed">–</span><span class="stat-label">seed gagal pertama</span></div>
+    </div>
+  </section>
+<!--  <section class="panel" aria-labelledby="replay-judul">
+    <h2 id="replay-judul">2. Putar ulang kegagalannya</h2>
+    <p class="hint" id="replay-hint">Seed gagal pertama dimuat otomatis. Geser scrubber atau tekan putar untuk melihat state berubah langkah demi langkah.</p>
+    <div class="replay-grid">
+      <div class="state-box">
+        <h3>State bersama</h3>
+        <div id="state-bars"></div>
+        <p class="verdict" id="verdict" aria-live="polite">–</p>
+        <div class="transport">
+          <button type="button" id="prev" aria-label="Langkah sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" id="play" class="primary" aria-label="Putar atau jeda replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>Putar</span></button>
+          <button type="button" id="next" aria-label="Langkah berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <span class="step-count" id="step-count">0 / 0</span>
+        </div>
+        <input id="scrubber" type="range" min="0" max="0" step="1" value="0" aria-label="Scrubber langkah replay">
+      </div>
+      <div class="trace-box">
+        <h3>Trace interleaving</h3>
+        <ol class="trace" id="trace"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="shrink-judul">
+    <h2 id="shrink-judul">3. Perkecil dan bagikan buktinya</h2>
+    <p class="hint">Shrinking membuang langkah pilihan satu per satu selama invariant tetap dilanggar,
+      sampai tersisa interleaving kunci yang paling pendek. Token di bawah mengkodekan urutan pilihan itu:
+      siapa pun yang mengimpornya akan melihat kegagalan yang persis sama.</p>
+    <div class="shrink-row">
+      <button type="button" id="shrink" class="primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4H4M16 3v4h4M8 21v-4H4M16 21v-4h4"/></svg>
+        Perkecil trace
+      </button>
+      <p class="shrink-result" id="shrink-result" aria-live="polite">Belum diperkecil.</p>
+    </div>
+    <label class="token-label" for="token">Token replay</label>
+    <div class="token-row">
+      <input id="token" type="text" spellcheck="false" autocomplete="off" placeholder="RF1.…">
+      <button type="button" id="copy-token">Salin</button>
+      <button type="button" id="import-token">Impor</button>
+    </div>
+    <p class="status" id="token-status" role="status" aria-live="polite"></p>
+  </section>
+<!--  <section class="panel explain" aria-labelledby="cara-judul">
+    <h2 id="cara-judul">Kenapa ini bekerja</h2>
+    <div class="explain-grid">
+      <article>
+        <h3>Jadwal yang bisa diulang</h3>
+        <p>Scheduler memilih aktor berikutnya dari RNG ber-seed, bukan dari timing sistem operasi.
+          Satu seed adalah satu jadwal lengkap yang bisa diputar ulang kapan pun.</p>
+      </article>
+      <article>
+        <h3>Invariant sebagai hakim</h3>
+        <p>Setiap skenario punya aturan yang tidak boleh dilanggar, misalnya total saldo tetap 200.
+          Menyapu ribuan seed berarti menguji ribuan jadwal dalam sekejap.</p>
+      </article>
+      <article>
+        <h3>Bukti sekecil mungkin</h3>
+        <p>Trace gagal yang panjang sulit dibaca. Delta debugging membuang langkah yang tidak
+          berpengaruh sampai tersisa penyebabnya saja, lalu token menguncinya.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="wrap foot">
+  <p>ReplayForge · inti simulasi C yang dikompilasi ke WebAssembly · semua perhitungan berjalan lokal di browser.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -69,6 +69,24 @@ Stack tiap proyek disesuaikan dengan topiknya, antara lain:
 
 Semua hasil akhirnya disajikan sebagai situs statis lewat GitHub Pages.
 
+## FAQ dan pemecahan masalah
+
+### Proyek tidak berubah setelah pembaruan
+
+Browser mungkin masih menyimpan versi lama di cache. Muat ulang halaman secara paksa, atau tambahkan parameter versi pada URL, misalnya `?v=2`.
+
+### Proyek WebAssembly atau Pyodide tidak jalan dari berkas lokal
+
+Sajikan repo lewat server HTTP lokal seperti pada bagian "Menjalankan secara lokal", bukan dengan membuka berkas sebagai `file://`.
+
+### Kamera Ayam Vision tidak bisa diakses
+
+Pastikan halaman dibuka lewat HTTPS atau localhost dan izin kamera diberikan di pengaturan browser.
+
+### Tampilan di ponsel terpotong
+
+Coba muat ulang setelah memutar perangkat atau mengatur zoom browser ke 100%, lalu laporkan proyek dan ukuran layarnya lewat issue.
+
 ## Catatan
 
 Karena proyek-proyek di sini mengikuti tren harian, isinya akan terus bertambah dan beragam. Sebagian bersifat eksperimental: tujuannya mencoba ide dan teknologi yang sedang berkembang, lalu mewujudkannya menjadi sesuatu yang bisa langsung dimainkan atau dipakai.

@@ -121,4 +121,30 @@
     </div>
     <p class="status" id="token-status" role="status" aria-live="polite"></p>
   </section>
-<!--
+<!--  <section class="panel explain" aria-labelledby="cara-judul">
+    <h2 id="cara-judul">Kenapa ini bekerja</h2>
+    <div class="explain-grid">
+      <article>
+        <h3>Jadwal yang bisa diulang</h3>
+        <p>Scheduler memilih aktor berikutnya dari RNG ber-seed, bukan dari timing sistem operasi.
+          Satu seed adalah satu jadwal lengkap yang bisa diputar ulang kapan pun.</p>
+      </article>
+      <article>
+        <h3>Invariant sebagai hakim</h3>
+        <p>Setiap skenario punya aturan yang tidak boleh dilanggar, misalnya total saldo tetap 200.
+          Menyapu ribuan seed berarti menguji ribuan jadwal dalam sekejap.</p>
+      </article>
+      <article>
+        <h3>Bukti sekecil mungkin</h3>
+        <p>Trace gagal yang panjang sulit dibaca. Delta debugging membuang langkah yang tidak
+          berpengaruh sampai tersisa penyebabnya saja, lalu token menguncinya.</p>
+      </article>
+    </div>
+  </section>
+</main>
+<footer class="wrap foot">
+  <p>ReplayForge · inti simulasi C yang dikompilasi ke WebAssembly · semua perhitungan berjalan lokal di browser.</p>
+</footer>
+<script src="assets/app.js"></script>
+</body>
+</html>

@@ -159,4 +159,62 @@ function collectTrace() {
     list.appendChild(li);
   }
 }
+/*function initialState() {
+  if (scenario === 0) return { x: 100, y: 100, z: 200 };
+  if (scenario === 1) return { x: 5, y: 0, z: 5 };
+  return { x: 0, y: 0, z: actors };
+}
+function renderState() {
+  const meta = SCENARIOS[scenario];
+  const state = cursor === 0 ? initialState() : trace[cursor - 1];
+  const box = $("state-bars");
+  box.innerHTML = "";
+  [state.x, state.y, state.z].forEach((value, i) => {
+    const row = document.createElement("div");
+    row.className = "bar-row";
+    const label = document.createElement("span");
+    label.className = "bar-label";
+    label.textContent = meta.fields[i].label;
+    const track = document.createElement("div");
+    track.className = "bar-track";
+    const fill = document.createElement("div");
+    fill.className = "bar-fill" + (i === 2 ? " is-target" : "");
+    fill.style.width = Math.max(0, Math.min(100, 100 * value / meta.fields[i].max)) + "%";
+    track.appendChild(fill);
+    const num = document.createElement("strong");
+    num.className = "bar-num";
+    num.textContent = String(value);
+    row.append(label, track, num);
+    box.appendChild(row);
+  });
+  const atEnd = cursor >= trace.length && trace.length > 0;
+  const verdict = $("verdict");
+  if (!trace.length) verdict.textContent = "–";
+  else if (atEnd) verdict.textContent = meta.verdict(state.x, state.y, state.z);
+  else verdict.textContent = `Langkah ${cursor} dari ${trace.length}. Invariant dinilai di akhir jadwal.`;
+  verdict.classList.toggle("is-bad", atEnd && /dilangg/.test(verdict.textContent));
+  verdict.classList.toggle("is-good", atEnd && /utuh/.test(verdict.textContent));
+  $("step-count").textContent = `${cursor} / ${trace.length}`;
+  const scrubber = $("scrubber");
+  scrubber.max = String(trace.length);
+  scrubber.value = String(cursor);
+}
+function renderReplay() { renderTrace(); renderState(); }
+function stopPlay() {
+  if (playTimer) { clearInterval(playTimer); playTimer = null; }
+  $("play").querySelector("span").textContent = "Putar";
+}
+$("scrubber").addEventListener("input", (e) => { stopPlay(); cursor = Number(e.target.value); renderReplay(); });
+$("prev").addEventListener("click", () => { stopPlay(); cursor = Math.max(0, cursor - 1); renderReplay(); });
+$("next").addEventListener("click", () => { stopPlay(); cursor = Math.min(trace.length, cursor + 1); renderReplay(); });
+$("play").addEventListener("click", () => {
+  if (playTimer) { stopPlay(); return; }
+  if (cursor >= trace.length) cursor = 0;
+  $("play").querySelector("span").textContent = "Jeda";
+  playTimer = setInterval(() => {
+    cursor += 1;
+    renderReplay();
+    if (cursor >= trace.length) stopPlay();
+  }, 650);
+});
 /*

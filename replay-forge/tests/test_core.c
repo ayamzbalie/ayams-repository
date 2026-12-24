@@ -38,4 +38,12 @@ int main(void) {
           "counter bersamaan kehilangan kenaikan");
     CHECK(rf_final_state.x == 1, "tiga kenaikan bersamaan menghasilkan counter 1");
   }
+/*  /* Pencarian menyapu seed dan menemukan kegagalan pertama. */
+  {
+    int fails = rf_search(0, 3, 1, 2000);
+    CHECK(fails > 0 && rf_search_first_seed > 0,
+          "pencarian transfer menemukan seed gagal");
+    CHECK(rf_simulate_seed(0, 3, rf_search_first_seed) == 1,
+          "seed gagal pertama benar-benar melanggar saat diputar ulang");
+  }
 /*

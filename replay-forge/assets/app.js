@@ -217,4 +217,19 @@ $("play").addEventListener("click", () => {
     if (cursor >= trace.length) stopPlay();
   }, 650);
 });
+/*$("shrink").addEventListener("click", () => {
+  if (!core || !trace.length) return;
+  stopPlay();
+  const before = core.rf_get_choices_len();
+  const after = core.rf_run_shrink(scenario, actors);
+  const attempts = core.rf_shrink_attempt_count();
+  keySteps = after;
+  shrunk = true;
+  collectTrace();
+  $("shrink-result").textContent =
+    `Interleaving kunci diperkecil dari ${before} menjadi ${after} langkah ` +
+    `(${fmt(attempts)} kandidat diuji inti C). Langkah sisanya adalah penuntasan sekuensial ` +
+    `yang tidak menciptakan race baru, jadi ${after} langkah kunci itulah penyebabnya.`;
+  updateToken();
+});
 /*

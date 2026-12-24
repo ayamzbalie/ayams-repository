@@ -78,4 +78,47 @@
       <div class="stat"><span class="stat-num" id="stat-seed">–</span><span class="stat-label">seed gagal pertama</span></div>
     </div>
   </section>
+<!--  <section class="panel" aria-labelledby="replay-judul">
+    <h2 id="replay-judul">2. Putar ulang kegagalannya</h2>
+    <p class="hint" id="replay-hint">Seed gagal pertama dimuat otomatis. Geser scrubber atau tekan putar untuk melihat state berubah langkah demi langkah.</p>
+    <div class="replay-grid">
+      <div class="state-box">
+        <h3>State bersama</h3>
+        <div id="state-bars"></div>
+        <p class="verdict" id="verdict" aria-live="polite">–</p>
+        <div class="transport">
+          <button type="button" id="prev" aria-label="Langkah sebelumnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <button type="button" id="play" class="primary" aria-label="Putar atau jeda replay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>Putar</span></button>
+          <button type="button" id="next" aria-label="Langkah berikutnya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+          <span class="step-count" id="step-count">0 / 0</span>
+        </div>
+        <input id="scrubber" type="range" min="0" max="0" step="1" value="0" aria-label="Scrubber langkah replay">
+      </div>
+      <div class="trace-box">
+        <h3>Trace interleaving</h3>
+        <ol class="trace" id="trace"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="shrink-judul">
+    <h2 id="shrink-judul">3. Perkecil dan bagikan buktinya</h2>
+    <p class="hint">Shrinking membuang langkah pilihan satu per satu selama invariant tetap dilanggar,
+      sampai tersisa interleaving kunci yang paling pendek. Token di bawah mengkodekan urutan pilihan itu:
+      siapa pun yang mengimpornya akan melihat kegagalan yang persis sama.</p>
+    <div class="shrink-row">
+      <button type="button" id="shrink" class="primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v4H4M16 3v4h4M8 21v-4H4M16 21v-4h4"/></svg>
+        Perkecil trace
+      </button>
+      <p class="shrink-result" id="shrink-result" aria-live="polite">Belum diperkecil.</p>
+    </div>
+    <label class="token-label" for="token">Token replay</label>
+    <div class="token-row">
+      <input id="token" type="text" spellcheck="false" autocomplete="off" placeholder="RF1.…">
+      <button type="button" id="copy-token">Salin</button>
+      <button type="button" id="import-token">Impor</button>
+    </div>
+    <p class="status" id="token-status" role="status" aria-live="polite"></p>
+  </section>
 <!--

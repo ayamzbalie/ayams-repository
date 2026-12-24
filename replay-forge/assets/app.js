@@ -131,4 +131,32 @@ function collectTrace() {
   cursor = trace.length;
   renderReplay();
 }
+/*function renderTrace() {
+  const list = $("trace");
+  list.innerHTML = "";
+  const meta = SCENARIOS[scenario];
+  trace.forEach((step, i) => {
+    const li = document.createElement("li");
+    li.className = "trace-step" + (i < cursor ? " is-done" : "") +
+      (i === cursor - 1 ? " is-current" : "") + (i >= keySteps ? " is-completion" : "");
+    const dot = document.createElement("span");
+    dot.className = "actor-dot";
+    dot.style.background = ACTOR_COLORS[step.actor % ACTOR_COLORS.length];
+    const text = document.createElement("span");
+    text.className = "trace-text";
+    text.textContent = `Aktor ${step.actor + 1} · ${meta.ops[step.op]} → ${step.value}`;
+    const badge = document.createElement("span");
+    badge.className = "trace-badge";
+    badge.textContent = i >= keySteps ? "penuntasan" : "kunci";
+    li.append(dot, text, badge);
+    li.addEventListener("click", () => { stopPlay(); cursor = i + 1; renderReplay(); });
+    list.appendChild(li);
+  });
+  if (!trace.length) {
+    const li = document.createElement("li");
+    li.className = "trace-empty";
+    li.textContent = "Belum ada trace. Sapu seed untuk menemukan kegagalan.";
+    list.appendChild(li);
+  }
+}
 /*

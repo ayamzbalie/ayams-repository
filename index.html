@@ -396,9 +396,9 @@
         <p class="lede"><strong>Game dan eksperimen AI</strong>, langsung main di browser — tanpa instal.</p>
       </div>
       <div class="stats reveal" aria-label="Ringkasan katalog">
-        <div class="stat"><b>09</b><span>proyek</span></div>
+        <div class="stat"><b>10</b><span>proyek</span></div>
         <div class="stat"><b>03</b><span>game</span></div>
-        <div class="stat"><b>03</b><span>tools &amp; AI</span></div>
+        <div class="stat"><b>07</b><span>tools &amp; AI</span></div>
       </div>
     </div>
   </section>
@@ -413,9 +413,9 @@
       </div>
       <div class="toolbar-row">
         <div class="filters" role="group" aria-label="Saring proyek berdasarkan kategori">
-          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">6</span></button>
+          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">10</span></button>
           <button type="button" data-filter="game" aria-pressed="false">Game<span class="n">3</span></button>
-          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">2</span></button>
+          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">6</span></button>
           <button type="button" data-filter="ai" aria-pressed="false">AI<span class="n">1</span></button>
         </div>
         <label class="sort">Urutkan
@@ -838,6 +838,39 @@
         </div>
       </a>
 
+      <!-- REPLAYFORGE -->
+      <a class="card reveal" data-cat="tools" href="replay-forge/" data-date="2026-12-24" data-name="ReplayForge" data-full="Sapu ribuan jadwal thread ber-seed untuk menemukan race condition, putar ulang kegagalannya langkah demi langkah, perkecil trace dengan delta debugging, lalu bagikan sebagai token reproduksi. Inti simulasi C yang dikompilasi ke WebAssembly."
+         aria-label="Buka ReplayForge, pemburu bug konkurensi deterministik">
+        <div class="art">
+          <span class="badge"><span class="dot"></span>Deterministic Replay</span>
+          <span class="num" aria-hidden="true">10</span>
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi tiga jalur aktor yang saling menyela lalu diperkecil">
+            <rect width="800" height="500" fill="#0e1d33"/>
+            <g stroke-width="10" stroke-linecap="round" fill="none">
+              <path d="M80 130h640" stroke="#22395c"/><path d="M80 250h640" stroke="#22395c"/><path d="M80 370h640" stroke="#22395c"/>
+            </g>
+            <g>
+              <circle cx="150" cy="130" r="24" fill="#2dd4bf"/><circle cx="330" cy="130" r="24" fill="#2dd4bf"/><circle cx="640" cy="130" r="24" fill="#2dd4bf"/>
+              <circle cx="240" cy="250" r="24" fill="#ffc93c"/><circle cx="470" cy="250" r="24" fill="#ffc93c"/>
+              <circle cx="390" cy="370" r="24" fill="#fb7185"/><circle cx="580" cy="370" r="24" fill="#fb7185"/>
+            </g>
+            <path d="M240 250l90-120M390 370l80-120" stroke="#fb7185" stroke-width="7" stroke-dasharray="3 14" stroke-linecap="round" fill="none"/>
+            <g font-family="ui-monospace,monospace" font-size="23" fill="#7d93ad">
+              <text x="80" y="80">seed 2 · 753/2000 jadwal gagal</text>
+              <text x="80" y="450">trace 12 langkah -&gt; 3 langkah kunci</text>
+            </g>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta"><span class="tag">C</span><span class="tag">WebAssembly</span></div>
+          <h3>ReplayForge <span class="serif">— Buru Race Condition</span></h3>
+          <p class="desc">Temukan jadwal thread yang merusak invariant, lalu perkecil buktinya.</p>
+          <div class="foot"><span class="open">Coba sekarang
+            <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+            <span class="hint">Seed · shrink · token</span></div>
+        </div>
+      </a>
+
       <!-- SPECSMITH -->
       <a class="card reveal" data-cat="tools" href="spec-smith/" data-date="2026-12-23" data-name="SpecSmith" data-full="Tempel dokumen OpenAPI 3.x, jelajahi endpoint, periksa skor kualitas spec, lalu hasilkan SDK TypeScript dan Python bertipe lengkap dengan mock respons dan contoh cURL. Semua lokal di browser."
          aria-label="Buka SpecSmith, generator SDK dari OpenAPI">
@@ -1065,7 +1098,7 @@
     function show(card){
       var tags=Array.prototype.map.call(card.querySelectorAll(".tag"),function(t){return t.textContent;});
       var extra={"VICE AYAM 3D":["5 Distrik","Misi Heist"],"Ninja Saga":["Pet System","Talent & Secret Jutsu"],
-        "SpecSmith":["Skor Kualitas"],"Ayam Vision":["80 Jenis Objek"],"TokenScope":["Budget"]}[card.dataset.name]||[];
+        "ReplayForge":["Shrink Trace","Token"],"SpecSmith":["Skor Kualitas"],"Ayam Vision":["80 Jenis Objek"],"TokenScope":["Budget"]}[card.dataset.name]||[];
       tags=tags.concat(extra);
       pv.innerHTML="";
       var h=document.createElement("h4");h.textContent=card.dataset.name;pv.appendChild(h);

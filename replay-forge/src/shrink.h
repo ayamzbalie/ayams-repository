@@ -1,4 +1,3 @@
-/*
 #ifndef RF_SHRINK_H
 #define RF_SHRINK_H
 

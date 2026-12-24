@@ -1,4 +1,3 @@
-/*
 #ifndef RF_RNG_H
 #define RF_RNG_H
 

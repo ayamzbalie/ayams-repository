@@ -1,4 +1,3 @@
-/*
 #ifndef RF_SEARCH_H
 #define RF_SEARCH_H
 

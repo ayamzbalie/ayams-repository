@@ -1,4 +1,3 @@
-/*
 #ifndef RF_SIM_H
 #define RF_SIM_H
 
@@ -62,7 +61,7 @@ static int rf_simulate_choices(int scenario, int actors,
   return rf_invariant_violated(&s, scenario);
 }
 
-/*/* Scheduler deterministik: dari seed, hasilkan urutan pilihan aktor
+/* Scheduler deterministik: dari seed, hasilkan urutan pilihan aktor
    (hanya aktor yang belum selesai yang boleh dipilih), lalu jalankan.
    Urutan pilihan disimpan agar bisa di-shrink dan dijadikan token. */
 static int rf_simulate_seed(int scenario, int actors, int seed) {

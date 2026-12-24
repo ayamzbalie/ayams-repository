@@ -61,4 +61,24 @@ async function loadCore() {
   return instance.exports;
 }
 function fmt(n) { return n.toLocaleString("id-ID"); }
+/*function readControls() {
+  actors = Number($("actors").value);
+  $("actors-out").textContent = String(actors);
+  return {
+    seed: Math.max(0, Math.floor(Number($("seed").value) || 0)),
+    runs: Number($("runs").value),
+  };
+}
+document.querySelectorAll(".scenario").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".scenario").forEach((b) => {
+      b.classList.toggle("is-active", b === btn);
+      b.setAttribute("aria-checked", b === btn ? "true" : "false");
+    });
+    scenario = Number(btn.dataset.scenario);
+    runSearch();
+  });
+});
+$("actors").addEventListener("input", readControls);
+$("search").addEventListener("click", runSearch);
 /*

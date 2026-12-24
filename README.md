@@ -43,6 +43,16 @@ Semua proyek di bawah ini bisa langsung dibuka di browser:
 - [ContractLab](https://ayamzbalie.github.io/ayams-repository/contract-lab/) — pengujian fungsi JavaScript dengan design-by-contract dan fuzzing.
 - [TokenScope](https://ayamzbalie.github.io/ayams-repository/token-scope/) — estimasi token dan perencanaan anggaran konteks model bahasa.
 
+## Menjalankan secara lokal
+
+Untuk meninjau katalog atau mengembangkan proyek tanpa koneksi ke GitHub Pages, sajikan folder repo ini dengan server statis lokal, misalnya:
+
+```bash
+python3 -m http.server 8000
+```
+
+Lalu buka `http://localhost:8000/` di browser. Cara ini juga yang sebaiknya dipakai untuk proyek yang menggunakan WebAssembly atau Pyodide, karena proyek-proyek tersebut perlu disajikan lewat HTTP dan tidak selalu berjalan bila berkas HTML-nya dibuka langsung sebagai `file://`.
+
 ## Catatan
 
 Karena proyek-proyek di sini mengikuti tren harian, isinya akan terus bertambah dan beragam. Sebagian bersifat eksperimental: tujuannya mencoba ide dan teknologi yang sedang berkembang, lalu mewujudkannya menjadi sesuatu yang bisa langsung dimainkan atau dipakai.

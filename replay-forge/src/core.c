@@ -1,4 +1,3 @@
-/*
 /* ReplayForge core: seluruh logika simulasi deterministik, pencarian
    seed, invariant, dan shrinking tinggal di C. JavaScript hanya
    menggambar antarmuka dan meneruskan masukan pengguna. */

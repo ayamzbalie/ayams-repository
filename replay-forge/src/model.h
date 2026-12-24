@@ -1,4 +1,3 @@
-/*
 #ifndef RF_MODEL_H
 #define RF_MODEL_H
 
@@ -38,7 +37,7 @@ static void rf_state_init(rf_state *s, int scenario, int actors) {
   }
 }
 
-/*/* Jalankan satu operasi aktor. Mengembalikan nilai yang relevan
+/* Jalankan satu operasi aktor. Mengembalikan nilai yang relevan
    untuk ditampilkan di trace (hasil baca atau nilai yang ditulis).
    Operasi sengaja tidak atomik: baca dan tulis terpisah, di situlah
    race condition bersembunyi. */

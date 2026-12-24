@@ -1,4 +1,3 @@
-<!--
 # ReplayForge
 
 Buru bug konkurensi, putar ulang persis, perkecil buktinya.
@@ -17,7 +16,7 @@ yang sama persis.
 3. Seed gagal pertama dimuat sebagai replay. Geser scrubber, tekan putar,
    atau klik baris trace untuk melihat state berubah langkah demi langkah.
    Tombol panah kiri/kanan dan spasi juga bekerja.
-<!--4. Tekan **Perkecil trace**. Delta debugging membuang langkah pilihan satu per
+4. Tekan **Perkecil trace**. Delta debugging membuang langkah pilihan satu per
    satu selama invariant tetap dilanggar, sampai tersisa interleaving kunci
    terpendek. Langkah lain pada trace adalah penuntasan sekuensial: aktor
    diselesaikan satu per satu, sehingga penuntasan itu sendiri tidak
@@ -33,7 +32,7 @@ RF1.<skenario>.<aktor>.<pilihan>
 
 Contoh `RF1.0.3.21` berarti skenario 0 (transfer saldo), 3 aktor, dan urutan
 pilihan aktor `2` lalu `1`, diteruskan penuntasan sekuensial.
-<!--## Skenario dan invariant
+## Skenario dan invariant
 
 | Skenario | Operasi tiap aktor | Invariant |
 | --- | --- | --- |
@@ -44,7 +43,7 @@ pilihan aktor `2` lalu `1`, diteruskan penuntasan sekuensial.
 Operasi sengaja tidak atomik: baca dan tulis adalah langkah terpisah, dan di
 celah itulah race condition bersembunyi. Jadwal sekuensial murni tidak pernah
 melanggar invariant; interleaving yang salah yang melanggarnya.
-<!--## Arsitektur
+## Arsitektur
 
 Seluruh logika inti ditulis dalam C dan dikompilasi menjadi WebAssembly
 freestanding (tanpa libc):
@@ -58,7 +57,7 @@ freestanding (tanpa libc):
 
 JavaScript di `assets/app.js` hanya meneruskan masukan dan menggambar hasil;
 tidak ada simulasi yang dihitung ulang di sisi JavaScript.
-<!--## Build dan tes
+## Build dan tes
 
 Butuh `clang` dengan target `wasm32` dan `wasm-ld`:
 

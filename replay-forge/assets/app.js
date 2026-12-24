@@ -81,4 +81,54 @@ document.querySelectorAll(".scenario").forEach((btn) => {
 });
 $("actors").addEventListener("input", readControls);
 $("search").addEventListener("click", runSearch);
+/*function runSearch() {
+  if (!core) return;
+  const { seed, runs } = readControls();
+  const started = performance.now();
+  const fails = core.rf_run_search(scenario, actors, seed, runs);
+  const firstSeed = core.rf_search_first_fail_seed();
+  const elapsed = Math.max(1, Math.round(performance.now() - started));
+  $("stats").hidden = false;
+  $("stat-runs").textContent = fmt(runs);
+  $("stat-fails").textContent = fmt(fails);
+  $("stat-rate").textContent = (100 * fails / runs).toFixed(1).replace(".", ",") + "%";
+  $("stat-seed").textContent = firstSeed >= 0 ? fmt(firstSeed) : "—";
+  shrunk = false;
+  $("shrink-result").textContent = "Belum diperkecil.";
+  if (firstSeed >= 0) {
+    currentSeed = firstSeed;
+    const violated = core.rf_load_seed(scenario, actors, firstSeed);
+    keySteps = core.rf_get_choices_len();
+    collectTrace();
+    $("status").textContent =
+      `${fmt(runs)} jadwal disapu dalam ${elapsed} ms oleh inti C. ` +
+      `Seed ${fmt(firstSeed)} adalah kegagalan pertama` + (violated ? " dan dimuat di bawah." : ".");
+    $("replay-hint").textContent =
+      `Menampilkan seed ${fmt(firstSeed)} pada skenario ${SCENARIOS[scenario].name} dengan ${actors} aktor. ` +
+      "Geser scrubber atau tekan putar untuk melihat state berubah langkah demi langkah.";
+  } else {
+    currentSeed = null;
+    trace = []; keySteps = 0; cursor = 0;
+    renderReplay();
+    $("status").textContent =
+      `Tidak ada kegagalan dalam ${fmt(runs)} jadwal. Coba tambah aktor atau geser seed awal.`;
+  }
+  updateToken();
+}
+function collectTrace() {
+  trace = [];
+  const len = core.rf_get_trace_len();
+  for (let i = 0; i < len; i++) {
+    trace.push({
+      actor: core.rf_get_trace_field(i, 0),
+      op: core.rf_get_trace_field(i, 1),
+      value: core.rf_get_trace_field(i, 2),
+      x: core.rf_get_trace_field(i, 3),
+      y: core.rf_get_trace_field(i, 4),
+      z: core.rf_get_trace_field(i, 5),
+    });
+  }
+  cursor = trace.length;
+  renderReplay();
+}
 /*

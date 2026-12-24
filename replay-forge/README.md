@@ -44,4 +44,18 @@ pilihan aktor `2` lalu `1`, diteruskan penuntasan sekuensial.
 Operasi sengaja tidak atomik: baca dan tulis adalah langkah terpisah, dan di
 celah itulah race condition bersembunyi. Jadwal sekuensial murni tidak pernah
 melanggar invariant; interleaving yang salah yang melanggarnya.
+<!--## Arsitektur
+
+Seluruh logika inti ditulis dalam C dan dikompilasi menjadi WebAssembly
+freestanding (tanpa libc):
+
+- `src/rng.h` — RNG splitmix64 deterministik.
+- `src/model.h` — state bersama, operasi aktor, invariant checker.
+- `src/sim.h` — scheduler ber-seed dan perekaman trace.
+- `src/search.h` — penyapuan rentang seed.
+- `src/shrink.h` — shrinking trace dengan delta debugging.
+- `src/core.c` — ekspor WebAssembly untuk antarmuka.
+
+JavaScript di `assets/app.js` hanya meneruskan masukan dan menggambar hasil;
+tidak ada simulasi yang dihitung ulang di sisi JavaScript.
 <!--

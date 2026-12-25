@@ -83,3 +83,11 @@ Menjalankan secara lokal: sajikan folder repo dengan server statis, misalnya
 `python3 -m http.server 8000`, lalu buka
 `http://localhost:8000/swarm-deck/`. WebAssembly perlu disajikan lewat HTTP,
 bukan dibuka sebagai `file://`.
+
+## Batasan
+
+- Ini simulator perencanaan, bukan pengendali agent sungguhan: tidak ada bot
+  atau langganan nyata yang dihubungi, dan semua angka adalah model.
+- Satu bot mengerjakan satu tugas pada satu waktu; tidak ada preemption.
+- Estimasi durasi/kuota bersifat heuristik untuk membandingkan strategi,
+  bukan ramalan biaya layanan tertentu.

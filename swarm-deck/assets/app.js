@@ -71,3 +71,59 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
 const fmt = (n, d = 0) => Number(n).toLocaleString("id-ID",
   { minimumFractionDigits: d, maximumFractionDigits: d });
 
+// ==SECTION render-controls==
+function options(list, value) {
+  return list.map(([v, label]) =>
+    `<option value="${v}"${v === value ? " selected" : ""}>${label}</option>`).join("");
+}
+
+function renderBots() {
+  $("botList").innerHTML = state.bots.map((b, i) => `
+    <div class="row" data-bot="${i}">
+      <div class="row-top">
+        <input type="text" value="${esc(b.name)}" data-f="name" aria-label="Nama bot" maxlength="24">
+        <label class="switch"><input type="checkbox" data-f="online"${b.online ? " checked" : ""}> online</label>
+        <button type="button" class="icon-btn" data-del-bot="${i}" aria-label="Hapus bot ${esc(b.name)}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+      </div>
+      <div class="row-grid">
+        <label class="mini-field">Tier<select data-f="tier">${options(TIERS, b.tier)}</select></label>
+        <label class="mini-field">Kecepatan<input type="number" data-f="speed" value="${b.speed}" min="0.4" max="3" step="0.05"></label>
+        <label class="mini-field">Kuota<input type="number" data-f="quota" value="${b.quota}" min="0" max="5000" step="10"></label>
+        <label class="mini-field">Biaya/unit<input type="number" data-f="cost" value="${b.cost}" min="0" max="20" step="0.1"></label>
+      </div>
+    </div>`).join("");
+}
+
+function renderTasks() {
+  $("taskList").innerHTML = state.tasks.map((t, i) => {
+    const deps = [["", "— tidak ada —"]].concat(
+      state.tasks.filter((o) => o.id !== t.id).map((o) => [o.id, o.title]));
+    return `
+    <div class="row" data-task="${i}">
+      <div class="row-top">
+        <input type="text" value="${esc(t.title)}" data-f="title" aria-label="Judul tugas" maxlength="48">
+        <button type="button" class="icon-btn" data-del-task="${i}" aria-label="Hapus tugas ${esc(t.title)}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+        </button>
+      </div>
+      <div class="row-grid task-grid">
+        <label class="mini-field">Jenis<select data-f="type">${options(TYPES, t.type)}</select></label>
+        <label class="mini-field">Kompleksitas<input type="number" data-f="complexity" value="${t.complexity}" min="1" max="10" step="1"></label>
+        <label class="mini-field">Prioritas<input type="number" data-f="priority" value="${t.priority}" min="1" max="5" step="1"></label>
+        <label class="mini-field">Menunggu<select data-f="dependsOn">${options(deps, t.dependsOn)}</select></label>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function renderControls() {
+  $("strategy").value = state.strategy;
+  $("failureRate").value = state.failureRate;
+  $("failOut").textContent = state.failureRate + "%";
+  $("seed").value = state.seed;
+  renderBots();
+  renderTasks();
+}
+

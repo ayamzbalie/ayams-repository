@@ -236,7 +236,7 @@ function run() {
   lastResult = out;
   renderResult(out);
   $("status").textContent =
-    `${out.metrics.completed}/${state.tasks.length} tugas selesai · makespan ${fmt(out.metrics.makespan)} menit · ${out.metrics.retries} failover.`;
+    `${out.metrics.completed}/${state.tasks.length} tugas selesai · makespan ${fmt(out.metrics.makespan)} menit · ${out.metrics.retries} failover · tersibuk ${out.metrics.bottleneck}.`;
   ["playBtn", "exportBtn", "copyBtn"].forEach((id) => { $(id).disabled = false; });
 }
 

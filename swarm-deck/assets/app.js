@@ -357,3 +357,9 @@ async function copySummary() {
   }
 }
 
+// ==SECTION init==
+load();
+renderControls();
+bindControls();
+document.querySelector('[data-preset="sprint"]').classList.add("active");
+initWasm();

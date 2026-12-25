@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="SwarmDeck — simulator orkestrasi armada coding agent: jadwalkan tugas ke banyak bot, kelola kuota langganan, dan uji failover. Inti penjadwalan Go yang dikompilasi ke WebAssembly." />
+<link rel="icon" href="data:," />
+<title>SwarmDeck — Simulator Armada Coding Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../" aria-label="Kembali ke katalog">
+    <svg class="logo" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <circle cx="20" cy="20" r="4.5" fill="currentColor" stroke="none"/>
+      <circle cx="7" cy="9" r="3"/><circle cx="33" cy="9" r="3"/>
+      <circle cx="7" cy="31" r="3"/><circle cx="33" cy="31" r="3"/>
+      <path d="M9.5 11.5 16 17M30.5 11.5 24 17M9.5 28.5 16 23M30.5 28.5 24 23"/>
+    </svg>
+    <span>SwarmDeck</span>
+  </a>
+  <div class="top-actions">
+    <span class="chip chip-go">Inti Go · WebAssembly</span>
+    <a class="chip chip-link" href="../">Katalog</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Orkestrasi multi-agent</p>
+      <h1>Satu armada bot, <span class="accent">satu papan kendali.</span></h1>
+      <p class="lede">Susun armada coding agent dari beberapa langganan, beri mereka antrean tugas,
+        lalu lihat bagaimana penjadwal membagi kerja, membakar kuota, dan mengalihkan tugas
+        ketika satu bot gagal atau kehabisan kuota.</p>
+      <div class="hero-chips">
+        <span>Penjadwalan deterministik</span>
+        <span>Failover antar-bot</span>
+        <span>Dependensi tugas</span>
+        <span>Tanpa server</span>
+      </div>
+    </div>
+    <div class="hero-panel" aria-hidden="true">
+      <div class="hp-row"><span class="hp-dot teal"></span>Alpha · kuat<em>backend</em></div>
+      <div class="hp-bar"><i style="width:82%"></i></div>
+      <div class="hp-row"><span class="hp-dot amber"></span>Beta · cepat<em>frontend</em></div>
+      <div class="hp-bar"><i style="width:64%"></i></div>
+      <div class="hp-row"><span class="hp-dot rose"></span>Gamma · seimbang<em>test</em></div>
+      <div class="hp-bar"><i style="width:47%"></i></div>
+      <p class="hp-note">kuota habis di satu bot → tugas pindah otomatis</p>
+    </div>
+  </section>
+
+  <div class="layout">
+    <div class="col col-controls">
+      <section class="panel" aria-labelledby="h-skenario">
+        <div class="panel-head">
+          <h2 id="h-skenario">Skenario</h2>
+          <span class="panel-sub">preset &amp; strategi</span>
+        </div>
+        <div class="preset-row" role="group" aria-label="Pilih preset">
+          <button type="button" class="preset" data-preset="sprint">Sprint Fitur</button>
+          <button type="button" class="preset" data-preset="migrasi">Migrasi Besar</button>
+          <button type="button" class="preset" data-preset="bugfix">Hari Bugfix</button>
+        </div>
+        <label class="field">
+          <span>Strategi penjadwalan</span>
+          <select id="strategy">
+            <option value="seimbang">Seimbang — waktu, biaya, kualitas</option>
+            <option value="tercepat">Tercepat — kejar makespan terkecil</option>
+            <option value="termurah">Termurah — hemat kuota &amp; biaya</option>
+            <option value="kualitas">Kualitas — bot paling cocok tiap tugas</option>
+          </select>
+        </label>
+        <div class="field-grid">
+          <label class="field">
+            <span>Kegagalan acak <output id="failOut">15%</output></span>
+            <input id="failureRate" type="range" min="0" max="60" step="5" value="15" />
+          </label>
+          <label class="field">
+            <span>Seed</span>
+            <input id="seed" type="number" value="7" min="1" max="99999" inputmode="numeric" />
+          </label>
+        </div>
+        <button type="button" id="runBtn" class="run-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5v15l13-7.5z"/></svg>
+          Jalankan simulasi
+        </button>
+        <p class="status" id="status" role="status">Memuat inti Go…</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-armada">
+        <div class="panel-head">
+          <h2 id="h-armada">Armada bot</h2>
+          <button type="button" class="mini-btn" id="addBot">+ Bot</button>
+        </div>
+        <div id="botList" class="rows"></div>
+        <p class="hint">Tier menentukan kecocokan tugas dan boros kuota. Matikan bot untuk melihat failover-nya.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="h-tugas">
+        <div class="panel-head">
+          <h2 id="h-tugas">Antrean tugas</h2>
+          <button type="button" class="mini-btn" id="addTask">+ Tugas</button>
+        </div>
+        <div id="taskList" class="rows"></div>
+        <p class="hint">Prioritas 5 dikerjakan lebih dulu. Tugas bisa menunggu tugas lain selesai.</p>
+      </section>
+    </div>
+
+    <div class="col col-results">
+      <section class="panel" aria-labelledby="h-hasil">
+        <div class="panel-head">
+          <h2 id="h-hasil">Hasil simulasi</h2>
+          <div class="head-actions">
+            <button type="button" class="mini-btn" id="playBtn" disabled>Putar timeline</button>
+            <button type="button" class="mini-btn" id="exportBtn" disabled>Ekspor</button>
+          </div>
+        </div>
+        <div class="metrics" id="metrics">
+          <div class="metric"><span>Makespan</span><strong>—</strong><em>menit total</em></div>
+          <div class="metric"><span>Biaya</span><strong>—</strong><em>unit biaya</em></div>
+          <div class="metric"><span>Efisiensi</span><strong>—</strong><em>skor 0–100</em></div>
+          <div class="metric"><span>Gain paralel</span><strong>—</strong><em>vs satu bot</em></div>
+        </div>
+        <div class="gantt-wrap">
+          <div class="gantt" id="gantt" aria-label="Diagram Gantt hasil penjadwalan"></div>
+          <p class="empty" id="ganttEmpty">Jalankan simulasi untuk melihat pembagian kerja armada.</p>
+        </div>
+        <div class="legend">
+          <span><i class="sw done"></i>selesai</span>
+          <span><i class="sw failed"></i>gagal lalu dialihkan</span>
+          <span><i class="sw unassigned"></i>tanpa bot</span>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-ringkas">
+        <div class="panel-head"><h2 id="h-ringkas">Beban tiap bot</h2><span class="panel-sub" id="bottleneck"></span></div>
+        <div id="botSummary" class="summary"><p class="empty">Belum ada hasil.</p></div>
+      </section>
+
+      <section class="panel" aria-labelledby="h-log">
+        <div class="panel-head">
+          <h2 id="h-log">Log kejadian</h2>
+          <button type="button" class="mini-btn" id="copyBtn" disabled>Salin ringkasan</button>
+        </div>
+        <ol class="log" id="log"><li class="empty">Log akan muncul setelah simulasi berjalan.</li></ol>
+      </section>
+    </div>
+  </div>
+
+  <section class="how">
+    <h2>Cara penjadwal bekerja</h2>
+    <div class="how-grid">
+      <article><h3>1 · Skor kandidat</h3><p>Setiap bot dinilai dari waktu selesai, biaya kuota, kecocokan tier terhadap jenis tugas, dan beban saat ini. Bobotnya berubah mengikuti strategi.</p></article>
+      <article><h3>2 · Kuota &amp; dependensi</h3><p>Bot yang kuotanya tidak cukup dilewati. Tugas yang bergantung pada tugas lain baru mulai setelah pendahulunya selesai.</p></article>
+      <article><h3>3 · Failover</h3><p>Percobaan yang gagal membakar separuh kuota, lalu tugas dialihkan ke bot lain. Seed yang sama selalu menghasilkan kejadian yang sama.</p></article>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <span>SwarmDeck · inti penjadwalan ditulis dalam Go, dikompilasi ke WebAssembly, berjalan penuh di browser.</span>
+    <a href="../">Kembali ke katalog</a>
+  </footer>
+</main>
+
+<script src="assets/wasm_exec.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

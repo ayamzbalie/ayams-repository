@@ -36,6 +36,7 @@ Semua proyek di bawah ini bisa langsung dibuka di browser:
 - [Ninja Saga](https://ayamzbalie.github.io/ayams-repository/ninja-saga-browser-game/) — game RPG ninja bergaya klasik.
 - [Flappy Ayam](https://ayamzbalie.github.io/ayams-repository/flappy-ayam/) — game arcade sederhana.
 - [Ayam Vision](https://ayamzbalie.github.io/ayams-repository/ayam-vision/) — deteksi objek langsung dari kamera perangkat.
+- [SwarmDeck](https://ayamzbalie.github.io/ayams-repository/swarm-deck/) — simulator orkestrasi armada coding agent dengan failover dan pengelolaan kuota.
 - [ReplayForge](https://ayamzbalie.github.io/ayams-repository/replay-forge/) — pencarian dan penyusutan trace bug konkurensi yang deterministik.
 - [SpecSmith](https://ayamzbalie.github.io/ayams-repository/spec-smith/) — generator SDK dari spesifikasi OpenAPI.
 - [HarnessLab](https://ayamzbalie.github.io/ayams-repository/harness-lab/) — simulasi dan penilaian konfigurasi agent harness.
@@ -61,6 +62,7 @@ Stack tiap proyek disesuaikan dengan topiknya, antara lain:
 | --- | --- |
 | VICE AYAM 3D | Three.js |
 | Ayam Vision | TensorFlow.js, COCO-SSD |
+| SwarmDeck | Go, WebAssembly |
 | ReplayForge | C, WebAssembly |
 | SpecSmith | TypeScript |
 | HarnessLab | Python, Pyodide |

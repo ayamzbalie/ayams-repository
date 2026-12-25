@@ -205,3 +205,38 @@ function bindControls() {
   $("copyBtn").addEventListener("click", copySummary);
 }
 
+// ==SECTION run-wasm==
+async function initWasm() {
+  try {
+    const go = new Go();
+    const res = await WebAssembly.instantiateStreaming(fetch("swarm.wasm"), go.importObject)
+      .catch(async () => {
+        const buf = await (await fetch("swarm.wasm")).arrayBuffer();
+        return WebAssembly.instantiate(buf, go.importObject);
+      });
+    go.run(res.instance);
+    wasmReady = typeof window.swarmSimulate === "function";
+    $("status").textContent = wasmReady
+      ? "Inti Go siap. Atur armada lalu jalankan simulasi."
+      : "Inti Go gagal dimuat.";
+    if (wasmReady) run();
+  } catch (err) {
+    $("status").textContent = "Gagal memuat WebAssembly: " + err.message;
+  }
+}
+
+function run() {
+  if (!wasmReady) { $("status").textContent = "Inti Go belum siap, tunggu sebentar…"; return; }
+  const input = {
+    bots: state.bots, tasks: state.tasks, strategy: state.strategy,
+    seed: state.seed, failureRate: state.failureRate / 100,
+  };
+  const out = JSON.parse(window.swarmSimulate(JSON.stringify(input)));
+  if (out.error) { $("status").textContent = "Simulasi gagal: " + out.error; return; }
+  lastResult = out;
+  renderResult(out);
+  $("status").textContent =
+    `${out.metrics.completed}/${state.tasks.length} tugas selesai · makespan ${fmt(out.metrics.makespan)} menit · ${out.metrics.retries} failover.`;
+  ["playBtn", "exportBtn", "copyBtn"].forEach((id) => { $(id).disabled = false; });
+}
+

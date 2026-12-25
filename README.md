@@ -25,7 +25,7 @@ Pengembangan di repo ini mengikuti alur GitHub yang rapi: setiap pekerjaan dimul
 ## Cara menjelajah
 
 - Buka [katalog](https://ayamzbalie.github.io/ayams-repository/) untuk melihat semua proyek, lengkap dengan pencarian dan filter.
-- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `replay-forge/`, `spec-smith/`, atau `harness-lab/`.
+- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `swarm-deck/`, `replay-forge/`, `spec-smith/`, atau `harness-lab/`.
 - Semua proyek berjalan langsung di browser. Tidak perlu instalasi dan tidak perlu akun.
 
 ## Daftar proyek
@@ -93,7 +93,7 @@ Coba muat ulang setelah memutar perangkat atau mengatur zoom browser ke 100%, la
 
 - Suka game di browser? Coba [VICE AYAM 3D](https://ayamzbalie.github.io/ayams-repository/vice-ayam-3d/), [Ninja Saga](https://ayamzbalie.github.io/ayams-repository/ninja-saga-browser-game/), dan [Flappy Ayam](https://ayamzbalie.github.io/ayams-repository/flappy-ayam/).
 - Tertarik AI di browser? Lihat [Ayam Vision](https://ayamzbalie.github.io/ayams-repository/ayam-vision/) dan [TokenScope](https://ayamzbalie.github.io/ayams-repository/token-scope/).
-- Fokus ke tools developer? Jelajahi [ReplayForge](https://ayamzbalie.github.io/ayams-repository/replay-forge/), [SpecSmith](https://ayamzbalie.github.io/ayams-repository/spec-smith/), [HarnessLab](https://ayamzbalie.github.io/ayams-repository/harness-lab/), [ContextSieve](https://ayamzbalie.github.io/ayams-repository/context-sieve/), dan [ContractLab](https://ayamzbalie.github.io/ayams-repository/contract-lab/).
+- Fokus ke tools developer? Jelajahi [SwarmDeck](https://ayamzbalie.github.io/ayams-repository/swarm-deck/), [ReplayForge](https://ayamzbalie.github.io/ayams-repository/replay-forge/), [SpecSmith](https://ayamzbalie.github.io/ayams-repository/spec-smith/), [HarnessLab](https://ayamzbalie.github.io/ayams-repository/harness-lab/), [ContextSieve](https://ayamzbalie.github.io/ayams-repository/context-sieve/), dan [ContractLab](https://ayamzbalie.github.io/ayams-repository/contract-lab/).
 
 ## Catatan
 

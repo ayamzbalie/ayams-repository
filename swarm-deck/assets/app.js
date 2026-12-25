@@ -127,3 +127,81 @@ function renderControls() {
   renderTasks();
 }
 
+// ==SECTION events-persistence==
+function save() {
+  try { localStorage.setItem("swarmdeck", JSON.stringify(state)); } catch (e) { /* abaikan */ }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem("swarmdeck");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.bots) && Array.isArray(parsed.tasks)) state = parsed;
+    }
+  } catch (e) { /* abaikan */ }
+}
+
+function bindControls() {
+  document.querySelectorAll(".preset").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state = structuredClone(PRESETS[btn.dataset.preset]);
+      document.querySelectorAll(".preset").forEach((b) =>
+        b.classList.toggle("active", b === btn));
+      renderControls(); save(); run();
+    });
+  });
+  $("strategy").addEventListener("change", (e) => { state.strategy = e.target.value; save(); });
+  $("failureRate").addEventListener("input", (e) => {
+    state.failureRate = Number(e.target.value);
+    $("failOut").textContent = state.failureRate + "%"; save();
+  });
+  $("seed").addEventListener("change", (e) => { state.seed = Number(e.target.value) || 1; save(); });
+
+  $("botList").addEventListener("input", (e) => {
+    const row = e.target.closest("[data-bot]"); if (!row) return;
+    const bot = state.bots[Number(row.dataset.bot)]; const f = e.target.dataset.f;
+    if (!bot || !f) return;
+    if (f === "online") bot.online = e.target.checked;
+    else if (f === "name" || f === "tier") bot[f] = e.target.value;
+    else bot[f] = Number(e.target.value) || 0;
+    save();
+  });
+  $("taskList").addEventListener("input", (e) => {
+    const row = e.target.closest("[data-task]"); if (!row) return;
+    const task = state.tasks[Number(row.dataset.task)]; const f = e.target.dataset.f;
+    if (!task || !f) return;
+    if (f === "title" || f === "type" || f === "dependsOn") task[f] = e.target.value;
+    else task[f] = Math.max(1, Number(e.target.value) || 1);
+    save();
+    if (f === "title") renderTasks();
+  });
+  document.addEventListener("click", (e) => {
+    const db = e.target.closest("[data-del-bot]");
+    const dt = e.target.closest("[data-del-task]");
+    if (db && state.bots.length > 1) {
+      state.bots.splice(Number(db.dataset.delBot), 1); renderBots(); save();
+    }
+    if (dt && state.tasks.length > 1) {
+      const [gone] = state.tasks.splice(Number(dt.dataset.delTask), 1);
+      state.tasks.forEach((t) => { if (t.dependsOn === gone.id) t.dependsOn = ""; });
+      renderTasks(); save();
+    }
+  });
+  $("addBot").addEventListener("click", () => {
+    if (state.bots.length >= 8) return;
+    state.bots.push({ id: uid("b-"), name: "Bot " + (state.bots.length + 1),
+      tier: "seimbang", speed: 1.1, quota: 300, cost: 1.6, online: true });
+    renderBots(); save();
+  });
+  $("addTask").addEventListener("click", () => {
+    if (state.tasks.length >= 16) return;
+    state.tasks.push({ id: uid("t-"), title: "Tugas baru", type: "backend",
+      complexity: 5, priority: 3, dependsOn: "" });
+    renderTasks(); save();
+  });
+  $("runBtn").addEventListener("click", run);
+  $("playBtn").addEventListener("click", playTimeline);
+  $("exportBtn").addEventListener("click", exportResult);
+  $("copyBtn").addEventListener("click", copySummary);
+}
+

@@ -289,3 +289,71 @@ function renderResult(out) {
     `<li class="${/gagal|tidak/.test(ev) ? "warn" : ""}">${esc(ev)}</li>`).join("");
 }
 
+// ==SECTION play-export==
+let playing = false;
+function playTimeline() {
+  if (!lastResult || playing) return;
+  playing = true;
+  $("playBtn").textContent = "Memutar…";
+  const makespan = Math.max(lastResult.metrics.makespan, 1);
+  const segs = document.querySelectorAll(".seg[data-start]");
+  const cursors = document.querySelectorAll(".cursor");
+  cursors.forEach((c) => { c.hidden = false; });
+  const t0 = performance.now();
+  const DURATION = 4200;
+  function frame(now) {
+    const p = Math.min((now - t0) / DURATION, 1);
+    const t = p * makespan;
+    cursors.forEach((c) => { c.style.left = (p * 100) + "%"; });
+    segs.forEach((s) => {
+      const start = Number(s.dataset.start), end = Number(s.dataset.end);
+      s.classList.toggle("dim", t < start || t > end);
+    });
+    if (p < 1) requestAnimationFrame(frame);
+    else {
+      playing = false;
+      $("playBtn").textContent = "Putar timeline";
+      cursors.forEach((c) => { c.hidden = true; });
+      segs.forEach((s) => s.classList.remove("dim"));
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+function summaryText() {
+  if (!lastResult) return "";
+  const m = lastResult.metrics;
+  const lines = [
+    "SwarmDeck — ringkasan simulasi armada coding agent",
+    `Strategi: ${state.strategy} · seed ${state.seed} · kegagalan ${state.failureRate}%`,
+    `Selesai: ${m.completed}/${state.tasks.length} tugas · makespan ${fmt(m.makespan)} menit`,
+    `Biaya: ${fmt(m.totalCost)} · kuota terpakai ${fmt(m.quotaUsed)} · failover ${m.retries}`,
+    `Efisiensi: ${fmt(m.efficiency)}/100 · gain paralel ${fmt(m.parallelGain, 1)}x · bot tersibuk ${m.bottleneck}`,
+    "",
+    ...lastResult.bots.map((b) =>
+      `- ${b.name} (${b.tier}): ${b.tasksDone} tugas, util ${fmt(b.utilization * 100)}%, kuota sisa ${fmt(b.quotaLeft)}`),
+  ];
+  return lines.join("\n");
+}
+
+function exportResult() {
+  if (!lastResult) return;
+  const payload = { konfigurasi: state, hasil: lastResult };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "swarmdeck-simulasi.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+async function copySummary() {
+  try {
+    await navigator.clipboard.writeText(summaryText());
+    $("copyBtn").textContent = "Tersalin";
+    setTimeout(() => { $("copyBtn").textContent = "Salin ringkasan"; }, 1600);
+  } catch (e) {
+    $("status").textContent = "Gagal menyalin: " + e.message;
+  }
+}
+

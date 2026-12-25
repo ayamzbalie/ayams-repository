@@ -236,7 +236,7 @@ function run() {
   lastResult = out;
   renderResult(out);
   $("status").textContent =
-    `${out.metrics.completed}/${state.tasks.length} tugas selesai · makespan ${fmt(out.metrics.makespan)} menit · ${out.metrics.retries} failover.`;
+    `${out.metrics.completed}/${state.tasks.length} tugas selesai · makespan ${fmt(out.metrics.makespan)} menit · ${out.metrics.retries} failover · tersibuk ${out.metrics.bottleneck}.`;
   ["playBtn", "exportBtn", "copyBtn"].forEach((id) => { $(id).disabled = false; });
 }
 
@@ -255,7 +255,7 @@ function renderResult(out) {
     const bars = segs.map((s) => {
       const left = (s.start / makespan) * 100;
       const width = Math.max(((s.end - s.start) / makespan) * 100, 1.2);
-      return `<div class="seg ${s.status === "gagal" ? "failed" : "done"}"
+      return `<div class="seg ${s.status === "gagal" ? "failed" : "done"} type-${s.type}
         data-start="${s.start}" data-end="${s.end}"
         style="left:${left}%;width:${width}%"
         title="${esc(s.title)} · ${esc(s.botName)} · menit ${fmt(s.start)}–${fmt(s.end)}${s.status === "gagal" ? " · gagal" : ""}">${esc(s.title)}</div>`;
@@ -281,7 +281,7 @@ function renderResult(out) {
   $("botSummary").innerHTML = out.bots.map((b) => `
     <div class="sum-row">
       <div class="sum-top"><strong>${esc(b.name)} · ${esc(b.tier)}</strong>
-      <span>${b.tasksDone} tugas · ${fmt(b.busyMinutes)} mnt · kuota sisa ${fmt(b.quotaLeft)} · biaya ${fmt(b.cost)}</span></div>
+      <span>${b.tasksDone} tugas · ${fmt(b.busyMinutes)} mnt · kuota sisa ${fmt(b.quotaLeft)}${b.quotaLeft < 40 ? " (menipis)" : ""} · biaya ${fmt(b.cost)}</span></div>
       <div class="meter"><i style="width:${Math.min(b.utilization * 100, 100)}%"></i></div>
     </div>`).join("");
 
@@ -331,7 +331,7 @@ function summaryText() {
     `Efisiensi: ${fmt(m.efficiency)}/100 · gain paralel ${fmt(m.parallelGain, 1)}x · bot tersibuk ${m.bottleneck}`,
     "",
     ...lastResult.bots.map((b) =>
-      `- ${b.name} (${b.tier}): ${b.tasksDone} tugas, util ${fmt(b.utilization * 100)}%, kuota sisa ${fmt(b.quotaLeft)}`),
+      `- ${b.name} (${b.tier}): ${b.tasksDone} tugas, util ${fmt(b.utilization * 100)}%, kuota sisa ${fmt(b.quotaLeft)}${b.quotaLeft < 40 ? " (menipis)" : ""}`),
   ];
   return lines.join("\n");
 }

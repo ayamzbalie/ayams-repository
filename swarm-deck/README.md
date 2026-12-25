@@ -56,3 +56,30 @@ JavaScript hanya mengelola masukan dan menggambar hasil.
 - **Metrik.** Makespan, total biaya, kuota terpakai, utilisasi rata-rata,
   skor efisiensi 0–100, bot tersibuk, dan gain paralel dibanding satu bot
   seimbang yang mengerjakan semuanya sendirian.
+
+## Arsitektur dan build
+
+```
+swarm-deck/
+  index.html          halaman dan struktur antarmuka
+  assets/styles.css   gaya, responsif untuk ponsel
+  assets/app.js       state, kontrol, dan penggambaran hasil (glue)
+  assets/wasm_exec.js runtime Go untuk WebAssembly
+  swarm.wasm          inti Go hasil kompilasi
+  src/                sumber Go: model, skor, penjadwal, metrik, jembatan wasm
+  tests/README.md     panduan pengujian
+  build.sh            kompilasi ulang swarm.wasm
+```
+
+Membangun ulang inti (butuh Go 1.23+):
+
+```bash
+cd swarm-deck
+./build.sh
+cd src && go test ./...
+```
+
+Menjalankan secara lokal: sajikan folder repo dengan server statis, misalnya
+`python3 -m http.server 8000`, lalu buka
+`http://localhost:8000/swarm-deck/`. WebAssembly perlu disajikan lewat HTTP,
+bukan dibuka sebagai `file://`.

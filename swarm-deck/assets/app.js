@@ -255,7 +255,7 @@ function renderResult(out) {
     const bars = segs.map((s) => {
       const left = (s.start / makespan) * 100;
       const width = Math.max(((s.end - s.start) / makespan) * 100, 1.2);
-      return `<div class="seg ${s.status === "gagal" ? "failed" : "done"} type-" + s.type
+      return `<div class="seg ${s.status === "gagal" ? "failed" : "done"} type-${s.type}
         data-start="${s.start}" data-end="${s.end}"
         style="left:${left}%;width:${width}%"
         title="${esc(s.title)} · ${esc(s.botName)} · menit ${fmt(s.start)}–${fmt(s.end)}${s.status === "gagal" ? " · gagal" : ""}">${esc(s.title)}</div>`;

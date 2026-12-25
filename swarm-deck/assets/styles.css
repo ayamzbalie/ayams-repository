@@ -1,0 +1,37 @@
+/* ==SECTION tokens-layout== */
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --surface-2:#eef1f5;
+  --ink:#131720; --muted:#5b6472; --faint:#8a93a3;
+  --line:#e1e6ee; --line-strong:#ccd4e0;
+  --navy:#0e1d33; --navy-2:#16283f;
+  --teal:#0d9488; --teal-soft:#d7f0ec;
+  --amber:#d97706; --amber-soft:#fbeed3;
+  --rose:#e11d48; --rose-soft:#fde3ea;
+  --radius:18px;
+  --shadow:0 1px 2px rgba(19,23,32,.05),0 14px 34px -16px rgba(19,23,32,.18);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0c1016; --surface:#141a23; --surface-2:#1a222e;
+    --ink:#eef1f6; --muted:#a4aebc; --faint:#75808f;
+    --line:#232c39; --line-strong:#303b4a;
+    --teal:#2dd4bf; --teal-soft:#123330;
+    --amber:#f5b544; --amber-soft:#382a10;
+    --rose:#fb7185; --rose-soft:#3a1620;
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 16px 36px -16px rgba(0,0,0,.6);
+  }
+}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:clip;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:6px}
+.wrap{width:min(1180px,100% - 32px);margin-inline:auto;padding-bottom:48px}
+@media(min-width:720px){.wrap{width:min(1180px,100% - 56px)}}
+

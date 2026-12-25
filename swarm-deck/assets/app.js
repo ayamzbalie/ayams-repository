@@ -240,3 +240,52 @@ function run() {
   ["playBtn", "exportBtn", "copyBtn"].forEach((id) => { $(id).disabled = false; });
 }
 
+// ==SECTION render-results==
+function renderResult(out) {
+  const m = out.metrics;
+  $("metrics").innerHTML = `
+    <div class="metric"><span>Makespan</span><strong>${fmt(m.makespan)}</strong><em>menit total</em></div>
+    <div class="metric"><span>Biaya</span><strong>${fmt(m.totalCost)}</strong><em>${fmt(m.quotaUsed)} unit kuota</em></div>
+    <div class="metric"><span>Efisiensi</span><strong>${fmt(m.efficiency)}</strong><em>skor 0–100</em></div>
+    <div class="metric"><span>Gain paralel</span><strong>${fmt(m.parallelGain, 1)}×</strong><em>vs satu bot</em></div>`;
+
+  const makespan = Math.max(m.makespan, 1);
+  const lanes = state.bots.map((bot) => {
+    const segs = out.segments.filter((s) => s.botId === bot.id);
+    const bars = segs.map((s) => {
+      const left = (s.start / makespan) * 100;
+      const width = Math.max(((s.end - s.start) / makespan) * 100, 1.2);
+      return `<div class="seg ${s.status === "gagal" ? "failed" : "done"}"
+        data-start="${s.start}" data-end="${s.end}"
+        style="left:${left}%;width:${width}%"
+        title="${esc(s.title)} · ${esc(s.botName)} · menit ${fmt(s.start)}–${fmt(s.end)}${s.status === "gagal" ? " · gagal" : ""}">${esc(s.title)}</div>`;
+    }).join("");
+    const sum = out.bots.find((b) => b.botId === bot.id);
+    return `<div class="lane">
+      <div class="lane-head"><span>${esc(bot.name)} · ${esc(bot.tier)}${bot.online ? "" : " · offline"}</span>
+      <em>${sum ? sum.tasksDone + " tugas · util " + fmt(sum.utilization * 100) + "%" : ""}</em></div>
+      <div class="lane-track">${bars}<div class="cursor" hidden></div></div>
+    </div>`;
+  }).join("");
+  const unassigned = out.segments.filter((s) => s.status === "tanpa-bot");
+  $("gantt").innerHTML = lanes +
+    (unassigned.length
+      ? `<div class="lane"><div class="lane-head"><span>Tanpa bot</span><em>${unassigned.length} tugas</em></div>
+         <div class="lane-track">${unassigned.map((s) =>
+           `<div class="seg" style="left:0;width:100%;background:var(--faint)" title="${esc(s.title)}">${esc(s.title)} — tidak terassign</div>`).join("")}</div></div>`
+      : "") +
+    `<div class="axis"><span>0 mnt</span><span>${fmt(makespan / 2)} mnt</span><span>${fmt(makespan)} mnt</span></div>`;
+  $("ganttEmpty").hidden = true;
+
+  $("bottleneck").textContent = m.bottleneck ? "paling sibuk: " + m.bottleneck : "";
+  $("botSummary").innerHTML = out.bots.map((b) => `
+    <div class="sum-row">
+      <div class="sum-top"><strong>${esc(b.name)} · ${esc(b.tier)}</strong>
+      <span>${b.tasksDone} tugas · ${fmt(b.busyMinutes)} mnt · kuota sisa ${fmt(b.quotaLeft)} · biaya ${fmt(b.cost)}</span></div>
+      <div class="meter"><i style="width:${Math.min(b.utilization * 100, 100)}%"></i></div>
+    </div>`).join("");
+
+  $("log").innerHTML = out.events.map((ev) =>
+    `<li class="${/gagal|tidak/.test(ev) ? "warn" : ""}">${esc(ev)}</li>`).join("");
+}
+

@@ -71,7 +71,7 @@ Stack tiap proyek disesuaikan dengan topiknya, antara lain:
 | ContextSieve | Vue 3 |
 | ContractLab, TokenScope | JavaScript |
 
-Semua hasil akhirnya disajikan sebagai situs statis lewat GitHub Pages.
+Semua hasil akhirnya disajikan sebagai situs statis lewat GitHub Pages. Proyek dengan inti WebAssembly (SwarmDeck, ReplayForge) memuat berkas `.wasm` yang dikompilasi dari bahasa aslinya, jadi logika intinya tetap ditulis dalam Go atau C, bukan JavaScript.
 
 ## FAQ dan pemecahan masalah
 

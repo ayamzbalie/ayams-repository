@@ -20,3 +20,16 @@ kehabisan kuota.
   ringkasan beban dan sisa kuota, log kejadian, putar timeline.
 - Ekspor hasil sebagai JSON dan salin ringkasan teks.
 - Konfigurasi tersimpan lokal di browser.
+
+## Cara memakai
+
+1. Pilih preset, atau susun armada dan antrean tugas sendiri.
+2. Pilih strategi penjadwalan dan atur tingkat kegagalan acak serta seed.
+3. Tekan **Jalankan simulasi**. Hasilnya langsung digambar sebagai Gantt.
+4. Coba matikan satu bot atau kecilkan kuotanya, lalu jalankan lagi untuk
+   melihat failover dan tugas yang tidak terassign.
+5. Gunakan **Putar timeline** untuk menonton urutan pengerjaan, **Ekspor**
+   untuk mengunduh JSON, atau **Salin ringkasan** untuk membagikan hasilnya.
+
+Seed yang sama selalu menghasilkan kejadian kegagalan yang sama, jadi hasil
+simulasi mudah dibandingkan antar-strategi.

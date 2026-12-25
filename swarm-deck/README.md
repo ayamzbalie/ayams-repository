@@ -33,3 +33,26 @@ kehabisan kuota.
 
 Seed yang sama selalu menghasilkan kejadian kegagalan yang sama, jadi hasil
 simulasi mudah dibandingkan antar-strategi.
+
+## Model penjadwalan
+
+Inti penjadwalan ditulis dalam Go (`src/`) dan dikompilasi ke WebAssembly;
+JavaScript hanya mengelola masukan dan menggambar hasil.
+
+- **Skor kandidat.** Setiap bot dinilai dari waktu selesai tugas, biaya
+  kuota, kecocokan tier terhadap jenis tugas, dan beban saat ini. Bobot
+  keempatnya berubah mengikuti strategi yang dipilih.
+- **Estimasi.** Durasi dan kuota tumbuh bersama kompleksitas tugas. Bot kuat
+  lebih cocok untuk backend/refactor/debug tetapi membakar kuota lebih
+  banyak; bot cepat unggul di docs/test dan lebih hemat.
+- **Dependensi.** Tugas yang menunggu tugas lain baru mulai setelah
+  pendahulunya selesai. Dependensi melingkar dilaporkan sebagai tugas tanpa
+  bot, bukan membuat simulasi macet.
+- **Kuota.** Bot yang sisa kuotanya tidak cukup untuk sebuah tugas dilewati,
+  sehingga tugas mengalir ke bot lain yang masih punya kuota.
+- **Failover.** Percobaan yang gagal membakar separuh durasi dan kuota, lalu
+  tugas dialihkan ke bot lain (maksimal tiga percobaan). Kegagalan ditentukan
+  secara deterministik dari seed, id tugas, dan nomor percobaan.
+- **Metrik.** Makespan, total biaya, kuota terpakai, utilisasi rata-rata,
+  skor efisiensi 0–100, bot tersibuk, dan gain paralel dibanding satu bot
+  seimbang yang mengerjakan semuanya sendirian.

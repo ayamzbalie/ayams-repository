@@ -25,7 +25,7 @@ Pengembangan di repo ini mengikuti alur GitHub yang rapi: setiap pekerjaan dimul
 ## Cara menjelajah
 
 - Buka [katalog](https://ayamzbalie.github.io/ayams-repository/) untuk melihat semua proyek, lengkap dengan pencarian dan filter.
-- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `replay-forge/`, `spec-smith/`, atau `harness-lab/`.
+- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `swarm-deck/`, `replay-forge/`, `spec-smith/`, atau `harness-lab/`.
 - Semua proyek berjalan langsung di browser. Tidak perlu instalasi dan tidak perlu akun.
 
 ## Daftar proyek
@@ -36,6 +36,7 @@ Semua proyek di bawah ini bisa langsung dibuka di browser:
 - [Ninja Saga](https://ayamzbalie.github.io/ayams-repository/ninja-saga-browser-game/) — game RPG ninja bergaya klasik.
 - [Flappy Ayam](https://ayamzbalie.github.io/ayams-repository/flappy-ayam/) — game arcade sederhana.
 - [Ayam Vision](https://ayamzbalie.github.io/ayams-repository/ayam-vision/) — deteksi objek langsung dari kamera perangkat.
+- [SwarmDeck](https://ayamzbalie.github.io/ayams-repository/swarm-deck/) — simulator orkestrasi armada coding agent dengan failover dan pengelolaan kuota.
 - [ReplayForge](https://ayamzbalie.github.io/ayams-repository/replay-forge/) — pencarian dan penyusutan trace bug konkurensi yang deterministik.
 - [SpecSmith](https://ayamzbalie.github.io/ayams-repository/spec-smith/) — generator SDK dari spesifikasi OpenAPI.
 - [HarnessLab](https://ayamzbalie.github.io/ayams-repository/harness-lab/) — simulasi dan penilaian konfigurasi agent harness.
@@ -61,6 +62,7 @@ Stack tiap proyek disesuaikan dengan topiknya, antara lain:
 | --- | --- |
 | VICE AYAM 3D | Three.js |
 | Ayam Vision | TensorFlow.js, COCO-SSD |
+| SwarmDeck | Go, WebAssembly |
 | ReplayForge | C, WebAssembly |
 | SpecSmith | TypeScript |
 | HarnessLab | Python, Pyodide |
@@ -91,7 +93,7 @@ Coba muat ulang setelah memutar perangkat atau mengatur zoom browser ke 100%, la
 
 - Suka game di browser? Coba [VICE AYAM 3D](https://ayamzbalie.github.io/ayams-repository/vice-ayam-3d/), [Ninja Saga](https://ayamzbalie.github.io/ayams-repository/ninja-saga-browser-game/), dan [Flappy Ayam](https://ayamzbalie.github.io/ayams-repository/flappy-ayam/).
 - Tertarik AI di browser? Lihat [Ayam Vision](https://ayamzbalie.github.io/ayams-repository/ayam-vision/) dan [TokenScope](https://ayamzbalie.github.io/ayams-repository/token-scope/).
-- Fokus ke tools developer? Jelajahi [ReplayForge](https://ayamzbalie.github.io/ayams-repository/replay-forge/), [SpecSmith](https://ayamzbalie.github.io/ayams-repository/spec-smith/), [HarnessLab](https://ayamzbalie.github.io/ayams-repository/harness-lab/), [ContextSieve](https://ayamzbalie.github.io/ayams-repository/context-sieve/), dan [ContractLab](https://ayamzbalie.github.io/ayams-repository/contract-lab/).
+- Fokus ke tools developer? Jelajahi [SwarmDeck](https://ayamzbalie.github.io/ayams-repository/swarm-deck/), [ReplayForge](https://ayamzbalie.github.io/ayams-repository/replay-forge/), [SpecSmith](https://ayamzbalie.github.io/ayams-repository/spec-smith/), [HarnessLab](https://ayamzbalie.github.io/ayams-repository/harness-lab/), [ContextSieve](https://ayamzbalie.github.io/ayams-repository/context-sieve/), dan [ContractLab](https://ayamzbalie.github.io/ayams-repository/contract-lab/).
 
 ## Catatan
 

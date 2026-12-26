@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillSentry — Scanner Keamanan Skill Agent</title>
+<meta name="description" content="Periksa file SKILL.md, instruksi agent, konfigurasi MCP, dan script pendamping sebelum dipasang ke coding agent. Pemindaian berjalan lokal di browser.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4.5"/></svg>
+    <div class="brand-text">
+      <h1>SkillSentry</h1>
+      <p>Scanner keamanan skill &amp; instruksi agent</p>
+    </div>
+  </div>
+  <div class="topbar-meta">
+    <span class="chip chip-local">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      Berjalan lokal
+    </span>
+    <span class="version" aria-label="Versi aplikasi">v1.0.0</span>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel panel-input" aria-labelledby="judul-masukan">
+    <div class="panel-head">
+      <h2 id="judul-masukan">Konten yang diperiksa</h2>
+      <p>Tempel isi <code>SKILL.md</code>, instruksi agent, konfigurasi MCP, atau script pendamping. Konten tidak dikirim ke mana pun; pemindaian terjadi di perangkat ini.</p>
+    </div>
+
+    <div class="preset-row" role="group" aria-label="Contoh konten">
+      <span class="preset-label">Contoh:</span>
+      <button type="button" class="btn btn-ghost" data-preset="aman">Skill aman</button>
+      <button type="button" class="btn btn-ghost" data-preset="waspada">Skill mencurigakan</button>
+      <button type="button" class="btn btn-ghost" data-preset="berbahaya">Skill berbahaya</button>
+    </div>
+
+    <label class="field-label" for="nama-scan">Nama pindaian</label>
+    <input id="nama-scan" class="text-input" type="text" value="Pindaian tanpa nama" maxlength="80" autocomplete="off">
+
+    <label class="field-label" for="konten">Isi berkas atau instruksi</label>
+    <div id="drop-zone" class="drop-zone">
+      <textarea id="konten" rows="16" spellcheck="false" placeholder="Tempel konten di sini, atau seret berkas teks ke kotak ini..."></textarea>
+      <div class="drop-hint" aria-hidden="true">Lepaskan berkas untuk memuat isinya</div>
+    </div>
+    <div class="input-actions">
+      <label class="btn btn-ghost file-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        Unggah berkas teks
+        <input id="berkas" type="file" accept=".md,.txt,.json,.toml,.yaml,.yml,.sh,.bash,.js,.ts,.py,.rs,.go,text/*" hidden>
+      </label>
+      <button type="button" id="btn-bersihkan" class="btn btn-ghost">Bersihkan</button>
+      <span id="info-konten" class="info-konten" aria-live="polite"></span>
+    </div>
+
+    <fieldset class="kategori">
+      <legend>Kategori aturan aktif</legend>
+      <div class="kategori-grid" id="kategori-grid"></div>
+    </fieldset>
+
+    <button type="button" id="btn-pindai" class="btn btn-primary btn-scan">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      Pindai sekarang
+    </button>
+    <p id="status-mesin" class="status-mesin" aria-live="polite">Memuat mesin pemindai...</p>
+  </section>
+
+  <section class="panel panel-result" aria-labelledby="judul-hasil">
+    <div class="panel-head">
+      <h2 id="judul-hasil">Hasil pemindaian</h2>
+      <p>Skor risiko, temuan per baris, dan cakupan izin yang terdeteksi dari konten.</p>
+    </div>
+
+    <div class="score-row">
+      <div class="gauge" role="img" aria-label="Skor risiko belum dihitung" id="gauge">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="gauge-track" cx="60" cy="60" r="52"></circle>
+          <circle class="gauge-value" id="gauge-value" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="gauge-center">
+          <span class="gauge-score" id="gauge-score">–</span>
+          <span class="gauge-max">dari 100</span>
+        </div>
+      </div>
+      <div class="verdict-box">
+        <span class="verdict-label">Putusan</span>
+        <strong id="verdict" class="verdict verdict-none">Belum dipindai</strong>
+        <p id="verdict-desc" class="verdict-desc">Isi konten lalu jalankan pemindaian untuk melihat penilaian risiko.</p>
+        <div class="stats" id="stats"></div>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <h3>Cakupan izin terdeteksi</h3>
+      <div id="izin" class="izin-list"><p class="empty">Belum ada data. Jalankan pemindaian terlebih dahulu.</p></div>
+    </div>
+
+    <div class="result-block">
+      <div class="block-head">
+        <h3>Temuan</h3>
+        <label class="filter-label">Tingkat
+          <select id="filter-severity">
+            <option value="semua">Semua tingkat</option>
+            <option value="kritis">Kritis</option>
+            <option value="tinggi">Tinggi</option>
+            <option value="sedang">Sedang</option>
+            <option value="rendah">Rendah</option>
+          </select>
+        </label>
+      </div>
+      <div id="temuan" class="temuan-list"><p class="empty">Belum ada temuan untuk ditampilkan.</p></div>
+    </div>
+
+    <div class="result-block">
+      <h3>Pratinjau bernomor baris</h3>
+      <p class="block-note">Klik sebuah temuan untuk menyorot baris terkait di pratinjau ini.</p>
+      <div id="pratinjau" class="pratinjau" tabindex="0" aria-label="Pratinjau konten bernomor baris"></div>
+    </div>
+
+    <div class="export-row">
+      <button type="button" id="btn-ekspor-md" class="btn btn-ghost" disabled>Unduh laporan Markdown</button>
+      <button type="button" id="btn-ekspor-json" class="btn btn-ghost" disabled>Unduh laporan JSON</button>
+      <button type="button" id="btn-salin" class="btn btn-ghost" disabled>Salin ringkasan</button>
+    </div>
+
+    <div class="result-block">
+      <div class="block-head">
+        <h3>Riwayat pindaian terakhir</h3>
+        <button type="button" id="btn-hapus-riwayat" class="btn btn-ghost btn-small">Hapus semua</button>
+      </div>
+      <div id="riwayat" class="riwayat-list"><p class="empty">Belum ada riwayat tersimpan di perangkat ini.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p>SkillSentry memeriksa pola teks secara statis di browser. Hasilnya membantu peninjauan awal dan bukan pengganti audit keamanan menyeluruh.</p>
+</footer>
+
+<script src="assets/presets.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

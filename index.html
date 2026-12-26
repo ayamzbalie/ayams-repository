@@ -1166,7 +1166,7 @@
     function show(card){
       var tags=Array.prototype.map.call(card.querySelectorAll(".tag"),function(t){return t.textContent;});
       var extra={"VICE AYAM 3D":["5 Distrik","Misi Heist"],"Ninja Saga":["Pet System","Talent & Secret Jutsu"],
-        "SwarmDeck":["Failover","Gantt"],"ReplayForge":["Shrink Trace","Token"],"SpecSmith":["Skor Kualitas"],"Ayam Vision":["80 Jenis Objek"],"TokenScope":["Budget"]}[card.dataset.name]||[];
+        "SkillSentry":["Skor Risiko","Temuan per Baris"],"SwarmDeck":["Failover","Gantt"],"ReplayForge":["Shrink Trace","Token"],"SpecSmith":["Skor Kualitas"],"Ayam Vision":["80 Jenis Objek"],"TokenScope":["Budget"]}[card.dataset.name]||[];
       tags=tags.concat(extra);
       pv.innerHTML="";
       var h=document.createElement("h4");h.textContent=card.dataset.name;pv.appendChild(h);

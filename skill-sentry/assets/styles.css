@@ -105,3 +105,144 @@ textarea { font-family: var(--mono); font-size: 0.86rem; line-height: 1.55; resi
 .input-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .file-btn { cursor: pointer; }
 .info-konten { color: var(--muted); font-size: 0.86rem; overflow-wrap: anywhere; }
+
+.kategori { border: 1px solid var(--border); border-radius: 10px; margin: 18px 0 0; padding: 12px 14px 14px; min-width: 0; }
+.kategori legend { font-weight: 600; font-size: 0.92rem; padding: 0 6px; }
+.kategori-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr)); gap: 8px; }
+.kategori-item {
+  display: flex; gap: 9px; align-items: flex-start; cursor: pointer;
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 9px 11px; min-width: 0;
+}
+.kategori-item input { margin-top: 3px; accent-color: var(--accent); flex: none; }
+.kategori-item .kat-nama { font-weight: 600; font-size: 0.9rem; display: block; overflow-wrap: anywhere; }
+.kategori-item .kat-desc { color: var(--muted); font-size: 0.8rem; display: block; overflow-wrap: anywhere; }
+.btn-scan { width: 100%; margin-top: 18px; }
+.status-mesin { color: var(--muted); font-size: 0.86rem; margin-top: 10px; text-align: center; overflow-wrap: anywhere; }
+.status-mesin.error { color: var(--red); }
+.status-mesin.ready { color: var(--accent); }
+
+.score-row { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.gauge { position: relative; width: 132px; height: 132px; flex: none; margin: 0 auto; }
+.gauge svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge-track { fill: none; stroke: #1e324e; stroke-width: 11; }
+.gauge-value {
+  fill: none; stroke: var(--accent); stroke-width: 11; stroke-linecap: round;
+  stroke-dasharray: 326.7; stroke-dashoffset: 326.7;
+  transition: stroke-dashoffset 0.6s ease, stroke 0.3s ease;
+}
+.gauge-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 0;
+}
+.gauge-score { font-size: 2.3rem; font-weight: 800; line-height: 1; }
+.gauge-max { color: var(--muted); font-size: 0.8rem; }
+.verdict-box { flex: 1 1 220px; min-width: 0; }
+.verdict-label { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 1.2px; }
+.verdict { display: block; font-size: 1.7rem; line-height: 1.2; overflow-wrap: anywhere; }
+.verdict-none { color: var(--muted); }
+.verdict-aman { color: var(--accent); }
+.verdict-waspada { color: var(--amber); }
+.verdict-berbahaya { color: var(--red); }
+.verdict-desc { color: var(--muted); font-size: 0.93rem; margin-top: 4px; overflow-wrap: anywhere; }
+.stats { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.stat {
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: 9px;
+  padding: 5px 10px; font-size: 0.84rem; color: var(--muted); overflow-wrap: anywhere; min-width: 0;
+}
+.stat strong { color: var(--text); font-family: var(--mono); }
+
+.result-block { margin-top: 22px; min-width: 0; }
+.result-block h3 { font-size: 1.02rem; }
+.block-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+.block-note { color: var(--muted); font-size: 0.86rem; margin: 4px 0 8px; }
+.empty { color: var(--muted); font-size: 0.92rem; padding: 10px 0 2px; }
+.filter-label { display: inline-flex; gap: 8px; align-items: center; color: var(--muted); font-size: 0.88rem; }
+.filter-label select { width: auto; padding: 6px 9px; }
+
+.izin-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.izin {
+  display: inline-flex; gap: 6px; align-items: center; font-size: 0.86rem;
+  border: 1px solid #4a3d16; background: #241d08; color: var(--amber);
+  border-radius: 999px; padding: 4px 11px; overflow-wrap: anywhere; min-width: 0;
+}
+.izin.izin-aman { border-color: #1d4a44; background: #0a2420; color: var(--accent); }
+
+.temuan-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.temuan {
+  text-align: left; width: 100%; cursor: pointer; color: var(--text);
+  background: var(--bg-soft); border: 1px solid var(--border); border-left: 4px solid var(--blue);
+  border-radius: 10px; padding: 12px 14px; min-width: 0;
+}
+.temuan:hover { border-color: var(--accent); border-left-color: var(--accent); }
+.temuan.sev-kritis { border-left-color: var(--red); }
+.temuan.sev-tinggi { border-left-color: var(--orange); }
+.temuan.sev-sedang { border-left-color: var(--amber); }
+.temuan.sev-rendah { border-left-color: var(--blue); }
+.temuan-head { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-bottom: 6px; }
+.sev-badge {
+  font-size: 0.74rem; font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase;
+  border-radius: 999px; padding: 2px 9px; color: #10131a;
+}
+.sev-kritis .sev-badge { background: var(--red); }
+.sev-tinggi .sev-badge { background: var(--orange); }
+.sev-sedang .sev-badge { background: var(--amber); }
+.sev-rendah .sev-badge { background: var(--blue); }
+.temuan-meta { color: var(--muted); font-size: 0.82rem; font-family: var(--mono); overflow-wrap: anywhere; }
+.temuan-snippet {
+  font-family: var(--mono); font-size: 0.82rem; background: #0a1624; border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; margin: 6px 0; overflow-x: auto; white-space: pre; max-width: 100%;
+}
+.temuan p { font-size: 0.9rem; overflow-wrap: anywhere; }
+.temuan .saran { color: var(--muted); margin-top: 4px; }
+.temuan .saran strong { color: var(--accent); }
+
+.pratinjau {
+  background: #0a1624; border: 1px solid var(--border); border-radius: 10px;
+  max-height: 380px; overflow: auto; font-family: var(--mono); font-size: 0.82rem; min-width: 0;
+}
+.pratinjau:empty::before { content: "Pratinjau muncul setelah pemindaian."; display: block; padding: 14px; color: var(--muted); font-family: inherit; }
+.baris { display: flex; min-width: 0; }
+.baris .no {
+  flex: none; width: 52px; text-align: right; padding: 2px 10px 2px 6px;
+  color: #5b748f; user-select: none; border-right: 1px solid var(--border);
+}
+.baris .isi { padding: 2px 10px; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; flex: 1; }
+.baris.ada-temuan .isi { background: rgba(251, 191, 36, 0.07); }
+.baris.sorot .isi { background: rgba(45, 212, 191, 0.22); }
+.baris.sorot .no { color: var(--accent); font-weight: 700; }
+
+.export-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+.export-row .btn { flex: 1 1 150px; }
+.riwayat-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.riwayat-item {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; min-width: 0;
+}
+.riwayat-info { flex: 1 1 160px; min-width: 0; }
+.riwayat-nama { font-weight: 600; overflow-wrap: anywhere; display: block; }
+.riwayat-meta { color: var(--muted); font-size: 0.82rem; overflow-wrap: anywhere; display: block; }
+.skor-mini { font-family: var(--mono); font-weight: 800; border-radius: 8px; padding: 3px 9px; background: #0a1624; border: 1px solid var(--border); }
+.skor-mini.aman { color: var(--accent); } .skor-mini.waspada { color: var(--amber); } .skor-mini.berbahaya { color: var(--red); }
+
+.footer { max-width: 1240px; margin: 0 auto; padding: 8px 18px 28px; color: var(--muted); font-size: 0.88rem; }
+.footer p { overflow-wrap: anywhere; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .topbar { padding: 16px 12px 4px; }
+  .layout { padding: 12px 12px 6px; gap: 14px; }
+  .panel { padding: 16px 14px; }
+  .brand-text h1 { font-size: 1.4rem; }
+  .brand-icon { width: 36px; height: 36px; }
+  .score-row { flex-direction: column; align-items: stretch; text-align: center; }
+  .verdict-box { flex-basis: auto; }
+  .stats { justify-content: center; }
+  .export-row .btn { flex-basis: 100%; }
+  textarea { min-height: 180px; }
+  .baris .no { width: 42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

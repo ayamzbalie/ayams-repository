@@ -396,9 +396,9 @@
         <p class="lede"><strong>Kumpulan proyek web</strong>, langsung dibuka di browser — tanpa instal.</p>
       </div>
       <div class="stats reveal" aria-label="Ringkasan katalog">
-        <div class="stat"><b>11</b><span>proyek</span></div>
+        <div class="stat"><b>12</b><span>proyek</span></div>
         <div class="stat"><b>03</b><span>game</span></div>
-        <div class="stat"><b>08</b><span>tools &amp; AI</span></div>
+        <div class="stat"><b>09</b><span>tools &amp; AI</span></div>
       </div>
     </div>
   </section>
@@ -413,9 +413,9 @@
       </div>
       <div class="toolbar-row">
         <div class="filters" role="group" aria-label="Saring proyek berdasarkan kategori">
-          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">11</span></button>
+          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">12</span></button>
           <button type="button" data-filter="game" aria-pressed="false">Game<span class="n">3</span></button>
-          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">7</span></button>
+          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">8</span></button>
           <button type="button" data-filter="ai" aria-pressed="false">AI<span class="n">1</span></button>
         </div>
         <label class="sort">Urutkan
@@ -838,6 +838,40 @@
         </div>
       </a>
 
+      <!-- SKILLSENTRY -->
+      <a class="card reveal" data-cat="tools" href="skill-sentry/" data-date="2026-12-26" data-name="SkillSentry" data-full="Tempel atau unggah file SKILL.md, instruksi agent, konfigurasi MCP, atau script pendamping, lalu periksa skor risiko, temuan per baris, dan cakupan izinnya sebelum dipasang. Mesin pemindai Rust yang dikompilasi ke WebAssembly, berjalan lokal di browser."
+         aria-label="Buka SkillSentry, scanner keamanan skill dan instruksi agent">
+        <div class="art">
+          <span class="badge"><span class="dot"></span>Skill Security</span>
+          <span class="num" aria-hidden="true">12</span>
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi perisai memeriksa dokumen skill dengan daftar temuan">
+            <rect width="800" height="500" fill="#0a1624"/>
+            <rect x="120" y="80" width="330" height="340" rx="18" fill="#10233c" stroke="#1e3a5c" stroke-width="3"/>
+            <g fill="#33567e">
+              <rect x="160" y="125" width="200" height="18" rx="9"/><rect x="160" y="170" width="250" height="14" rx="7"/>
+              <rect x="160" y="205" width="220" height="14" rx="7"/><rect x="160" y="275" width="250" height="14" rx="7"/>
+              <rect x="160" y="310" width="180" height="14" rx="7"/><rect x="160" y="365" width="230" height="14" rx="7"/>
+            </g>
+            <rect x="150" y="232" width="270" height="30" rx="8" fill="rgba(251,191,36,.28)"/>
+            <path d="M600 105l105 42v78c0 92-48 158-105 195-57-37-105-103-105-195v-78l105-42z" fill="#0d9488"/>
+            <path d="M600 145l68 27v56c0 68-33 118-68 147-35-29-68-79-68-147v-56l68-27z" fill="#10233c"/>
+            <path d="M558 262l30 30 56-62" stroke="#2dd4bf" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+            <g font-family="ui-monospace,monospace" font-size="23" fill="#7d93ad">
+              <text x="110" y="60">pindai sebelum pasang</text>
+              <text x="470" y="462">skor risiko · temuan per baris</text>
+            </g>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta"><span class="tag">Rust</span><span class="tag">WebAssembly</span></div>
+          <h3>SkillSentry <span class="serif">— Scanner Skill Agent</span></h3>
+          <p class="desc">Periksa skill dan instruksi agent sebelum dipasang, lengkap skor risiko dan temuan per baris.</p>
+          <div class="foot"><span class="open">Coba sekarang
+            <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+            <span class="hint">skor · izin · laporan</span></div>
+        </div>
+      </a>
+
       <!-- SWARMDECK -->
       <a class="card reveal" data-cat="tools" href="swarm-deck/" data-date="2026-12-25" data-name="SwarmDeck" data-full="Susun armada coding agent dari beberapa langganan, jadwalkan antrean tugas dengan dependensi dan empat strategi, kelola kuota tiap bot, lalu uji failover saat bot gagal atau kehabisan kuota. Inti penjadwalan Go yang dikompilasi ke WebAssembly."
          aria-label="Buka SwarmDeck, simulator orkestrasi armada coding agent">
@@ -1132,7 +1166,7 @@
     function show(card){
       var tags=Array.prototype.map.call(card.querySelectorAll(".tag"),function(t){return t.textContent;});
       var extra={"VICE AYAM 3D":["5 Distrik","Misi Heist"],"Ninja Saga":["Pet System","Talent & Secret Jutsu"],
-        "SwarmDeck":["Failover","Gantt"],"ReplayForge":["Shrink Trace","Token"],"SpecSmith":["Skor Kualitas"],"Ayam Vision":["80 Jenis Objek"],"TokenScope":["Budget"]}[card.dataset.name]||[];
+        "SkillSentry":["Skor Risiko","Temuan per Baris"],"SwarmDeck":["Failover","Gantt"],"ReplayForge":["Shrink Trace","Token"],"SpecSmith":["Skor Kualitas"],"Ayam Vision":["80 Jenis Objek"],"TokenScope":["Budget"]}[card.dataset.name]||[];
       tags=tags.concat(extra);
       pv.innerHTML="";
       var h=document.createElement("h4");h.textContent=card.dataset.name;pv.appendChild(h);

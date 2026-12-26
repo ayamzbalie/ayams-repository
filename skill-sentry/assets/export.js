@@ -115,3 +115,65 @@ function initEkspor() {
   });
   $("btn-salin").addEventListener("click", () => { if (state.hasil) salinRingkasan(); });
 }
+
+// --- Riwayat lokal (tanpa isi konten) ---
+const KUNCI_RIWAYAT = "skillsentry-riwayat-v1";
+const MAKS_RIWAYAT = 12;
+
+function bacaRiwayat() {
+  try {
+    const data = JSON.parse(localStorage.getItem(KUNCI_RIWAYAT) || "[]");
+    return Array.isArray(data) ? data : [];
+  } catch {
+    return [];
+  }
+}
+
+function simpanRiwayat() {
+  if (!state.hasil) return;
+  const entri = {
+    nama: state.nama,
+    waktu: state.waktu ? state.waktu.toISOString() : new Date().toISOString(),
+    skor: state.hasil.score,
+    putusan: state.hasil.verdict,
+    temuan: state.hasil.findings.length,
+  };
+  const daftar = [entri, ...bacaRiwayat()].slice(0, MAKS_RIWAYAT);
+  try { localStorage.setItem(KUNCI_RIWAYAT, JSON.stringify(daftar)); } catch { /* penyimpanan penuh/nonaktif */ }
+  renderRiwayat();
+}
+
+function renderRiwayat() {
+  const box = $("riwayat");
+  if (!box) return;
+  const daftar = bacaRiwayat();
+  if (!daftar.length) {
+    box.innerHTML = '<p class="empty">Belum ada riwayat tersimpan di perangkat ini.</p>';
+    return;
+  }
+  box.innerHTML = daftar.map((r, i) => `
+    <div class="riwayat-item">
+      <span class="skor-mini ${kelasSkor(r.skor)}">${r.skor}</span>
+      <span class="riwayat-info">
+        <span class="riwayat-nama">${escapeHtml(r.nama)}</span>
+        <span class="riwayat-meta">${escapeHtml(r.putusan)} · ${r.temuan} temuan · ${new Date(r.waktu).toLocaleString("id-ID")}</span>
+      </span>
+      <button type="button" class="btn btn-ghost btn-small" data-hapus-riwayat="${i}">Hapus</button>
+    </div>`).join("");
+  box.querySelectorAll("[data-hapus-riwayat]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const sisa = bacaRiwayat();
+      sisa.splice(Number(btn.dataset.hapusRiwayat), 1);
+      try { localStorage.setItem(KUNCI_RIWAYAT, JSON.stringify(sisa)); } catch { /* abaikan */ }
+      renderRiwayat();
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const tombol = $("btn-hapus-riwayat");
+  if (tombol) tombol.addEventListener("click", () => {
+    try { localStorage.removeItem(KUNCI_RIWAYAT); } catch { /* abaikan */ }
+    renderRiwayat();
+  });
+});

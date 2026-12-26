@@ -168,3 +168,65 @@ function sorotBaris(no) {
   target.classList.add("sorot");
   target.scrollIntoView({ block: "center", behavior: "smooth" });
 }
+
+// --- Alur pindaian ---
+function perbaruiInfoKonten() {
+  const isi = $("konten").value;
+  const baris = isi ? isi.split("\n").length : 0;
+  $("info-konten").textContent = isi
+    ? baris + " baris · " + isi.length + " karakter"
+    : "";
+}
+
+async function jalankanPindai() {
+  const isi = $("konten").value;
+  const status = $("status-mesin");
+  if (!isi.trim()) {
+    status.textContent = "Isi konten terlebih dahulu, atau pilih salah satu contoh di atas.";
+    status.className = "status-mesin error";
+    $("konten").focus();
+    return;
+  }
+  if (!state.wasm && !(await muatMesin())) return;
+  try {
+    const hasil = pindaiDenganWasm(isi, bitmaskAktif());
+    state.hasil = hasil;
+    state.nama = $("nama-scan").value.trim() || "Pindaian tanpa nama";
+    state.isiTerakhir = isi;
+    state.waktu = new Date();
+    renderSkor(hasil);
+    renderIzin(hasil);
+    renderTemuan();
+    renderPratinjau(isi, hasil.findings);
+    ["btn-ekspor-md", "btn-ekspor-json", "btn-salin"].forEach((id) => { $(id).disabled = false; });
+    status.textContent = "Pemindaian selesai: " + hasil.findings.length + " temuan, skor risiko " + hasil.score + "/100.";
+    status.className = "status-mesin ready";
+    if (typeof simpanRiwayat === "function") simpanRiwayat();
+  } catch (err) {
+    status.textContent = "Pemindaian gagal: " + err.message;
+    status.className = "status-mesin error";
+  }
+}
+
+function muatPreset(kunci) {
+  const preset = (window.SKILL_SENTRY_PRESETS || {})[kunci];
+  if (!preset) return;
+  $("nama-scan").value = preset.nama;
+  $("konten").value = preset.isi;
+  perbaruiInfoKonten();
+  jalankanPindai();
+}
+
+async function muatBerkas(file) {
+  if (!file) return;
+  if (file.size > 256 * 1024) {
+    $("status-mesin").textContent = "Berkas terlalu besar untuk satu pindaian (maksimal 256 KB).";
+    $("status-mesin").className = "status-mesin error";
+    return;
+  }
+  const teks = await file.text();
+  $("nama-scan").value = file.name;
+  $("konten").value = teks;
+  perbaruiInfoKonten();
+  jalankanPindai();
+}

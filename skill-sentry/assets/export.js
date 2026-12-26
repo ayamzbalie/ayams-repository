@@ -73,3 +73,45 @@ function laporanMarkdown() {
   baris.push("---", "Pemindaian statis lokal di browser; bukan pengganti audit keamanan menyeluruh.");
   return baris.join("\n");
 }
+
+function ringkasanTeks() {
+  const h = state.hasil;
+  const perTingkat = { kritis: 0, tinggi: 0, sedang: 0, rendah: 0 };
+  h.findings.forEach((f) => { if (f.severity in perTingkat) perTingkat[f.severity] += 1; });
+  return [
+    "SkillSentry — " + state.nama,
+    "Skor risiko " + h.score + "/100, putusan " + h.verdict + ".",
+    "Temuan " + h.findings.length + " (kritis " + perTingkat.kritis +
+      ", tinggi " + perTingkat.tinggi + ", sedang " + perTingkat.sedang +
+      ", rendah " + perTingkat.rendah + ").",
+    "Izin terdeteksi: " + (h.permissions.join(", ") || "tidak ada") + ".",
+  ].join("\n");
+}
+
+async function salinRingkasan() {
+  const status = $("status-mesin");
+  try {
+    await navigator.clipboard.writeText(ringkasanTeks());
+    status.textContent = "Ringkasan tersalin ke clipboard.";
+    status.className = "status-mesin ready";
+  } catch {
+    const area = document.createElement("textarea");
+    area.value = ringkasanTeks();
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+    status.textContent = "Ringkasan tersalin ke clipboard.";
+    status.className = "status-mesin ready";
+  }
+}
+
+function initEkspor() {
+  $("btn-ekspor-md").addEventListener("click", () => {
+    if (state.hasil) unduhTeks(namaBerkasLaporan("md"), laporanMarkdown(), "text/markdown;charset=utf-8");
+  });
+  $("btn-ekspor-json").addEventListener("click", () => {
+    if (state.hasil) unduhTeks(namaBerkasLaporan("json"), laporanJson(), "application/json;charset=utf-8");
+  });
+  $("btn-salin").addEventListener("click", () => { if (state.hasil) salinRingkasan(); });
+}

@@ -19,7 +19,6 @@ function renderKategori() {
     </label>`).join("");
 }
 
-document.addEventListener("DOMContentLoaded", renderKategori);
 
 // --- Keadaan aplikasi ---
 const state = {
@@ -230,3 +229,34 @@ async function muatBerkas(file) {
   perbaruiInfoKonten();
   jalankanPindai();
 }
+
+// --- Inisialisasi interaksi ---
+function init() {
+  renderKategori();
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => muatPreset(btn.dataset.preset));
+  });
+  $("btn-pindai").addEventListener("click", jalankanPindai);
+  $("konten").addEventListener("input", perbaruiInfoKonten);
+  $("filter-severity").addEventListener("change", renderTemuan);
+  $("berkas").addEventListener("change", (e) => muatBerkas(e.target.files[0]));
+  $("btn-bersihkan").addEventListener("click", () => {
+    $("konten").value = "";
+    $("nama-scan").value = "Pindaian tanpa nama";
+    perbaruiInfoKonten();
+    $("konten").focus();
+  });
+  const zona = $("drop-zone");
+  ["dragenter", "dragover"].forEach((ev) => zona.addEventListener(ev, (e) => {
+    e.preventDefault(); zona.classList.add("dragging");
+  }));
+  ["dragleave", "drop"].forEach((ev) => zona.addEventListener(ev, (e) => {
+    e.preventDefault(); zona.classList.remove("dragging");
+  }));
+  zona.addEventListener("drop", (e) => muatBerkas(e.dataTransfer.files[0]));
+  if (typeof initEkspor === "function") initEkspor();
+  if (typeof renderRiwayat === "function") renderRiwayat();
+  muatMesin().then((siap) => { if (siap) muatPreset("aman"); });
+}
+
+document.addEventListener("DOMContentLoaded", init);

@@ -74,3 +74,53 @@ function pindaiDenganWasm(teks, mask) {
   const json = new TextDecoder().decode(new Uint8Array(ex.memory.buffer, ex.output_ptr(), panjang));
   return JSON.parse(json);
 }
+
+// --- Render skor, putusan, statistik, dan izin ---
+const KELILING_GAUGE = 326.7;
+const PENJELASAN_PUTUSAN = {
+  Aman: "Tidak ada pola berisiko berarti yang terdeteksi. Tetap baca isinya sebelum memasang.",
+  Waspada: "Ada pola yang perlu ditinjau manual. Periksa temuan dan cakupan izin di bawah sebelum memasang.",
+  Berbahaya: "Pola berisiko tinggi terdeteksi. Jangan pasang sebelum sumbernya terverifikasi dan temuan kritis ditinjau.",
+};
+
+function kelasSkor(skor) {
+  if (skor >= 60) return "berbahaya";
+  if (skor >= 25) return "waspada";
+  return "aman";
+}
+
+function renderSkor(hasil) {
+  const kelas = kelasSkor(hasil.score);
+  $("gauge-score").textContent = hasil.score;
+  const nilai = $("gauge-value");
+  nilai.style.strokeDashoffset = String(KELILING_GAUGE * (1 - hasil.score / 100));
+  nilai.style.stroke = kelas === "berbahaya" ? "var(--red)" : kelas === "waspada" ? "var(--amber)" : "var(--accent)";
+  $("gauge").setAttribute("aria-label", "Skor risiko " + hasil.score + " dari 100, putusan " + hasil.verdict);
+  const verdict = $("verdict");
+  verdict.textContent = hasil.verdict;
+  verdict.className = "verdict verdict-" + kelas;
+  $("verdict-desc").textContent = PENJELASAN_PUTUSAN[hasil.verdict] || "";
+  const s = hasil.stats;
+  const perTingkat = { kritis: 0, tinggi: 0, sedang: 0, rendah: 0 };
+  hasil.findings.forEach((f) => { if (f.severity in perTingkat) perTingkat[f.severity] += 1; });
+  $("stats").innerHTML = [
+    ["Temuan", hasil.findings.length],
+    ["Kritis", perTingkat.kritis],
+    ["Tinggi", perTingkat.tinggi],
+    ["Baris", s.lines],
+    ["Karakter", s.chars],
+    ["URL", s.urls],
+    ["Domain", s.domains.length],
+    ["Perintah shell", s.shellCommands],
+  ].map(([label, v]) => `<span class="stat">${label} <strong>${v}</strong></span>`).join("");
+}
+
+function renderIzin(hasil) {
+  const box = $("izin");
+  if (!hasil.permissions.length) {
+    box.innerHTML = '<p class="empty">Tidak ada cakupan izin khusus yang terdeteksi.</p>';
+    return;
+  }
+  box.innerHTML = hasil.permissions
+    .map((p) => `<span class="izin">${escapeHtml(p)}</span>`).join("");
+}

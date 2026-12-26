@@ -1,0 +1,75 @@
+"use strict";
+
+// Ekspor laporan dan riwayat lokal. Isi konten yang dipindai tidak disimpan
+// ke riwayat; hanya nama, waktu, skor, putusan, dan jumlah temuan.
+
+function namaBerkasLaporan(ekstensi) {
+  const dasar = (state.nama || "pindaian")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "pindaian";
+  return "skillsentry-" + dasar + "." + ekstensi;
+}
+
+function unduhTeks(nama, teks, tipe) {
+  const url = URL.createObjectURL(new Blob([teks], { type: tipe }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nama;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function laporanJson() {
+  return JSON.stringify({
+    alat: "SkillSentry",
+    versi: "1.0.0",
+    nama: state.nama,
+    waktu: state.waktu ? state.waktu.toISOString() : null,
+    skorRisiko: state.hasil.score,
+    putusan: state.hasil.verdict,
+    statistik: state.hasil.stats,
+    izin: state.hasil.permissions,
+    temuan: state.hasil.findings,
+  }, null, 2);
+}
+
+function laporanMarkdown() {
+  const h = state.hasil;
+  const baris = [
+    "# Laporan SkillSentry — " + state.nama,
+    "",
+    "- Waktu: " + (state.waktu ? state.waktu.toLocaleString("id-ID") : "-"),
+    "- Skor risiko: **" + h.score + "/100**",
+    "- Putusan: **" + h.verdict + "**",
+    "- Temuan: " + h.findings.length,
+    "- Baris diperiksa: " + h.stats.lines,
+    "- URL terdeteksi: " + h.stats.urls,
+    "- Domain: " + (h.stats.domains.join(", ") || "tidak ada"),
+    "",
+    "## Cakupan izin terdeteksi",
+    "",
+    h.permissions.length ? h.permissions.map((p) => "- " + p).join("\n") : "Tidak ada cakupan izin khusus yang terdeteksi.",
+    "",
+    "## Temuan",
+    "",
+  ];
+  if (!h.findings.length) {
+    baris.push("Tidak ada temuan.");
+  } else {
+    h.findings.forEach((f, i) => {
+      baris.push(
+        "### " + (i + 1) + ". [" + f.severity + "] Baris " + f.line + " — " + f.categoryLabel + " (" + f.ruleId + ")",
+        "",
+        "`" + String(f.snippet).replaceAll("`", "'") + "`",
+        "",
+        f.explanation,
+        "",
+        "**Saran:** " + f.suggestion,
+        "",
+      );
+    });
+  }
+  baris.push("---", "Pemindaian statis lokal di browser; bukan pengganti audit keamanan menyeluruh.");
+  return baris.join("\n");
+}

@@ -124,3 +124,47 @@ function renderIzin(hasil) {
   box.innerHTML = hasil.permissions
     .map((p) => `<span class="izin">${escapeHtml(p)}</span>`).join("");
 }
+
+// --- Render temuan dan pratinjau bernomor baris ---
+function renderTemuan() {
+  const box = $("temuan");
+  if (!state.hasil) { box.innerHTML = '<p class="empty">Belum ada temuan untuk ditampilkan.</p>'; return; }
+  const filter = $("filter-severity").value;
+  const daftar = state.hasil.findings.filter((f) => filter === "semua" || f.severity === filter);
+  if (!daftar.length) {
+    box.innerHTML = '<p class="empty">Tidak ada temuan pada tingkat ini.</p>';
+    return;
+  }
+  box.innerHTML = daftar.map((f) => `
+    <button type="button" class="temuan sev-${escapeHtml(f.severity)}" data-line="${f.line}">
+      <span class="temuan-head">
+        <span class="sev-badge">${escapeHtml(f.severity)}</span>
+        <span class="temuan-meta">Baris ${f.line} · ${escapeHtml(f.categoryLabel)} · ${escapeHtml(f.ruleId)}</span>
+      </span>
+      <span class="temuan-snippet">${escapeHtml(f.snippet)}</span>
+      <p>${escapeHtml(f.explanation)}</p>
+      <p class="saran"><strong>Saran:</strong> ${escapeHtml(f.suggestion)}</p>
+    </button>`).join("");
+  box.querySelectorAll(".temuan").forEach((el) => {
+    el.addEventListener("click", () => sorotBaris(Number(el.dataset.line)));
+  });
+}
+
+function renderPratinjau(teks, findings) {
+  const box = $("pratinjau");
+  const barisBermasalah = new Set(findings.map((f) => f.line));
+  const baris = teks.split("\n");
+  box.innerHTML = baris.map((isi, i) => {
+    const no = i + 1;
+    const kelas = barisBermasalah.has(no) ? "baris ada-temuan" : "baris";
+    return `<div class="${kelas}" data-line="${no}"><span class="no">${no}</span><span class="isi">${escapeHtml(isi) || " "}</span></div>`;
+  }).join("");
+}
+
+function sorotBaris(no) {
+  document.querySelectorAll("#pratinjau .baris.sorot").forEach((el) => el.classList.remove("sorot"));
+  const target = document.querySelector(`#pratinjau .baris[data-line="${no}"]`);
+  if (!target) return;
+  target.classList.add("sorot");
+  target.scrollIntoView({ block: "center", behavior: "smooth" });
+}

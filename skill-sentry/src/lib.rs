@@ -7,7 +7,11 @@
 pub mod json;
 pub mod rules_credential;
 pub mod rules_injection;
+pub mod rules_network;
+pub mod rules_obfuscation;
+pub mod rules_permission;
 pub mod rules_remote;
+pub mod wasm_api;
 pub mod scan;
 
 pub use scan::{scan_text, ScanResult};

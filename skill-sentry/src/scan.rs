@@ -3,7 +3,10 @@
 
 use crate::category;
 use crate::json;
-use crate::{rules_credential, rules_injection, rules_remote, Finding};
+use crate::{
+    rules_credential, rules_injection, rules_network, rules_obfuscation, rules_permission,
+    rules_remote, Finding,
+};
 
 #[derive(Debug, Clone)]
 pub struct ScanResult {
@@ -29,12 +32,22 @@ pub fn scan_text(text: &str, rule_mask: u32) -> ScanResult {
     let mut permissions: Vec<&'static str> = Vec::new();
     let mut shell_commands = 0usize;
     let mut line_count = 0usize;
+    let mut url_count = 0usize;
+    let mut domains: Vec<String> = Vec::new();
 
     for (idx, line) in text.lines().enumerate() {
         line_count = idx + 1;
         let lower = line.to_lowercase();
         if SHELL_HINTS.iter().any(|h| lower.contains(h)) {
             shell_commands += 1;
+        }
+        for url in rules_network::extract_urls(line) {
+            url_count += 1;
+            if let Some(domain) = rules_network::domain_of(&url) {
+                if !domains.contains(&domain) {
+                    domains.push(domain);
+                }
+            }
         }
         if rule_mask & category::REMOTE_EXEC != 0 {
             rules_remote::check(idx + 1, line, &lower, &mut findings, &mut permissions);
@@ -44,6 +57,15 @@ pub fn scan_text(text: &str, rule_mask: u32) -> ScanResult {
         }
         if rule_mask & category::INJECTION != 0 {
             rules_injection::check(idx + 1, line, &lower, &mut findings, &mut permissions);
+        }
+        if rule_mask & category::OBFUSCATION != 0 {
+            rules_obfuscation::check(idx + 1, line, &lower, &mut findings, &mut permissions);
+        }
+        if rule_mask & category::PERMISSION != 0 {
+            rules_permission::check(idx + 1, line, &lower, &mut findings, &mut permissions);
+        }
+        if rule_mask & category::NETWORK != 0 {
+            rules_network::check(idx + 1, line, &lower, &mut findings, &mut permissions);
         }
     }
     if text.is_empty() {
@@ -64,8 +86,8 @@ pub fn scan_text(text: &str, rule_mask: u32) -> ScanResult {
         permissions,
         lines: line_count,
         chars: text.chars().count(),
-        urls: 0,
-        domains: Vec::new(),
+        urls: url_count,
+        domains,
         shell_commands,
     }
 }

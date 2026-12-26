@@ -20,3 +20,57 @@ function renderKategori() {
 }
 
 document.addEventListener("DOMContentLoaded", renderKategori);
+
+// --- Keadaan aplikasi ---
+const state = {
+  wasm: null,
+  hasil: null,
+  nama: "",
+  isiTerakhir: "",
+  waktu: null,
+};
+
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(s) {
+  return String(s)
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+}
+
+function bitmaskAktif() {
+  let mask = 0;
+  document.querySelectorAll(".kat-toggle:checked").forEach((el) => { mask |= Number(el.value); });
+  return mask;
+}
+
+// --- Memuat mesin Rust/WebAssembly ---
+async function muatMesin() {
+  const status = $("status-mesin");
+  try {
+    const respons = await fetch("skill_sentry.wasm");
+    if (!respons.ok) throw new Error("HTTP " + respons.status);
+    const { instance } = await WebAssembly.instantiate(await respons.arrayBuffer(), {});
+    state.wasm = instance.exports;
+    status.textContent = "Mesin pemindai siap. Pemindaian berjalan lokal di browser ini.";
+    status.classList.add("ready");
+    return true;
+  } catch (err) {
+    status.textContent = "Mesin pemindai gagal dimuat (" + err.message + "). Muat ulang halaman untuk mencoba lagi.";
+    status.classList.add("error");
+    return false;
+  }
+}
+
+function pindaiDenganWasm(teks, mask) {
+  const ex = state.wasm;
+  const bytes = new TextEncoder().encode(teks);
+  if (bytes.length > ex.input_cap()) {
+    throw new Error("Konten melebihi batas " + Math.round(ex.input_cap() / 1024) + " KB untuk satu pindaian.");
+  }
+  new Uint8Array(ex.memory.buffer, ex.input_ptr(), bytes.length).set(bytes);
+  const panjang = ex.scan(bytes.length, mask);
+  if (!panjang) throw new Error("Mesin pemindai tidak mengembalikan hasil.");
+  const json = new TextDecoder().decode(new Uint8Array(ex.memory.buffer, ex.output_ptr(), panjang));
+  return JSON.parse(json);
+}

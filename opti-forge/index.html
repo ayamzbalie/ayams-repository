@@ -1,0 +1,85 @@
+<!--
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiForge — Lab Optimasi Kombinatorial</title>
+<meta name="description" content="Bandingkan solver eksak dan heuristik untuk knapsack, TSP, dan assignment. Inti C++ yang dikompilasi ke WebAssembly, berjalan lokal di browser.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="11" fill="#0d9488"/><path d="M13 33 22 15l7 11 6-8" fill="none" stroke="#ecfdf5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="33" r="3.4" fill="#fbbf24"/><circle cx="35" cy="18" r="3.4" fill="#fbbf24"/></svg>
+    <div>
+      <h1>OptiForge</h1>
+      <p>Lab optimasi kombinatorial</p>
+    </div>
+  </div>
+  <span class="engine" id="engine-status">Memuat mesin C++…</span>
+</header>
+<main>
+  <section class="hero">
+    <h2>Seberapa jauh heuristik dari jawaban <em>terbaik yang mungkin</em>?</h2>
+    <p>Greedy itu cepat dan sering benar — tapi tidak selalu. Di sini solver eksak
+       (dynamic programming, Held-Karp, branch-and-bound) dan heuristiknya
+       dijalankan pada instance yang sama, lalu selisihnya diukur. Semua
+       perhitungan dilakukan inti C++ di WebAssembly, lokal di browser.</p>
+  </section>
+<!--  <nav class="tabs" role="tablist" aria-label="Pilih masalah optimasi">
+    <button type="button" role="tab" data-problem="knapsack" aria-selected="true">Knapsack</button>
+    <button type="button" role="tab" data-problem="tsp" aria-selected="false">Rute TSP</button>
+    <button type="button" role="tab" data-problem="assign" aria-selected="false">Assignment</button>
+    <button type="button" role="tab" data-problem="sweep" aria-selected="false">Sapuan Gap</button>
+  </nav>
+
+  <section class="panel controls" aria-label="Parameter instance">
+    <label>Seed
+      <span class="row"><input id="seed" type="number" min="1" max="999999" value="10">
+      <button type="button" id="random-seed" class="ghost">Acak</button></span>
+    </label>
+    <label><span id="n-label">Jumlah item</span>
+      <span class="row"><input id="n" type="range" min="6" max="24" value="16">
+      <output id="n-out">16</output></span>
+    </label>
+    <label id="cap-wrap">Kapasitas ransel
+      <span class="row"><input id="cap" type="range" min="30" max="200" step="5" value="90">
+      <output id="cap-out">90</output></span>
+    </label>
+    <label id="trials-wrap" hidden>Jumlah instance
+      <span class="row"><input id="trials" type="range" min="50" max="1000" step="50" value="500">
+      <output id="trials-out">500</output></span>
+    </label>
+    <button type="button" id="solve" class="primary">Selesaikan</button>
+  </section>
+<!--  <section class="stats" id="stats" aria-live="polite"></section>
+
+  <section class="panel stage">
+    <div class="stage-head">
+      <h3 id="stage-title">Instance</h3>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="stage"></div>
+    <p class="note" id="stage-note"></p>
+  </section>
+
+  <section class="panel explain">
+    <h3 id="explain-title">Cara membaca hasil</h3>
+    <p id="explain-body"></p>
+    <div class="actions">
+      <button type="button" id="copy-summary" class="ghost">Salin ringkasan</button>
+      <button type="button" id="download-json" class="ghost">Unduh JSON</button>
+      <span id="action-status" role="status"></span>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>OptiForge · inti solver C++ ke WebAssembly · instance deterministik dari seed,
+     jadi seed yang sama selalu menghasilkan soal dan jawaban yang sama.</p>
+</footer>
+<noscript><p style="padding:16px">OptiForge membutuhkan JavaScript dan WebAssembly untuk menjalankan solvernya.</p></noscript>
+<script src="assets/app.js"></script>
+</body>
+</html>

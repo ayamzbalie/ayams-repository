@@ -1,4 +1,3 @@
-/*
 "use strict";
 /* OptiForge UI glue. All instances, solvers and statistics run in the
    C++ core (opti.wasm); this file only reads buffers and renders. */
@@ -34,7 +33,7 @@ function read(ptr, count) {
 function stats() { return read(state.wasm.opti_stats(), 8); }
 const fmt = (x) => x.toLocaleString("id-ID");
 const pct = (x100) => (x100 / 100).toFixed(2).replace(".", ",") + "%";
-/*function setProblem(name) {
+function setProblem(name) {
   state.problem = name;
   const cfg = PROBLEMS[name];
   document.querySelectorAll(".tabs button").forEach((b) => {
@@ -68,7 +67,7 @@ function legend(items) {
   $("legend").innerHTML = items.map(([color, label]) =>
     `<span><i style="background:${color}"></i>${label}</span>`).join("");
 }
-/*function renderKnapsack(p) {
+function renderKnapsack(p) {
   const e = state.wasm;
   e.solve_knapsack(p.seed, p.n, p.cap);
   const s = stats();
@@ -102,7 +101,7 @@ function legend(items) {
            items: w.map((wi, i) => ({ id: i + 1, weight: wi, value: v[i],
              inExact: !!ce[i], inGreedy: !!cg[i] })) };
 }
-/*function renderTsp(p) {
+function renderTsp(p) {
   const e = state.wasm;
   e.solve_tsp(p.seed, p.n);
   const s = stats();
@@ -135,7 +134,7 @@ function legend(items) {
            statesChecked: s[4], cities: px.map((x, i) => ({ id: i, x, y: py[i] })),
            tourExact: te, tourHeuristic: th };
 }
-/*function renderAssign(p) {
+function renderAssign(p) {
   const e = state.wasm;
   e.solve_assign(p.seed, p.n);
   const s = stats();
@@ -168,7 +167,7 @@ function legend(items) {
   return { problem: "assignment", ...p, exact: s[0], greedy: s[1], gapPct: s[7] / 100,
            nodesOpened: s[4], costMatrix: cost, assignExact: ae, assignGreedy: ag };
 }
-/*function renderSweep(p) {
+function renderSweep(p) {
   const e = state.wasm;
   e.sweep_knapsack(p.seed, p.trials, p.n, p.cap);
   const s = stats();
@@ -195,7 +194,7 @@ function legend(items) {
   return { problem: "sweep-knapsack", ...p, avgGapPct: s[1] / 100, maxGapPct: s[2] / 100,
            greedyOptimalCount: s[3], bins };
 }
-/*const RENDER = { knapsack: renderKnapsack, tsp: renderTsp,
+const RENDER = { knapsack: renderKnapsack, tsp: renderTsp,
                  assign: renderAssign, sweep: renderSweep };
 function solve() {
   if (!state.wasm) return;
@@ -224,7 +223,7 @@ function downloadJson() {
   URL.revokeObjectURL(a.href);
   $("action-status").textContent = "JSON diunduh.";
 }
-/*function bind() {
+function bind() {
   document.querySelectorAll(".tabs button").forEach((b) =>
     b.addEventListener("click", () => setProblem(b.dataset.problem)));
   for (const id of ["n", "cap", "trials"]) {

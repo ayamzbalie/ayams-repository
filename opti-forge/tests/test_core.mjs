@@ -1,4 +1,3 @@
-/*
 // Uji inti C++ lewat WebAssembly di Node: node tests/test_core.mjs
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -11,7 +10,7 @@ const read = (ptr, n) =>
 const stats = () => read(e.opti_stats(), 8);
 let passed = 0;
 const ok = (name) => { passed++; console.log("ok -", name); };
-/*for (let seed = 1; seed <= 60; seed++) {
+for (let seed = 1; seed <= 60; seed++) {
   e.solve_knapsack(seed, 16, 90);
   const s = stats();
   const w = read(e.opti_weights(), 16), v = read(e.opti_values(), 16);
@@ -30,7 +29,7 @@ const first = stats();
 e.solve_knapsack(42, 16, 90);
 assert.deepEqual(stats(), first);
 ok("knapsack: seed sama menghasilkan hasil sama (deterministik)");
-/*for (let seed = 1; seed <= 30; seed++) {
+for (let seed = 1; seed <= 30; seed++) {
   const n = 5 + (seed % 8); // 5..12 kota
   e.solve_tsp(seed, n);
   const s = stats();
@@ -56,7 +55,7 @@ for (let seed = 1; seed <= 40; seed++) {
     Array.from({ length: n }, (_, i) => i), "tiap tugas tepat satu pekerja");
 }
 ok("assignment: eksak <= greedy, pasangan valid (40 seed)");
-/*e.sweep_knapsack(7, 500, 16, 90);
+e.sweep_knapsack(7, 500, 16, 90);
 {
   const s = stats();
   const bins = read(e.opti_bins(), 10);

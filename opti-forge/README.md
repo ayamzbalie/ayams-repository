@@ -1,4 +1,3 @@
-<!--
 # OptiForge
 
 Lab optimasi kombinatorial: seberapa jauh heuristik dari jawaban terbaik
@@ -20,7 +19,7 @@ browser; JavaScript hanya menggambar hasilnya.
    berapa banyak kerja yang dilakukan solver eksak (sel DP, state subset,
    atau simpul pencarian).
 4. Salin ringkasan atau unduh JSON untuk diolah lebih lanjut.
-<!--## Masalah dan solver
+## Masalah dan solver
 
 | Masalah | Solver eksak | Heuristik | Yang diukur |
 | --- | --- | --- | --- |
@@ -32,7 +31,7 @@ Sapuan Gap menjalankan ratusan instance knapsack sekaligus dan
 menghistogramkan gap greedy-nya, karena satu contoh bisa menipu: greedy
 yang persis optimal di satu instance bisa terpeleset belasan persen di
 instance lain dengan parameter yang sama.
-<!--## Arsitektur
+## Arsitektur
 
 - `src/core.cpp` — seluruh logika: generator instance ber-seed
   (xorshift32), ketiga solver eksak, ketiga heuristik, dan sapuan gap.

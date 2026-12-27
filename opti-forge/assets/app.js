@@ -166,4 +166,31 @@ function legend(items) {
   return { problem: "assignment", ...p, exact: s[0], greedy: s[1], gapPct: s[7] / 100,
            nodesOpened: s[4], costMatrix: cost, assignExact: ae, assignGreedy: ag };
 }
+/*function renderSweep(p) {
+  const e = state.wasm;
+  e.sweep_knapsack(p.seed, p.trials, p.n, p.cap);
+  const s = stats();
+  const bins = read(e.opti_bins(), 10);
+  statCards([
+    ["exact", pct(s[1]), "gap greedy rata-rata"],
+    ["gap", pct(s[2]), "gap terburuk yang terlihat"],
+    ["heur", fmt(s[3]) + " / " + fmt(s[0]), "instance greedy persis optimal"],
+    ["", fmt(s[4]), "sel DP total yang dihitung"],
+  ]);
+  legend([["#2dd4bf", "gap kecil"], ["#fbbf24", "gap 10% ke atas"]]);
+  const max = Math.max(...bins, 1);
+  $("stage").innerHTML = `<div class="hist">` + bins.map((count, b) => `
+    <div class="col ${b >= 5 ? "hot" : ""}">
+      <b>${count}</b>
+      <i style="height:${Math.max(2, Math.round(count / max * 118))}px"></i>
+      <span>${b === 9 ? "18%+" : (b * 2) + "–" + (b * 2 + 2) + "%"}</span>
+    </div>`).join("") + `</div>`;
+  $("stage-note").textContent =
+    `Dari ${fmt(s[0])} instance (${p.n} item, kapasitas ${p.cap}), greedy persis optimal ` +
+    `di ${fmt(s[3])} instance (${pct(Math.round(s[3] * 10000 / s[0]))}). ` +
+    `Sisanya menyebar sampai gap ${pct(s[2])} — cukup untuk terasa di sistem nyata, ` +
+    `dan tidak terlihat dari satu contoh saja.`;
+  return { problem: "sweep-knapsack", ...p, avgGapPct: s[1] / 100, maxGapPct: s[2] / 100,
+           greedyOptimalCount: s[3], bins };
+}
 /*

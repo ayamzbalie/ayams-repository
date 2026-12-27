@@ -133,4 +133,37 @@ function legend(items) {
            statesChecked: s[4], cities: px.map((x, i) => ({ id: i, x, y: py[i] })),
            tourExact: te, tourHeuristic: th };
 }
+/*function renderAssign(p) {
+  const e = state.wasm;
+  e.solve_assign(p.seed, p.n);
+  const s = stats();
+  const cost = read(e.opti_cost(), p.n * p.n);
+  const ae = read(e.opti_assign_exact(), p.n), ag = read(e.opti_assign_greedy(), p.n);
+  statCards([
+    ["exact", fmt(s[0]), "biaya optimal (branch-and-bound)"],
+    ["heur", fmt(s[1]), "biaya greedy bergiliran"],
+    ["gap", pct(s[7]), "gap greedy dari optimum"],
+    ["", fmt(s[4]), "simpul pencarian yang dibuka"],
+  ]);
+  legend([["#2dd4bf", "pasangan optimal"], ["#fbbf24", "pasangan greedy"]]);
+  let html = `<div class="matrix-wrap"><table class="matrix"><thead><tr><th>Pekerja \\ Tugas</th>`;
+  for (let j = 0; j < p.n; ++j) html += `<th>T${j + 1}</th>`;
+  html += `</tr></thead><tbody>`;
+  for (let i = 0; i < p.n; ++i) {
+    html += `<tr><th>P${i + 1}</th>`;
+    for (let j = 0; j < p.n; ++j) {
+      const cls = [ae[i] === j ? "cell-exact" : "", ag[i] === j ? "cell-greedy" : ""].join(" ");
+      html += `<td class="${cls}">${cost[i * p.n + j]}</td>`;
+    }
+    html += `</tr>`;
+  }
+  $("stage").innerHTML = html + `</tbody></table></div>`;
+  const pairs = (a) => a.map((j, i) => `P${i + 1}→T${j + 1}`).join(", ");
+  $("stage-note").textContent =
+    `Pasangan optimal: ${pairs(ae)}. Pasangan greedy: ${pairs(ag)}. ` +
+    (s[7] === 0 ? "Greedy kebetulan optimal pada seed ini."
+                : `Greedy membayar ${fmt(s[1] - s[0])} lebih mahal karena pilihan awal mengunci pekerja berikutnya.`);
+  return { problem: "assignment", ...p, exact: s[0], greedy: s[1], gapPct: s[7] / 100,
+           nodesOpened: s[4], costMatrix: cost, assignExact: ae, assignGreedy: ag };
+}
 /*

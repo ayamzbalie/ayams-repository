@@ -28,4 +28,30 @@
        dijalankan pada instance yang sama, lalu selisihnya diukur. Semua
        perhitungan dilakukan inti C++ di WebAssembly, lokal di browser.</p>
   </section>
+<!--  <nav class="tabs" role="tablist" aria-label="Pilih masalah optimasi">
+    <button type="button" role="tab" data-problem="knapsack" aria-selected="true">Knapsack</button>
+    <button type="button" role="tab" data-problem="tsp" aria-selected="false">Rute TSP</button>
+    <button type="button" role="tab" data-problem="assign" aria-selected="false">Assignment</button>
+    <button type="button" role="tab" data-problem="sweep" aria-selected="false">Sapuan Gap</button>
+  </nav>
+
+  <section class="panel controls" aria-label="Parameter instance">
+    <label>Seed
+      <span class="row"><input id="seed" type="number" min="1" max="999999" value="10">
+      <button type="button" id="random-seed" class="ghost">Acak</button></span>
+    </label>
+    <label><span id="n-label">Jumlah item</span>
+      <span class="row"><input id="n" type="range" min="6" max="24" value="16">
+      <output id="n-out">16</output></span>
+    </label>
+    <label id="cap-wrap">Kapasitas ransel
+      <span class="row"><input id="cap" type="range" min="30" max="200" step="5" value="90">
+      <output id="cap-out">90</output></span>
+    </label>
+    <label id="trials-wrap" hidden>Jumlah instance
+      <span class="row"><input id="trials" type="range" min="50" max="1000" step="50" value="500">
+      <output id="trials-out">500</output></span>
+    </label>
+    <button type="button" id="solve" class="primary">Selesaikan</button>
+  </section>
 <!--

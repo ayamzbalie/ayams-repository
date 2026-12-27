@@ -118,4 +118,89 @@ class Knapsack {
 };
 
 }  // namespace
+/*namespace {
+
+// Greedy by value/weight ratio: fast, plausible, and sometimes wrong.
+int knapsack_greedy(int n, int cap, int* weight_out) {
+  int order[kMaxItems];
+  for (int i = 0; i < n; ++i) { order[i] = i; g_chosen_greedy[i] = 0; }
+  for (int i = 0; i < n; ++i)
+    for (int j = i + 1; j < n; ++j)
+      if (g_values[order[j]] * g_weights[order[i]] >
+          g_values[order[i]] * g_weights[order[j]]) {
+        int t = order[i]; order[i] = order[j]; order[j] = t;
+      }
+  int room = cap, value = 0, weight = 0;
+  for (int k = 0; k < n; ++k) {
+    int i = order[k];
+    if (g_weights[i] <= room) {
+      g_chosen_greedy[i] = 1;
+      room -= g_weights[i]; weight += g_weights[i]; value += g_values[i];
+    }
+  }
+  *weight_out = weight;
+  return value;
+}
+
+}  // namespace
+
+extern "C" {
+
+int* opti_stats() { return g_stats; }
+int* opti_weights() { return g_weights; }
+int* opti_values() { return g_values; }
+int* opti_chosen_exact() { return g_chosen_exact; }
+int* opti_chosen_greedy() { return g_chosen_greedy; }
+int* opti_px() { return g_px; }
+int* opti_py() { return g_py; }
+int* opti_tour_exact() { return g_tour_exact; }
+int* opti_tour_heur() { return g_tour_heur; }
+int* opti_cost() { return g_cost; }
+int* opti_assign_exact() { return g_assign_exact; }
+int* opti_assign_greedy() { return g_assign_greedy; }
+int* opti_bins() { return g_bins; }
+
+void solve_knapsack(int seed, int n, int cap) {
+  n = clamp(n, 4, kMaxItems);
+  cap = clamp(cap, 10, kMaxCap);
+  Knapsack ks;
+  ks.generate(static_cast<u32>(seed), n);
+  int ew = 0, cells = 0, gw = 0;
+  int exact = ks.solve_exact(cap, &ew, &cells);
+  int greedy = knapsack_greedy(n, cap, &gw);
+  set_stats(exact, greedy, ew, gw, cells, n, cap);
+}
+
+// Run many seeded instances and histogram the greedy optimality gap.
+void sweep_knapsack(int seed, int trials, int n, int cap) {
+  trials = clamp(trials, 10, 2000);
+  n = clamp(n, 4, kMaxItems);
+  cap = clamp(cap, 10, kMaxCap);
+  for (int b = 0; b < kBins; ++b) g_bins[b] = 0;
+  long total_gap = 0;
+  int max_gap = 0, zero = 0;
+  for (int t = 0; t < trials; ++t) {
+    Knapsack ks;
+    ks.generate(static_cast<u32>(seed + t * 7919), n);
+    int ew = 0, cells = 0, gw = 0;
+    int exact = ks.solve_exact(cap, &ew, &cells);
+    int greedy = knapsack_greedy(n, cap, &gw);
+    int gap = exact > 0 ? (exact - greedy) * 10000 / exact : 0;  // % x100
+    total_gap += gap;
+    if (gap > max_gap) max_gap = gap;
+    if (gap == 0) ++zero;
+    int bin = clamp(gap / 200, 0, kBins - 1);  // 2% per bin, last = 18%+
+    g_bins[bin]++;
+  }
+  g_stats[0] = trials;
+  g_stats[1] = static_cast<int>(total_gap / trials);
+  g_stats[2] = max_gap;
+  g_stats[3] = zero;
+  g_stats[4] = trials * n * (cap + 1);
+  g_stats[5] = n;
+  g_stats[6] = cap;
+  g_stats[7] = 0;
+}
+
+}  // extern "C"
 /*

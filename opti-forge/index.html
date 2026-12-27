@@ -1,0 +1,31 @@
+<!--
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OptiForge — Lab Optimasi Kombinatorial</title>
+<meta name="description" content="Bandingkan solver eksak dan heuristik untuk knapsack, TSP, dan assignment. Inti C++ yang dikompilasi ke WebAssembly, berjalan lokal di browser.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="11" fill="#0d9488"/><path d="M13 33 22 15l7 11 6-8" fill="none" stroke="#ecfdf5" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="13" cy="33" r="3.4" fill="#fbbf24"/><circle cx="35" cy="18" r="3.4" fill="#fbbf24"/></svg>
+    <div>
+      <h1>OptiForge</h1>
+      <p>Lab optimasi kombinatorial</p>
+    </div>
+  </div>
+  <span class="engine" id="engine-status">Memuat mesin C++…</span>
+</header>
+<main>
+  <section class="hero">
+    <h2>Seberapa jauh heuristik dari jawaban <em>terbaik yang mungkin</em>?</h2>
+    <p>Greedy itu cepat dan sering benar — tapi tidak selalu. Di sini solver eksak
+       (dynamic programming, Held-Karp, branch-and-bound) dan heuristiknya
+       dijalankan pada instance yang sama, lalu selisihnya diukur. Semua
+       perhitungan dilakukan inti C++ di WebAssembly, lokal di browser.</p>
+  </section>
+<!--

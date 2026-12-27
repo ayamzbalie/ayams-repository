@@ -66,4 +66,38 @@ function legend(items) {
   $("legend").innerHTML = items.map(([color, label]) =>
     `<span><i style="background:${color}"></i>${label}</span>`).join("");
 }
+/*function renderKnapsack(p) {
+  const e = state.wasm;
+  e.solve_knapsack(p.seed, p.n, p.cap);
+  const s = stats();
+  const w = read(e.opti_weights(), p.n), v = read(e.opti_values(), p.n);
+  const ce = read(e.opti_chosen_exact(), p.n), cg = read(e.opti_chosen_greedy(), p.n);
+  statCards([
+    ["exact", fmt(s[0]), "nilai optimal (DP eksak)"],
+    ["heur", fmt(s[1]), "nilai greedy rasio"],
+    ["gap", pct(s[7]), "gap greedy dari optimum"],
+    ["", fmt(s[4]), "sel DP yang dihitung"],
+  ]);
+  legend([["#2dd4bf", "dipilih eksak"], ["#fbbf24", "dipilih greedy"]]);
+  const maxRatio = Math.max(...w.map((wi, i) => v[i] / wi));
+  $("stage").innerHTML = `<div class="items">` + w.map((wi, i) => {
+    const cls = [ce[i] ? "in-exact" : "", cg[i] ? "in-greedy" : "",
+                 ce[i] && cg[i] ? "both" : ""].join(" ");
+    const ratio = Math.round((v[i] / wi) / maxRatio * 100);
+    return `<div class="item ${cls}"><div class="id">ITEM ${i + 1}</div>
+      <div class="val">${v[i]}</div>
+      <div class="meta">berat ${wi} · rasio ${(v[i] / wi).toFixed(2).replace(".", ",")}</div>
+      <div class="bar"><i style="width:${ratio}%"></i></div></div>`;
+  }).join("") + `</div>
+    <div class="capbar" role="img" aria-label="Berat isi ransel optimal ${s[2]} dari kapasitas ${p.cap}">
+      <i class="fill-exact" style="width:${Math.round(s[2] / p.cap * 100)}%"></i></div>`;
+  const onlyExact = ce.map((c, i) => c && !cg[i] ? i + 1 : 0).filter(Boolean);
+  $("stage-note").textContent = s[7] === 0
+    ? `Greedy mencapai optimum pada seed ini. Isi ransel optimal memakai berat ${s[2]} dari kapasitas ${p.cap}; coba seed lain atau kapasitas lebih sempit untuk melihat greedy terpeleset.`
+    : `Greedy kehilangan ${fmt(s[0] - s[1])} nilai. Item yang hanya diambil solver eksak: ${onlyExact.join(", ") || "-"}. Berat optimal ${s[2]}/${p.cap}, berat greedy ${s[3]}/${p.cap}.`;
+  return { problem: "knapsack", ...p, exact: s[0], greedy: s[1], gapPct: s[7] / 100,
+           exactWeight: s[2], greedyWeight: s[3], dpCells: s[4],
+           items: w.map((wi, i) => ({ id: i + 1, weight: wi, value: v[i],
+             inExact: !!ce[i], inGreedy: !!cg[i] })) };
+}
 /*

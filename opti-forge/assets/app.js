@@ -34,4 +34,36 @@ function read(ptr, count) {
 function stats() { return read(state.wasm.opti_stats(), 8); }
 const fmt = (x) => x.toLocaleString("id-ID");
 const pct = (x100) => (x100 / 100).toFixed(2).replace(".", ",") + "%";
+/*function setProblem(name) {
+  state.problem = name;
+  const cfg = PROBLEMS[name];
+  document.querySelectorAll(".tabs button").forEach((b) =>
+    b.setAttribute("aria-selected", String(b.dataset.problem === name)));
+  $("n-label").textContent = cfg.nLabel;
+  const n = $("n");
+  n.min = cfg.nMin; n.max = cfg.nMax;
+  if (+n.value < cfg.nMin || +n.value > cfg.nMax) n.value = cfg.nDef;
+  $("n-out").textContent = n.value;
+  $("cap-wrap").hidden = !cfg.cap;
+  $("trials-wrap").hidden = !cfg.trials;
+  $("stage-title").textContent = cfg.title;
+  $("explain-body").textContent = cfg.explain;
+  solve();
+}
+function params() {
+  return {
+    seed: Math.max(1, Math.min(999999, +$("seed").value || 1)),
+    n: +$("n").value,
+    cap: +$("cap").value,
+    trials: +$("trials").value,
+  };
+}
+function statCards(cards) {
+  $("stats").innerHTML = cards.map(([cls, value, label]) =>
+    `<div class="stat ${cls}"><b>${value}</b><span>${label}</span></div>`).join("");
+}
+function legend(items) {
+  $("legend").innerHTML = items.map(([color, label]) =>
+    `<span><i style="background:${color}"></i>${label}</span>`).join("");
+}
 /*

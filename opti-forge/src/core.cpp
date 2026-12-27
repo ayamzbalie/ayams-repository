@@ -203,4 +203,58 @@ void sweep_knapsack(int seed, int trials, int n, int cap) {
 }
 
 }  // extern "C"
+/*namespace {
+
+int dist_city(int a, int b) {
+  int dx = g_px[a] - g_px[b];
+  int dy = g_py[a] - g_py[b];
+  return isqrt(dx * dx + dy * dy);
+}
+
+int tour_length(const int* tour, int n) {
+  int total = 0;
+  for (int i = 0; i < n; ++i) total += dist_city(tour[i], tour[(i + 1) % n]);
+  return total;
+}
+
+// Held-Karp: DP over subsets, O(n^2 2^n). Exact, and visibly exponential.
+int tsp_exact(int n, int* states_out) {
+  static int dp[1 << kMaxCities][kMaxCities];
+  static signed char parent[1 << kMaxCities][kMaxCities];
+  int subsets = 1 << n;
+  for (int s = 0; s < subsets; ++s)
+    for (int j = 0; j < n; ++j) { dp[s][j] = kInf; parent[s][j] = -1; }
+  dp[1][0] = 0;
+  int states = 0;
+  for (int s = 1; s < subsets; ++s) {
+    if (!(s & 1)) continue;
+    for (int j = 1; j < n; ++j) {
+      if (!(s & (1 << j))) continue;
+      int prev = s ^ (1 << j);
+      for (int k = 0; k < n; ++k) {
+        if (!(prev & (1 << k)) || dp[prev][k] >= kInf) continue;
+        ++states;
+        int cand = dp[prev][k] + dist_city(k, j);
+        if (cand < dp[s][j]) { dp[s][j] = cand; parent[s][j] = static_cast<signed char>(k); }
+      }
+    }
+  }
+  int full = subsets - 1, last = -1, best = kInf;
+  for (int j = 1; j < n; ++j) {
+    int cand = dp[full][j] + dist_city(j, 0);
+    if (cand < best) { best = cand; last = j; }
+  }
+  int s = full, cur = last;
+  for (int i = n - 1; i >= 1; --i) {
+    g_tour_exact[i] = cur;
+    int p = parent[s][cur];
+    s ^= (1 << cur);
+    cur = p;
+  }
+  g_tour_exact[0] = 0;
+  *states_out = states;
+  return best;
+}
+
+}  // namespace
 /*

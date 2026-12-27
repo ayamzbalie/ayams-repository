@@ -222,4 +222,28 @@ function downloadJson() {
   URL.revokeObjectURL(a.href);
   $("action-status").textContent = "JSON diunduh.";
 }
-/*
+/*function bind() {
+  document.querySelectorAll(".tabs button").forEach((b) =>
+    b.addEventListener("click", () => setProblem(b.dataset.problem)));
+  for (const id of ["n", "cap", "trials"]) {
+    $(id).addEventListener("input", () => { $(id + "-out").textContent = $(id).value; solve(); });
+  }
+  $("seed").addEventListener("change", solve);
+  $("solve").addEventListener("click", solve);
+  $("random-seed").addEventListener("click", () => {
+    $("seed").value = 1 + Math.floor(Math.random() * 999999);
+    solve();
+  });
+  $("copy-summary").addEventListener("click", copySummary);
+  $("download-json").addEventListener("click", downloadJson);
+}
+bind();
+loadWasm()
+  .then(() => setProblem("knapsack"))
+  .catch((err) => {
+    const el = $("engine-status");
+    el.textContent = "Mesin C++ gagal dimuat";
+    el.classList.add("bad");
+    $("stage-note").textContent = String(err && err.message || err) +
+      " — sajikan folder ini lewat HTTP agar WebAssembly bisa dimuat.";
+  });

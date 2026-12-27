@@ -17,3 +17,12 @@ Terima kasih sudah tertarik berkontribusi.
 - Jangan commit token, kata sandi, atau berkas rahasia.
 - Tulis dokumentasi dengan bahasa yang jelas dan netral.
 - Sertakan tautan atau tangkapan layar hasil pengujian bila perubahan menyangkut tampilan.
+
+## Memverifikasi proyek WebAssembly
+
+- Sajikan repo lewat server HTTP lokal (misalnya `python3 -m http.server
+  8000` dari folder repo), bukan membuka berkas sebagai `file://`.
+- Pastikan status mesin di halaman menunjukkan siap dan interaksi utama
+  benar-benar menghasilkan keluaran, bukan hanya halaman yang termuat.
+- Bila proyek menyediakan uji inti (misalnya `node tests/test_core.mjs`),
+  jalankan sebelum membuka pull request.

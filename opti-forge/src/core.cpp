@@ -310,4 +310,59 @@ extern "C" void solve_tsp(int seed, int n) {
   int heur = tsp_heuristic(n);
   set_stats(exact, heur, tour_length(g_tour_exact, n), heur, states, n, 0);
 }
+/*namespace {
+
+// Assignment: give every worker one distinct job at minimum total cost.
+// Exact branch-and-bound; the lower bound is the sum of row minima left.
+struct AssignSearch {
+  int n;
+  int best;
+  int nodes;
+  int suffix_min[kMaxAssign + 1];
+  int current[kMaxAssign];
+  bool used[kMaxAssign];
+
+  void dfs(int row, int cost) {
+    ++nodes;
+    if (cost + suffix_min[row] >= best) return;  // prune
+    if (row == n) {
+      best = cost;
+      for (int i = 0; i < n; ++i) g_assign_exact[i] = current[i];
+      return;
+    }
+    // Try cheapest jobs first so a strong incumbent prunes early.
+    int order[kMaxAssign];
+    for (int j = 0; j < n; ++j) order[j] = j;
+    for (int a = 0; a < n; ++a)
+      for (int b = a + 1; b < n; ++b)
+        if (g_cost[row * n + order[b]] < g_cost[row * n + order[a]]) {
+          int t = order[a]; order[a] = order[b]; order[b] = t;
+        }
+    for (int k = 0; k < n; ++k) {
+      int j = order[k];
+      if (used[j]) continue;
+      used[j] = true;
+      current[row] = j;
+      dfs(row + 1, cost + g_cost[row * n + j]);
+      used[j] = false;
+    }
+  }
+};
+
+int assign_exact(int n, int* nodes_out) {
+  AssignSearch s;
+  s.n = n; s.best = kInf; s.nodes = 0;
+  s.suffix_min[n] = 0;
+  for (int i = n - 1; i >= 0; --i) {
+    int m = kInf;
+    for (int j = 0; j < n; ++j) if (g_cost[i * n + j] < m) m = g_cost[i * n + j];
+    s.suffix_min[i] = s.suffix_min[i + 1] + m;
+    s.used[i] = false;
+  }
+  s.dfs(0, 0);
+  *nodes_out = s.nodes;
+  return s.best;
+}
+
+}  // namespace
 /*

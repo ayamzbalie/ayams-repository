@@ -100,4 +100,37 @@ function legend(items) {
            items: w.map((wi, i) => ({ id: i + 1, weight: wi, value: v[i],
              inExact: !!ce[i], inGreedy: !!cg[i] })) };
 }
+/*function renderTsp(p) {
+  const e = state.wasm;
+  e.solve_tsp(p.seed, p.n);
+  const s = stats();
+  const px = read(e.opti_px(), p.n), py = read(e.opti_py(), p.n);
+  const te = read(e.opti_tour_exact(), p.n), th = read(e.opti_tour_heur(), p.n);
+  statCards([
+    ["exact", fmt(s[0]), "jarak rute optimal (Held-Karp)"],
+    ["heur", fmt(s[1]), "jarak nearest-neighbor + 2-opt"],
+    ["gap", pct(s[7]), "gap heuristik dari optimum"],
+    ["", fmt(s[4]), "state subset yang diperiksa"],
+  ]);
+  legend([["#2dd4bf", "rute optimal"], ["#fbbf24", "rute heuristik"]]);
+  const X = (i) => 40 + px[i] * 6.4, Y = (i) => 30 + py[i] * 4.4;
+  const path = (tour) => tour.map((c, k) => `${k ? "L" : "M"}${X(c).toFixed(1)} ${Y(c).toFixed(1)}`).join(" ") + " Z";
+  $("stage").innerHTML = `<svg class="map" viewBox="0 0 720 500" role="img"
+      aria-label="Peta ${p.n} kota dengan rute optimal dan rute heuristik">
+    <path d="${path(th)}" fill="none" stroke="#fbbf24" stroke-width="3"
+      stroke-dasharray="7 6" stroke-linejoin="round" opacity="0.85"/>
+    <path d="${path(te)}" fill="none" stroke="#2dd4bf" stroke-width="3.4" stroke-linejoin="round"/>
+    ${px.map((_, i) => `<circle cx="${X(i)}" cy="${Y(i)}" r="${i === 0 ? 11 : 8}"
+        fill="${i === 0 ? "#fbbf24" : "#e7eef8"}" stroke="#0a1424" stroke-width="2.5"/>
+      <text x="${X(i)}" y="${Y(i) - 15}" text-anchor="middle" fill="#93a7c2"
+        font-size="14" font-weight="700">${i === 0 ? "depot" : i}</text>`).join("")}
+  </svg>`;
+  $("stage-note").textContent =
+    `Rute optimal: ${te.join(" → ")} → 0. Rute heuristik: ${th.join(" → ")} → 0. ` +
+    (s[7] === 0 ? "Keduanya sama panjang pada seed ini — 2-opt menutup semua celah nearest-neighbor."
+                : `Heuristik lebih panjang ${fmt(s[1] - s[0])} satuan dari optimum.`);
+  return { problem: "tsp", ...p, exact: s[0], heuristic: s[1], gapPct: s[7] / 100,
+           statesChecked: s[4], cities: px.map((x, i) => ({ id: i, x, y: py[i] })),
+           tourExact: te, tourHeuristic: th };
+}
 /*

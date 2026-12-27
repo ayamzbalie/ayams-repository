@@ -365,4 +365,41 @@ int assign_exact(int n, int* nodes_out) {
 }
 
 }  // namespace
-/*
+/*namespace {
+
+// Greedy: each worker in turn grabs the cheapest job still free.
+int assign_greedy(int n) {
+  bool used[kMaxAssign] = {};
+  int total = 0;
+  for (int i = 0; i < n; ++i) {
+    int best = -1, best_c = kInf;
+    for (int j = 0; j < n; ++j) {
+      if (used[j]) continue;
+      int c = g_cost[i * n + j];
+      if (c < best_c) { best_c = c; best = j; }
+    }
+    g_assign_greedy[i] = best;
+    used[best] = true;
+    total += best_c;
+  }
+  return total;
+}
+
+}  // namespace
+
+extern "C" void solve_assign(int seed, int n) {
+  n = clamp(n, 3, kMaxAssign);
+  Rng rng(static_cast<u32>(seed) ^ 0x41535347u);
+  // Each worker is cheap at a specialty, pricey elsewhere: greedy bait.
+  for (int i = 0; i < n; ++i) {
+    int specialty = rng.range(0, n - 1);
+    for (int j = 0; j < n; ++j) {
+      int base = (j == specialty) ? rng.range(2, 14) : rng.range(18, 80);
+      g_cost[i * n + j] = base;
+    }
+  }
+  int nodes = 0;
+  int exact = assign_exact(n, &nodes);
+  int greedy = assign_greedy(n);
+  set_stats(exact, greedy, exact, greedy, nodes, n, 0);
+}

@@ -23,4 +23,29 @@ main{max-width:1060px;margin:0 auto;padding:0 18px 40px;min-width:0}
 .hero h2{margin:0 0 10px;font-size:clamp(26px,4.6vw,40px);line-height:1.14;letter-spacing:-.025em;max-width:22ch}
 .hero h2 em{font-style:normal;color:var(--amber)}
 .hero p{margin:0;color:var(--muted);max-width:72ch}
+/*.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.tabs button{appearance:none;border:1px solid var(--line);background:var(--panel2);
+  color:var(--muted);font:inherit;font-weight:650;font-size:14.5px;
+  padding:10px 16px;border-radius:999px;cursor:pointer;transition:.15s}
+.tabs button:hover{color:var(--text);border-color:var(--teal-dark)}
+.tabs button[aria-selected="true"]{background:var(--teal-dark);border-color:var(--teal-dark);color:#ecfdf5}
+.panel{background:linear-gradient(180deg,var(--panel),var(--panel2));
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:0 0 16px;min-width:0}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));
+  gap:16px;align-items:end}
+.controls label[hidden]{display:none}
+.controls label{display:flex;flex-direction:column;gap:8px;font-size:13px;
+  font-weight:650;color:var(--muted);min-width:0}
+.controls .row{display:flex;align-items:center;gap:10px;min-width:0}
+.controls input[type="number"]{width:110px;min-width:0;background:#0a1730;color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+.controls input[type="range"]{flex:1;min-width:0;accent-color:var(--teal)}
+.controls output{font-variant-numeric:tabular-nums;color:var(--text);min-width:3ch;text-align:right}
+button.primary{appearance:none;border:0;background:var(--amber);color:#241a02;
+  font:inherit;font-weight:750;padding:13px 22px;border-radius:12px;cursor:pointer}
+button.primary:hover{filter:brightness(1.07)}
+button.ghost{appearance:none;border:1px solid var(--line);background:transparent;
+  color:var(--text);font:inherit;font-weight:650;font-size:14px;
+  padding:10px 15px;border-radius:10px;cursor:pointer;white-space:nowrap}
+button.ghost:hover{border-color:var(--teal-dark);color:var(--teal)}
 /*

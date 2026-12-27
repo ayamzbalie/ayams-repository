@@ -37,8 +37,10 @@ const pct = (x100) => (x100 / 100).toFixed(2).replace(".", ",") + "%";
 /*function setProblem(name) {
   state.problem = name;
   const cfg = PROBLEMS[name];
-  document.querySelectorAll(".tabs button").forEach((b) =>
-    b.setAttribute("aria-selected", String(b.dataset.problem === name)));
+  document.querySelectorAll(".tabs button").forEach((b) => {
+    b.setAttribute("aria-selected", String(b.dataset.problem === name));
+    b.tabIndex = b.dataset.problem === name ? 0 : -1;
+  });
   $("n-label").textContent = cfg.nLabel;
   const n = $("n");
   n.min = cfg.nMin; n.max = cfg.nMax;

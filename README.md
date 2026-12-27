@@ -53,7 +53,14 @@ Untuk meninjau katalog atau mengembangkan proyek tanpa koneksi ke GitHub Pages, 
 python3 -m http.server 8000
 ```
 
-Lalu buka `http://localhost:8000/` di browser. Cara ini juga yang sebaiknya dipakai untuk proyek yang menggunakan WebAssembly atau Pyodide, karena proyek-proyek tersebut perlu disajikan lewat HTTP dan tidak selalu berjalan bila berkas HTML-nya dibuka langsung sebagai `file://`.
+Lalu buka `http://localhost:8000/` di browser.
+
+Cara ini wajib dipakai untuk proyek yang menggunakan WebAssembly atau
+Pyodide (misalnya OptiForge, SkillSentry, SwarmDeck, ReplayForge, dan
+HarnessLab). Bila berkas HTML-nya dibuka langsung sebagai `file://`,
+browser memblokir pemuatan modul `.wasm` dan berkas pendukungnya karena
+kebijakan origin, sehingga halaman tampil tetapi mesinnya tidak jalan.
+Menyajikan lewat HTTP lokal menghindari blokir itu tanpa perlu deploy.
 
 ## Teknologi yang dipakai
 

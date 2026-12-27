@@ -69,4 +69,53 @@ void set_stats(int exact, int heur, int exact_aux, int heur_aux,
 }
 
 }  // namespace
+/*namespace {
+
+// 0/1 knapsack, exact by dynamic programming over capacity.
+class Knapsack {
+ public:
+  void generate(u32 seed, int n) {
+    Rng rng(seed ^ 0x4b4e4150u);
+    n_ = n;
+    for (int i = 0; i < n_; ++i) {
+      g_weights[i] = rng.range(3, 30);
+      // Value loosely tracks weight, with enough noise to trap greedy.
+      g_values[i] = clamp(g_weights[i] * rng.range(60, 170) / 100 + rng.range(0, 12), 1, 99);
+      g_chosen_exact[i] = 0;
+      g_chosen_greedy[i] = 0;
+    }
+  }
+
+  int solve_exact(int cap, int* weight_out, int* cells_out) {
+    static int dp[kMaxItems + 1][kMaxCap + 1];
+    for (int c = 0; c <= cap; ++c) dp[0][c] = 0;
+    for (int i = 1; i <= n_; ++i) {
+      for (int c = 0; c <= cap; ++c) {
+        int best = dp[i - 1][c];
+        int w = g_weights[i - 1];
+        if (w <= c) {
+          int take = dp[i - 1][c - w] + g_values[i - 1];
+          if (take > best) best = take;
+        }
+        dp[i][c] = best;
+      }
+    }
+    int c = cap, weight = 0;
+    for (int i = n_; i >= 1; --i) {
+      if (dp[i][c] != dp[i - 1][c]) {
+        g_chosen_exact[i - 1] = 1;
+        c -= g_weights[i - 1];
+        weight += g_weights[i - 1];
+      }
+    }
+    *weight_out = weight;
+    *cells_out = n_ * (cap + 1);
+    return dp[n_][cap];
+  }
+
+ private:
+  int n_ = 0;
+};
+
+}  // namespace
 /*

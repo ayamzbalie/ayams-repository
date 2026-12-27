@@ -20,4 +20,16 @@ browser; JavaScript hanya menggambar hasilnya.
    berapa banyak kerja yang dilakukan solver eksak (sel DP, state subset,
    atau simpul pencarian).
 4. Salin ringkasan atau unduh JSON untuk diolah lebih lanjut.
+<!--## Masalah dan solver
+
+| Masalah | Solver eksak | Heuristik | Yang diukur |
+| --- | --- | --- | --- |
+| Knapsack 0/1 | Dynamic programming atas kapasitas | Greedy rasio nilai/berat | Nilai total |
+| TSP | Held-Karp (DP atas subset) | Nearest-neighbor + 2-opt | Panjang rute |
+| Assignment | Branch-and-bound | Greedy bergiliran | Biaya total |
+
+Sapuan Gap menjalankan ratusan instance knapsack sekaligus dan
+menghistogramkan gap greedy-nya, karena satu contoh bisa menipu: greedy
+yang persis optimal di satu instance bisa terpeleset belasan persen di
+instance lain dengan parameter yang sama.
 <!--

@@ -99,3 +99,6 @@ table.matrix td.cell-greedy{box-shadow:inset 0 0 0 2px var(--amber);color:var(--
   .stat b{font-size:23px}.hist{gap:3px;height:160px}
   .hist .col span{font-size:9.5px}
 }
+
+/* Fokus keyboard yang terlihat jelas di semua kontrol. */
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}

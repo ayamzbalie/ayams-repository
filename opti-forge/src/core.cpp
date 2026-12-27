@@ -1,4 +1,3 @@
-/*
 // OptiForge core: exact vs heuristic solvers for combinatorial problems.
 // Freestanding C++ (no libc / STL) compiled to WebAssembly with clang.
 // JavaScript only renders; every instance, solver and statistic lives here.
@@ -69,7 +68,7 @@ void set_stats(int exact, int heur, int exact_aux, int heur_aux,
 }
 
 }  // namespace
-/*namespace {
+namespace {
 
 // 0/1 knapsack, exact by dynamic programming over capacity.
 class Knapsack {
@@ -118,7 +117,7 @@ class Knapsack {
 };
 
 }  // namespace
-/*namespace {
+namespace {
 
 // Greedy by value/weight ratio: fast, plausible, and sometimes wrong.
 int knapsack_greedy(int n, int cap, int* weight_out) {
@@ -203,7 +202,7 @@ void sweep_knapsack(int seed, int trials, int n, int cap) {
 }
 
 }  // extern "C"
-/*namespace {
+namespace {
 
 int dist_city(int a, int b) {
   int dx = g_px[a] - g_px[b];
@@ -257,7 +256,7 @@ int tsp_exact(int n, int* states_out) {
 }
 
 }  // namespace
-/*namespace {
+namespace {
 
 // Nearest neighbor, then 2-opt until no crossing can be undone.
 int tsp_heuristic(int n) {
@@ -310,7 +309,7 @@ extern "C" void solve_tsp(int seed, int n) {
   int heur = tsp_heuristic(n);
   set_stats(exact, heur, tour_length(g_tour_exact, n), heur, states, n, 0);
 }
-/*namespace {
+namespace {
 
 // Assignment: give every worker one distinct job at minimum total cost.
 // Exact branch-and-bound; the lower bound is the sum of row minima left.
@@ -365,7 +364,7 @@ int assign_exact(int n, int* nodes_out) {
 }
 
 }  // namespace
-/*namespace {
+namespace {
 
 // Greedy: each worker in turn grabs the cheapest job still free.
 int assign_greedy(int n) {

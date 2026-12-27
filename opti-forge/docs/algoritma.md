@@ -1,4 +1,3 @@
-<!--
 # Catatan algoritma
 
 ## Kenapa solver eksak mahal
@@ -15,7 +14,7 @@ bentuk kemahalan yang paling ramah:
 - **Assignment** — branch-and-bound memangkas cabang yang batas bawahnya
   sudah kalah dari solusi terbaik sejauh ini. Seberapa banyak yang
   terpangkas bergantung pada struktur biayanya.
-<!--## Membaca gap
+## Membaca gap
 
 Gap adalah selisih relatif heuristik terhadap optimum yang terbukti.
 Gap 0% berarti heuristik kebetulan optimal pada instance itu — bukan

@@ -56,4 +56,15 @@ for (let seed = 1; seed <= 40; seed++) {
     Array.from({ length: n }, (_, i) => i), "tiap tugas tepat satu pekerja");
 }
 ok("assignment: eksak <= greedy, pasangan valid (40 seed)");
-/*
+/*e.sweep_knapsack(7, 500, 16, 90);
+{
+  const s = stats();
+  const bins = read(e.opti_bins(), 10);
+  assert.equal(bins.reduce((a, b) => a + b, 0), 500, "histogram harus menjumlah ke trials");
+  assert.equal(s[0], 500);
+  assert.ok(s[1] >= 0 && s[1] <= s[2], "rata-rata gap di antara 0 dan maksimum");
+  assert.ok(s[3] <= bins[0], "instance gap-nol masuk bin pertama");
+}
+ok("sweep: histogram konsisten dengan statistik ringkasan");
+
+console.log(`\n${passed} kelompok uji lulus.`);

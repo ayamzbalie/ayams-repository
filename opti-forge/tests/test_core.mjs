@@ -30,4 +30,30 @@ const first = stats();
 e.solve_knapsack(42, 16, 90);
 assert.deepEqual(stats(), first);
 ok("knapsack: seed sama menghasilkan hasil sama (deterministik)");
+/*for (let seed = 1; seed <= 30; seed++) {
+  const n = 5 + (seed % 8); // 5..12 kota
+  e.solve_tsp(seed, n);
+  const s = stats();
+  assert.ok(s[0] <= s[1], `seed ${seed}: rute eksak lebih panjang dari heuristik`);
+  for (const tour of [read(e.opti_tour_exact(), n), read(e.opti_tour_heur(), n)]) {
+    assert.deepEqual([...tour].sort((a, b) => a - b),
+      Array.from({ length: n }, (_, i) => i), "rute harus permutasi kota");
+    assert.equal(tour[0], 0, "rute mulai di depot");
+  }
+}
+ok("tsp: eksak <= heuristik, rute permutasi valid (30 seed)");
+
+for (let seed = 1; seed <= 40; seed++) {
+  const n = 3 + (seed % 6); // 3..8
+  e.solve_assign(seed, n);
+  const s = stats();
+  const cost = read(e.opti_cost(), n * n);
+  const total = (a) => a.reduce((sum, j, i) => sum + cost[i * n + j], 0);
+  assert.ok(s[0] <= s[1], `seed ${seed}: assignment eksak lebih mahal`);
+  assert.equal(total(read(e.opti_assign_exact(), n)), s[0]);
+  assert.equal(total(read(e.opti_assign_greedy(), n)), s[1]);
+  assert.deepEqual([...read(e.opti_assign_exact(), n)].sort((a, b) => a - b),
+    Array.from({ length: n }, (_, i) => i), "tiap tugas tepat satu pekerja");
+}
+ok("assignment: eksak <= greedy, pasangan valid (40 seed)");
 /*

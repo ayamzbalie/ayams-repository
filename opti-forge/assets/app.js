@@ -193,4 +193,33 @@ function legend(items) {
   return { problem: "sweep-knapsack", ...p, avgGapPct: s[1] / 100, maxGapPct: s[2] / 100,
            greedyOptimalCount: s[3], bins };
 }
+/*const RENDER = { knapsack: renderKnapsack, tsp: renderTsp,
+                 assign: renderAssign, sweep: renderSweep };
+function solve() {
+  if (!state.wasm) return;
+  state.last = RENDER[state.problem](params());
+}
+function summaryText() {
+  const r = state.last;
+  if (!r) return "";
+  const head = `OptiForge · ${r.problem} · seed ${r.seed}`;
+  if (r.problem === "sweep-knapsack")
+    return `${head} · ${r.trials} instance · gap rata-rata ${r.avgGapPct}% · terburuk ${r.maxGapPct}% · greedy optimal ${r.greedyOptimalCount}/${r.trials}`;
+  return `${head} · eksak ${r.exact} · heuristik ${r.greedy ?? r.heuristic} · gap ${r.gapPct}%`;
+}
+async function copySummary() {
+  try {
+    await navigator.clipboard.writeText(summaryText());
+    $("action-status").textContent = "Ringkasan tersalin.";
+  } catch { $("action-status").textContent = summaryText(); }
+}
+function downloadJson() {
+  const blob = new Blob([JSON.stringify(state.last, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `optiforge-${state.problem}-seed${params().seed}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  $("action-status").textContent = "JSON diunduh.";
+}
 /*

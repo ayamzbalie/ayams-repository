@@ -257,4 +257,57 @@ int tsp_exact(int n, int* states_out) {
 }
 
 }  // namespace
+/*namespace {
+
+// Nearest neighbor, then 2-opt until no crossing can be undone.
+int tsp_heuristic(int n) {
+  bool used[kMaxCities] = {};
+  g_tour_heur[0] = 0;
+  used[0] = true;
+  for (int i = 1; i < n; ++i) {
+    int from = g_tour_heur[i - 1], best = -1, best_d = kInf;
+    for (int j = 0; j < n; ++j) {
+      if (used[j]) continue;
+      int d = dist_city(from, j);
+      if (d < best_d) { best_d = d; best = j; }
+    }
+    g_tour_heur[i] = best;
+    used[best] = true;
+  }
+  bool improved = true;
+  while (improved) {
+    improved = false;
+    for (int i = 1; i < n - 1 && !improved; ++i) {
+      for (int j = i + 1; j < n; ++j) {
+        int a = g_tour_heur[i - 1], b = g_tour_heur[i];
+        int c = g_tour_heur[j], d = g_tour_heur[(j + 1) % n];
+        int before = dist_city(a, b) + dist_city(c, d);
+        int after = dist_city(a, c) + dist_city(b, d);
+        if (after < before) {
+          for (int lo = i, hi = j; lo < hi; ++lo, --hi) {
+            int t = g_tour_heur[lo]; g_tour_heur[lo] = g_tour_heur[hi]; g_tour_heur[hi] = t;
+          }
+          improved = true;
+          break;
+        }
+      }
+    }
+  }
+  return tour_length(g_tour_heur, n);
+}
+
+}  // namespace
+
+extern "C" void solve_tsp(int seed, int n) {
+  n = clamp(n, 4, kMaxCities);
+  Rng rng(static_cast<u32>(seed) ^ 0x54535021u);
+  for (int i = 0; i < n; ++i) {
+    g_px[i] = rng.range(4, 96);
+    g_py[i] = rng.range(4, 96);
+  }
+  int states = 0;
+  int exact = tsp_exact(n, &states);
+  int heur = tsp_heuristic(n);
+  set_stats(exact, heur, tour_length(g_tour_exact, n), heur, states, n, 0);
+}
 /*

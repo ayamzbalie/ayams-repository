@@ -54,4 +54,32 @@
     </label>
     <button type="button" id="solve" class="primary">Selesaikan</button>
   </section>
-<!--
+<!--  <section class="stats" id="stats" aria-live="polite"></section>
+
+  <section class="panel stage">
+    <div class="stage-head">
+      <h3 id="stage-title">Instance</h3>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div id="stage"></div>
+    <p class="note" id="stage-note"></p>
+  </section>
+
+  <section class="panel explain">
+    <h3 id="explain-title">Cara membaca hasil</h3>
+    <p id="explain-body"></p>
+    <div class="actions">
+      <button type="button" id="copy-summary" class="ghost">Salin ringkasan</button>
+      <button type="button" id="download-json" class="ghost">Unduh JSON</button>
+      <span id="action-status" role="status"></span>
+    </div>
+  </section>
+</main>
+<footer>
+  <p>OptiForge · inti solver C++ ke WebAssembly · instance deterministik dari seed,
+     jadi seed yang sama selalu menghasilkan soal dan jawaban yang sama.</p>
+</footer>
+<noscript><p style="padding:16px">OptiForge membutuhkan JavaScript dan WebAssembly untuk menjalankan solvernya.</p></noscript>
+<script src="assets/app.js"></script>
+</body>
+</html>

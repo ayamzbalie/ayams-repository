@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalBrief — Radar Berita dan Briefing Otomatis</title>
+<meta name="description" content="Kumpulkan item dari banyak sumber, sisihkan duplikat dekat dengan SimHash, kelompokkan topik dengan TF-IDF, lalu susun briefing markdown. Inti Python berjalan lokal di browser.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="SignalBrief">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 12 18.5 5.5"/><path d="M5.6 15.5a7 7 0 1 1 12.8 0"/><path d="M8.2 16.8a4.4 4.4 0 1 1 7.6 0"/></svg>
+    <span>Signal<strong>Brief</strong></span>
+  </a>
+  <span class="version">v1.0.0</span>
+  <span id="engineStatus" class="engine" role="status">Menyiapkan mesin Python…</span>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Radar berita pribadi</p>
+      <h1>Banyak sumber masuk, satu briefing keluar.</h1>
+      <p class="lede">Tempel umpan dari RSS, GitHub, forum, atau catatanmu sendiri. SignalBrief menyisihkan liputan yang nyaris sama, mengelompokkan topik yang berkaitan, menilai mana yang paling relevan, lalu menyusun briefing yang siap dibaca atau diekspor.</p>
+      <ul class="hero-points">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/></svg>SimHash untuk duplikat dekat</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="8" r="2.4"/><circle cx="10" cy="18" r="2.4"/><path d="M8 7l7.6.7M7 8.2l2 7.4M16.4 10l-4.6 5.8"/></svg>TF-IDF untuk klaster topik</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>Ekspor briefing markdown</li>
+      </ul>
+    </div>
+    <div class="radar" aria-hidden="true">
+      <svg viewBox="0 0 320 320">
+        <circle cx="160" cy="160" r="146" class="ring"/>
+        <circle cx="160" cy="160" r="104" class="ring"/>
+        <circle cx="160" cy="160" r="62" class="ring"/>
+        <path d="M160 14v292M14 160h292" class="cross"/>
+        <path d="M160 160 262 58a146 146 0 0 1 44 70z" class="sweep"/>
+        <circle cx="228" cy="96" r="7" class="blip b1"/>
+        <circle cx="104" cy="214" r="6" class="blip b2"/>
+        <circle cx="196" cy="238" r="5" class="blip b3"/>
+        <circle cx="92" cy="104" r="4" class="blip b4"/>
+        <circle cx="160" cy="160" r="5" class="core"/>
+      </svg>
+      <div class="radar-stats" id="heroStats">
+        <span><b id="statItems">–</b> item</span>
+        <span><b id="statClusters">–</b> topik</span>
+        <span><b id="statDup">–</b> duplikat</span>
+      </div>
+    </div>
+  </section>

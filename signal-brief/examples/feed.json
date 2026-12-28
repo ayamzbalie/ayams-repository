@@ -1,0 +1,29 @@
+[
+  {
+    "title": "Harness agent coding mendukung protokol MCP",
+    "source": "Blog Teknik",
+    "url": "https://example.com/harness-mcp",
+    "summary": "Server perkakas yang sama kini bisa dipakai banyak agent coding.",
+    "tags": ["agent", "mcp"],
+    "hoursAgo": 3,
+    "engagement": 1200
+  },
+  {
+    "title": "Parser dokumen mengubah PDF menjadi markdown",
+    "source": "Rilis Terbuka",
+    "url": "https://example.com/parser-pdf",
+    "summary": "Tabel dan urutan baca PDF dikenali untuk indeks RAG.",
+    "tags": ["pdf", "markdown", "rag"],
+    "hoursAgo": 9,
+    "engagement": 800
+  },
+  {
+    "title": "Radar berita pribadi menyaring liputan duplikat",
+    "source": "Blog Produk",
+    "url": "https://example.com/radar-berita",
+    "summary": "Umpan RSS dan forum diringkas menjadi briefing harian.",
+    "tags": ["rss", "briefing"],
+    "hoursAgo": 5,
+    "engagement": 1500
+  }
+]

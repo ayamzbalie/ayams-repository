@@ -53,3 +53,41 @@
       </div>
     </div>
   </section>
+  <div class="workspace">
+    <section class="panel controls" aria-labelledby="inputTitle">
+      <div class="section-head">
+        <h2 id="inputTitle">Umpan masuk</h2>
+        <button id="resetBtn" class="ghost" type="button">Atur ulang</button>
+      </div>
+      <p class="hint">Mulai dari contoh, atau tempel umpanmu sendiri: JSON, RSS/Atom XML, atau baris <code>Judul | Sumber | URL | Ringkasan</code>.</p>
+      <div id="presets" class="preset-grid" role="group" aria-label="Contoh umpan"></div>
+      <label class="field">Isi umpan
+        <textarea id="feedInput" rows="11" spellcheck="false" aria-describedby="feedHint"></textarea>
+      </label>
+      <p id="feedHint" class="hint">Maksimal 200 item diproses. Semua perhitungan berjalan lokal; tidak ada data yang dikirim ke server.</p>
+      <div class="row">
+        <label class="ghost file-btn">Unggah berkas
+          <input id="fileInput" type="file" accept=".json,.xml,.rss,.txt,.md" hidden>
+        </label>
+        <button id="sampleLinesBtn" class="ghost" type="button">Contoh format baris</button>
+      </div>
+
+      <h3 class="subhead">Minat dan sensitivitas</h3>
+      <label class="field">Kata kunci minat (pisahkan koma)
+        <input id="interests" type="text" placeholder="agent, mcp, keamanan">
+      </label>
+      <label class="field slider">Ambang kemiripan topik <output id="thresholdOut">0,18</output>
+        <input id="threshold" type="range" min="0.05" max="0.75" step="0.01" value="0.18">
+      </label>
+      <p class="hint">Ambang rendah menggabungkan lebih banyak liputan ke satu topik; ambang tinggi memecahnya.</p>
+      <label class="field slider">Jarak duplikat SimHash <output id="dupOut">8 bit</output>
+        <input id="dupDistance" type="range" min="0" max="16" step="1" value="8">
+      </label>
+      <p class="hint">Dua item dianggap duplikat dekat bila sidik jarinya berbeda paling banyak sejauh ini dari 64 bit.</p>
+
+      <button id="runBtn" class="primary" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 12 19 5"/><path d="M5 16a8 8 0 1 1 14 0"/></svg>
+        Pindai dan susun briefing
+      </button>
+      <p id="runNote" class="note" role="status">Memuat inti Python (Pyodide). Contoh umpan sudah terisi dan siap dipindai.</p>
+    </section>

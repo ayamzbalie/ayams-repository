@@ -60,3 +60,17 @@ def test_threshold_splits_more():
     loose = radar.analyze([dict(x) for x in SAMPLE], [], threshold=0.08)
     strict = radar.analyze([dict(x) for x in SAMPLE], [], threshold=0.75)
     assert strict["stats"]["clusters"] >= loose["stats"]["clusters"]
+
+
+
+def test_scoring():
+    assert scoring.recency_score(0) == 1.0
+    assert abs(scoring.recency_score(36) - 0.5) < 1e-9
+    fresh = scoring.item_score(1, {"agent"}, {"agent"}, 100)
+    stale = scoring.item_score(200, {"lainnya"}, {"agent"}, 0)
+    assert fresh > stale
+    assert scoring.categorize({"agent", "mcp"}) == "Agent AI"
+    assert scoring.categorize({"kerentanan", "scanner"}) == "Keamanan"
+    many_sources = scoring.cluster_score([80, 70], ["A", "B", "C", "D"])
+    one_source = scoring.cluster_score([80, 70], ["A", "A"])
+    assert many_sources > one_source

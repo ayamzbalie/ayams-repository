@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalBrief — Radar Berita dan Briefing Otomatis</title>
+<meta name="description" content="Kumpulkan item dari banyak sumber, sisihkan duplikat dekat dengan SimHash, kelompokkan topik dengan TF-IDF, lalu susun briefing markdown. Inti Python berjalan lokal di browser.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="./" aria-label="SignalBrief">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><path d="M12 12 18.5 5.5"/><path d="M5.6 15.5a7 7 0 1 1 12.8 0"/><path d="M8.2 16.8a4.4 4.4 0 1 1 7.6 0"/></svg>
+    <span>Signal<strong>Brief</strong></span>
+  </a>
+  <span class="version">v1.0.0</span>
+  <span id="engineStatus" class="engine" role="status">Menyiapkan mesin Python…</span>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">Radar berita pribadi</p>
+      <h1>Banyak sumber masuk, satu briefing keluar.</h1>
+      <p class="lede">Tempel umpan dari RSS, GitHub, forum, atau catatanmu sendiri. SignalBrief menyisihkan liputan yang nyaris sama, mengelompokkan topik yang berkaitan, menilai mana yang paling relevan, lalu menyusun briefing yang siap dibaca atau diekspor.</p>
+      <ul class="hero-points">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/><circle cx="12" cy="12" r="3.2"/></svg>SimHash untuk duplikat dekat</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="8" r="2.4"/><circle cx="10" cy="18" r="2.4"/><path d="M8 7l7.6.7M7 8.2l2 7.4M16.4 10l-4.6 5.8"/></svg>TF-IDF untuk klaster topik</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg>Ekspor briefing markdown</li>
+      </ul>
+    </div>
+    <div class="radar" aria-hidden="true">
+      <svg viewBox="0 0 320 320">
+        <circle cx="160" cy="160" r="146" class="ring"/>
+        <circle cx="160" cy="160" r="104" class="ring"/>
+        <circle cx="160" cy="160" r="62" class="ring"/>
+        <path d="M160 14v292M14 160h292" class="cross"/>
+        <path d="M160 160 262 58a146 146 0 0 1 44 70z" class="sweep"/>
+        <circle cx="228" cy="96" r="7" class="blip b1"/>
+        <circle cx="104" cy="214" r="6" class="blip b2"/>
+        <circle cx="196" cy="238" r="5" class="blip b3"/>
+        <circle cx="92" cy="104" r="4" class="blip b4"/>
+        <circle cx="160" cy="160" r="5" class="core"/>
+      </svg>
+      <div class="radar-stats" id="heroStats">
+        <span><b id="statItems">–</b> item</span>
+        <span><b id="statClusters">–</b> topik</span>
+        <span><b id="statDup">–</b> duplikat</span>
+      </div>
+    </div>
+  </section>
+  <div class="workspace">
+    <section class="panel controls" aria-labelledby="inputTitle">
+      <div class="section-head">
+        <h2 id="inputTitle">Umpan masuk</h2>
+        <button id="resetBtn" class="ghost" type="button">Atur ulang</button>
+      </div>
+      <p class="hint">Mulai dari contoh, atau tempel umpanmu sendiri: JSON, RSS/Atom XML, atau baris <code>Judul | Sumber | URL | Ringkasan</code>.</p>
+      <div id="presets" class="preset-grid" role="group" aria-label="Contoh umpan"></div>
+      <label class="field">Isi umpan
+        <textarea id="feedInput" rows="11" spellcheck="false" aria-describedby="feedHint"></textarea>
+      </label>
+      <p id="feedHint" class="hint">Maksimal 200 item diproses. Semua perhitungan berjalan lokal; tidak ada data yang dikirim ke server.</p>
+      <div class="row">
+        <label class="ghost file-btn">Unggah berkas
+          <input id="fileInput" type="file" accept=".json,.xml,.rss,.txt,.md" hidden>
+        </label>
+        <button id="sampleLinesBtn" class="ghost" type="button">Contoh format baris</button>
+      </div>
+
+      <h3 class="subhead">Minat dan sensitivitas</h3>
+      <label class="field">Kata kunci minat (pisahkan koma)
+        <input id="interests" type="text" placeholder="agent, mcp, keamanan">
+      </label>
+      <label class="field slider">Ambang kemiripan topik <output id="thresholdOut">0,18</output>
+        <input id="threshold" type="range" min="0.05" max="0.75" step="0.01" value="0.18">
+      </label>
+      <p class="hint">Ambang rendah menggabungkan lebih banyak liputan ke satu topik; ambang tinggi memecahnya.</p>
+      <label class="field slider">Jarak duplikat SimHash <output id="dupOut">8 bit</output>
+        <input id="dupDistance" type="range" min="0" max="16" step="1" value="8">
+      </label>
+      <p class="hint">Dua item dianggap duplikat dekat bila sidik jarinya berbeda paling banyak sejauh ini dari 64 bit.</p>
+
+      <button id="runBtn" class="primary" type="button" disabled>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 12 19 5"/><path d="M5 16a8 8 0 1 1 14 0"/></svg>
+        Pindai dan susun briefing
+      </button>
+      <p id="runNote" class="note" role="status">Memuat inti Python (Pyodide). Contoh umpan sudah terisi dan siap dipindai.</p>
+    </section>
+    <section class="results" aria-labelledby="resultTitle">
+      <div class="section-head">
+        <h2 id="resultTitle">Hasil pindaian</h2>
+        <div class="row tight">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg>
+            <input id="search" type="search" placeholder="Saring topik…" aria-label="Saring topik">
+          </label>
+          <select id="categoryFilter" aria-label="Saring kategori">
+            <option value="">Semua kategori</option>
+          </select>
+        </div>
+      </div>
+      <div id="summaryCards" class="summary-cards"></div>
+      <div id="clusters" class="clusters"></div>
+      <p id="emptyState" class="empty" hidden>Tidak ada topik yang cocok dengan saringan saat ini.</p>
+
+      <section class="panel briefing" aria-labelledby="briefingTitle">
+        <div class="section-head">
+          <h2 id="briefingTitle">Briefing markdown</h2>
+          <div class="row tight">
+            <button id="copyBtn" class="ghost" type="button">Salin</button>
+            <button id="downloadBtn" class="ghost" type="button">Unduh .md</button>
+          </div>
+        </div>
+        <pre id="briefingOut" tabindex="0">Briefing akan muncul di sini setelah pindaian pertama.</pre>
+      </section>
+
+      <section class="panel inbox" aria-labelledby="inboxTitle">
+        <div class="section-head">
+          <h2 id="inboxTitle">Kotak masuk terperinci</h2>
+          <span id="inboxCount" class="hint"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Item</th><th>Sumber</th><th>Skor</th><th>Sidik jari</th><th>Status</th></tr></thead>
+            <tbody id="inboxBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <section class="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">Cara radar ini bekerja</h2>
+    <ol>
+      <li><b>Normalisasi.</b> Judul, ringkasan, dan tag dipecah menjadi istilah; kata umum dua bahasa dibuang, judul diberi bobot lebih besar.</li>
+      <li><b>Sidik jari.</b> Setiap item diringkas menjadi SimHash 64-bit. Liputan sindikasi yang nyaris sama akan berdekatan jarak Hamming-nya, lalu disisihkan.</li>
+      <li><b>Pengelompokan.</b> Vektor TF-IDF item yang tersisa dibandingkan dengan kemiripan cosine dan digabung menjadi klaster topik.</li>
+      <li><b>Penilaian.</b> Kebaruan meluruh secara eksponensial, kata kunci minat menaikkan skor, dan klaster yang diliput banyak sumber berbeda diangkat lebih tinggi.</li>
+      <li><b>Briefing.</b> Wakil terbaik tiap klaster, istilah kunci, dan alasan kepentingannya disusun menjadi markdown yang bisa disalin atau diunduh.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <span>SignalBrief v1.0.0</span>
+  <span>Inti Python di browser · data tidak meninggalkan perangkat</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/render.js"></script>
+<script src="js/import-export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

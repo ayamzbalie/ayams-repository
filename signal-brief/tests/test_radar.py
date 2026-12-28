@@ -26,3 +26,37 @@ def test_simhash():
     assert a == b and sh.hamming(a, b) == 0
     assert sh.hamming(a, c) > 12
     assert len(sh.fingerprint_hex(a)) == 16
+
+
+
+SAMPLE = [
+    {"title": "Harness agent coding mendukung MCP", "source": "A",
+     "summary": "Server perkakas MCP untuk agent coding", "tags": ["agent", "mcp"],
+     "hoursAgo": 2, "engagement": 900, "url": "https://example.com/a"},
+    {"title": "Harness agent coding mendukung MCP", "source": "Sindikasi",
+     "summary": "Server perkakas MCP untuk agent coding", "tags": ["agent", "mcp"],
+     "hoursAgo": 3, "engagement": 100, "url": "https://example.com/a2"},
+    {"title": "Server MCP lokal dibatasi izin perkakas", "source": "B",
+     "summary": "Izin folder untuk server MCP lokal", "tags": ["mcp", "keamanan"],
+     "hoursAgo": 6, "engagement": 300, "url": "https://example.com/b"},
+    {"title": "Parser PDF menjadi markdown terstruktur", "source": "C",
+     "summary": "Tabel PDF dikenali untuk indeks dokumen RAG", "tags": ["pdf", "rag"],
+     "hoursAgo": 8, "engagement": 500, "url": "https://example.com/c"},
+]
+
+
+def test_analyze_dedup_and_cluster():
+    result = radar.analyze([dict(x) for x in SAMPLE], ["agent", "mcp"])
+    assert result["stats"]["items"] == 4
+    assert result["stats"]["duplicates"] == 1
+    assert result["stats"]["clusters"] >= 2
+    top = result["clusters"][0]
+    assert "agent" in top["terms"] or "mcp" in top["terms"]
+    assert result["stats"]["minutesAfter"] <= result["stats"]["minutesBefore"]
+    assert "Briefing SignalBrief" in result["briefing"]
+
+
+def test_threshold_splits_more():
+    loose = radar.analyze([dict(x) for x in SAMPLE], [], threshold=0.08)
+    strict = radar.analyze([dict(x) for x in SAMPLE], [], threshold=0.75)
+    assert strict["stats"]["clusters"] >= loose["stats"]["clusters"]

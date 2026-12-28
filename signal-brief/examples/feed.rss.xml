@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Contoh umpan teknologi</title>
+    <link>https://example.com/</link>
+    <description>Contoh RSS untuk SignalBrief</description>
+    <item>
+      <title>Harness agent coding mendukung protokol MCP</title>
+      <link>https://example.com/harness-mcp</link>
+      <description>Server perkakas yang sama kini bisa dipakai banyak agent coding.</description>
+    </item>
+    <item>
+      <title>Pemindai skill menemukan instruksi tersembunyi</title>
+      <link>https://example.com/pindai-skill</link>
+      <description>Audit skill agent sebelum dipasang untuk menandai izin berlebihan.</description>
+    </item>
+    <item>
+      <title>Parser dokumen mengubah PDF menjadi markdown</title>
+      <link>https://example.com/parser-pdf</link>
+      <description>Tabel dan urutan baca PDF dikenali untuk indeks RAG.</description>
+    </item>
+  </channel>
+</rss>

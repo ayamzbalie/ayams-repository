@@ -40,3 +40,16 @@ Terima kasih sudah tertarik berkontribusi.
   salinan itu; halaman terbit tetap memuat dari CDN.
 - Jalankan uji inti Python proyek bila tersedia (misalnya
   `python3 tests/test_radar.py`) sebelum membuka pull request.
+
+## Checklist kartu katalog
+
+Saat menambah proyek baru ke katalog root `index.html`, perbarui semuanya
+dalam pull request yang sama agar katalog tidak tertinggal dari isinya:
+
+- Kartu proyek dengan nomor urut berikutnya, tanggal, kategori, dan tag
+  bahasa inti yang benar.
+- Statistik hero: jumlah proyek dan jumlah per kelompok.
+- Hitungan pada tombol filter kategori.
+- Petunjuk hover kartu bila proyek punya istilah khas yang layak ditonjolkan.
+- Periksa katalog dan halaman proyek di lebar ponsel 360-430 piksel tanpa
+  luapan horizontal sebelum merge.

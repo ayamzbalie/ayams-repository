@@ -97,3 +97,53 @@ SB.run = function () {
     }
   }, 30);
 };
+
+
+SB.applyFilters = function () {
+  if (!SB.state.result) return;
+  SB.renderClusters(SB.state.result.clusters,
+    SB.el("search").value.trim(), SB.el("categoryFilter").value);
+};
+
+SB.syncOutputs = function () {
+  SB.el("thresholdOut").textContent =
+    parseFloat(SB.el("threshold").value).toFixed(2).replace(".", ",");
+  SB.el("dupOut").textContent = SB.el("dupDistance").value + " bit";
+};
+
+SB.init = function () {
+  SB.renderPresets();
+  SB.restoreSettings();
+  SB.loadPreset(SB.presets[0]);
+  SB.syncOutputs();
+  SB.el("runBtn").addEventListener("click", SB.run);
+  SB.el("search").addEventListener("input", SB.applyFilters);
+  SB.el("categoryFilter").addEventListener("change", SB.applyFilters);
+  ["threshold", "dupDistance"].forEach(function (id) {
+    SB.el(id).addEventListener("input", SB.syncOutputs);
+    SB.el(id).addEventListener("change", function () {
+      if (SB.state.result) SB.run();
+    });
+  });
+  SB.el("feedInput").addEventListener("input", function () { SB.markPreset(null); });
+  SB.el("resetBtn").addEventListener("click", function () {
+    SB.el("threshold").value = "0.18";
+    SB.el("dupDistance").value = "8";
+    SB.el("search").value = "";
+    SB.loadPreset(SB.presets[0]);
+    SB.syncOutputs();
+    SB.run();
+  });
+  SB.bindImport(SB.notify);
+  SB.bindExport(function () {
+    return SB.state.result ? SB.state.result.briefing : "";
+  }, SB.notify);
+  SB.ready.then(function () {
+    SB.el("runBtn").disabled = false;
+    SB.run();
+  }).catch(function () {
+    SB.notify("Mesin Python gagal dimuat. Periksa koneksi lalu muat ulang halaman.");
+  });
+};
+
+document.addEventListener("DOMContentLoaded", SB.init);

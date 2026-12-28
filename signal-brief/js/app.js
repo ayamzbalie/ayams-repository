@@ -38,3 +38,62 @@ SB.renderPresets = function () {
     });
   });
 };
+
+
+SB.payload = function () {
+  return {
+    rawText: SB.el("feedInput").value,
+    interests: SB.el("interests").value.split(",")
+      .map(function (s) { return s.trim(); }).filter(Boolean),
+    threshold: parseFloat(SB.el("threshold").value),
+    dupDistance: parseInt(SB.el("dupDistance").value, 10)
+  };
+};
+
+SB.saveSettings = function () {
+  try {
+    localStorage.setItem(SB.STORAGE_KEY, JSON.stringify({
+      interests: SB.el("interests").value,
+      threshold: SB.el("threshold").value,
+      dupDistance: SB.el("dupDistance").value,
+      presetId: SB.state.presetId
+    }));
+  } catch (e) { /* penyimpanan lokal tidak tersedia */ }
+};
+
+SB.restoreSettings = function () {
+  try {
+    var saved = JSON.parse(localStorage.getItem(SB.STORAGE_KEY) || "null");
+    if (!saved) return;
+    if (saved.threshold) SB.el("threshold").value = saved.threshold;
+    if (saved.dupDistance) SB.el("dupDistance").value = saved.dupDistance;
+  } catch (e) { /* abaikan pengaturan rusak */ }
+};
+
+SB.run = function () {
+  var btn = SB.el("runBtn");
+  btn.disabled = true;
+  SB.notify("Memindai umpan: sidik jari, klaster, dan skor…");
+  // Beri kesempatan browser menggambar status sebelum Python bekerja.
+  setTimeout(function () {
+    try {
+      var result = SB.analyze(SB.payload());
+      SB.state.result = result;
+      SB.renderSummary(result.stats);
+      SB.renderCategories(result.clusters);
+      SB.applyFilters();
+      SB.renderInbox(result.items);
+      SB.el("briefingOut").textContent =
+        result.briefing || "Tidak ada item yang bisa diproses. Periksa format umpanmu.";
+      SB.saveSettings();
+      SB.notify(result.stats.items
+        ? "Selesai: " + result.stats.items + " item menjadi " + result.stats.clusters +
+          " topik, " + result.stats.duplicates + " duplikat dekat disisihkan."
+        : "Umpan kosong. Tempel JSON, RSS, atau baris Judul | Sumber | URL | Ringkasan.");
+    } catch (err) {
+      SB.notify("Pindaian gagal: " + (err && err.message ? err.message : err));
+    } finally {
+      btn.disabled = false;
+    }
+  }, 30);
+};

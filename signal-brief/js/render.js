@@ -71,3 +71,33 @@ SB.renderClusters = function (clusters, query, category) {
   }).join("");
   return shown.length;
 };
+
+
+SB.renderInbox = function (items) {
+  var byId = {};
+  items.forEach(function (it) { byId[it.id] = it; });
+  document.getElementById("inboxCount").textContent =
+    items.length + " item · sidik jari SimHash 64-bit";
+  document.getElementById("inboxBody").innerHTML = items.map(function (it) {
+    var dup = it.duplicateOf !== null && it.duplicateOf !== undefined;
+    var status = dup
+      ? '<span class="pill dup">duplikat dari #' + (byId[it.duplicateOf] ? byId[it.duplicateOf].id + 1 : "?") + "</span>"
+      : '<span class="pill ok">topik #' + (it.clusterRank || "–") + "</span>";
+    return '<tr class="' + (dup ? "dup" : "") + '"><td>' + SB.esc(it.title) +
+      "</td><td>" + SB.esc(it.source) + "</td><td>" + Math.round(it.score) +
+      '</td><td class="fp">' + SB.esc(it.fingerprint) + "</td><td>" + status + "</td></tr>";
+  }).join("");
+};
+
+SB.renderCategories = function (clusters) {
+  var select = document.getElementById("categoryFilter");
+  var current = select.value;
+  var cats = [];
+  clusters.forEach(function (cl) {
+    if (cats.indexOf(cl.category) === -1) cats.push(cl.category);
+  });
+  select.innerHTML = '<option value="">Semua kategori</option>' + cats.map(function (c) {
+    return '<option value="' + SB.esc(c) + '">' + SB.esc(c) + "</option>";
+  }).join("");
+  if (cats.indexOf(current) !== -1) select.value = current;
+};

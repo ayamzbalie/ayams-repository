@@ -91,3 +91,71 @@
       </button>
       <p id="runNote" class="note" role="status">Memuat inti Python (Pyodide). Contoh umpan sudah terisi dan siap dipindai.</p>
     </section>
+    <section class="results" aria-labelledby="resultTitle">
+      <div class="section-head">
+        <h2 id="resultTitle">Hasil pindaian</h2>
+        <div class="row tight">
+          <label class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg>
+            <input id="search" type="search" placeholder="Saring topik…" aria-label="Saring topik">
+          </label>
+          <select id="categoryFilter" aria-label="Saring kategori">
+            <option value="">Semua kategori</option>
+          </select>
+        </div>
+      </div>
+      <div id="summaryCards" class="summary-cards"></div>
+      <div id="clusters" class="clusters"></div>
+      <p id="emptyState" class="empty" hidden>Tidak ada topik yang cocok dengan saringan saat ini.</p>
+
+      <section class="panel briefing" aria-labelledby="briefingTitle">
+        <div class="section-head">
+          <h2 id="briefingTitle">Briefing markdown</h2>
+          <div class="row tight">
+            <button id="copyBtn" class="ghost" type="button">Salin</button>
+            <button id="downloadBtn" class="ghost" type="button">Unduh .md</button>
+          </div>
+        </div>
+        <pre id="briefingOut" tabindex="0">Briefing akan muncul di sini setelah pindaian pertama.</pre>
+      </section>
+
+      <section class="panel inbox" aria-labelledby="inboxTitle">
+        <div class="section-head">
+          <h2 id="inboxTitle">Kotak masuk terperinci</h2>
+          <span id="inboxCount" class="hint"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Item</th><th>Sumber</th><th>Skor</th><th>Sidik jari</th><th>Status</th></tr></thead>
+            <tbody id="inboxBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
+  </div>
+
+  <section class="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">Cara radar ini bekerja</h2>
+    <ol>
+      <li><b>Normalisasi.</b> Judul, ringkasan, dan tag dipecah menjadi istilah; kata umum dua bahasa dibuang, judul diberi bobot lebih besar.</li>
+      <li><b>Sidik jari.</b> Setiap item diringkas menjadi SimHash 64-bit. Liputan sindikasi yang nyaris sama akan berdekatan jarak Hamming-nya, lalu disisihkan.</li>
+      <li><b>Pengelompokan.</b> Vektor TF-IDF item yang tersisa dibandingkan dengan kemiripan cosine dan digabung menjadi klaster topik.</li>
+      <li><b>Penilaian.</b> Kebaruan meluruh secara eksponensial, kata kunci minat menaikkan skor, dan klaster yang diliput banyak sumber berbeda diangkat lebih tinggi.</li>
+      <li><b>Briefing.</b> Wakil terbaik tiap klaster, istilah kunci, dan alasan kepentingannya disusun menjadi markdown yang bisa disalin atau diunduh.</li>
+    </ol>
+  </section>
+</main>
+
+<footer>
+  <span>SignalBrief v1.0.0</span>
+  <span>Inti Python di browser · data tidak meninggalkan perangkat</span>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/render.js"></script>
+<script src="js/import-export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

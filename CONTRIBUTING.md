@@ -26,3 +26,17 @@ Terima kasih sudah tertarik berkontribusi.
   benar-benar menghasilkan keluaran, bukan hanya halaman yang termuat.
 - Bila proyek menyediakan uji inti (misalnya `node tests/test_core.mjs`),
   jalankan sebelum membuka pull request.
+
+## Memverifikasi proyek Pyodide
+
+- Sajikan repo lewat server HTTP lokal, sama seperti proyek WebAssembly,
+  karena modul Python dimuat dengan `fetch` dan runtime Pyodide dimuat dari
+  CDN; membuka berkas sebagai `file://` akan gagal memuat modulnya.
+- Tunggu status mesin di halaman menunjukkan siap, lalu jalankan interaksi
+  utama dengan data contoh dan pastikan hasil terhitung benar-benar tampil,
+  bukan hanya kerangka halamannya.
+- Bila CDN tidak terjangkau dari lingkungan pengujian, sajikan salinan
+  runtime Pyodide secara lokal hanya untuk pengujian dan jangan commit
+  salinan itu; halaman terbit tetap memuat dari CDN.
+- Jalankan uji inti Python proyek bila tersedia (misalnya
+  `python3 tests/test_radar.py`) sebelum membuka pull request.

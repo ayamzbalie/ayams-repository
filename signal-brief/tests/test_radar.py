@@ -74,3 +74,31 @@ def test_scoring():
     many_sources = scoring.cluster_score([80, 70], ["A", "B", "C", "D"])
     one_source = scoring.cluster_score([80, 70], ["A", "A"])
     assert many_sources > one_source
+
+
+
+def test_parse_formats():
+    items = parsefeed.parse_feed('[{"title":"Satu","source":"A"}]')
+    assert items[0]["title"] == "Satu" and items[0]["hoursAgo"] == 12.0
+    items = parsefeed.parse_feed("Judul dua | Sumber | https://example.com | Ringkasan")
+    assert items[0]["source"] == "Sumber" and items[0]["summary"] == "Ringkasan"
+    rss = """<rss version="2.0"><channel>
+      <item><title>Judul RSS</title><link>https://example.com/rss</link>
+      <description>Ringkasan &lt;b&gt;RSS&lt;/b&gt;</description></item>
+    </channel></rss>"""
+    items = parsefeed.parse_feed(rss)
+    assert items[0]["title"] == "Judul RSS"
+    assert "RSS" in items[0]["summary"]
+    assert parsefeed.parse_feed("   ") == []
+    capped = parsefeed.parse_feed("\n".join(f"Item {i}" for i in range(300)))
+    assert len(capped) == 200
+
+
+if __name__ == "__main__":
+    test_tokens()
+    test_simhash()
+    test_analyze_dedup_and_cluster()
+    test_threshold_splits_more()
+    test_scoring()
+    test_parse_formats()
+    print("Semua uji inti SignalBrief lulus.")

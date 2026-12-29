@@ -36,7 +36,7 @@ export function drawAyam(p: Painter, rng: Rng, opts: DrawOptions): void {
   // Mata berani
   p.ellipse(16.8, 8.2, 0.9, 1.1, "black");
   p.set(16.4, 7.6, "white");
-  p.line(15.2, 6.6, 18, 7.2, "black");
+  p.line(15.4, 6.8, 17.6, 7.3, "hair");
   if (opts.accessory) {
     // Syal leher
     p.rect(12.6, 11.6, 5.6, 1.5, "secondary");

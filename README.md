@@ -25,7 +25,7 @@ Pengembangan di repo ini mengikuti alur GitHub yang rapi: setiap pekerjaan dimul
 ## Cara menjelajah
 
 - Buka [katalog](https://ayamzbalie.github.io/ayams-repository/) untuk melihat semua proyek, lengkap dengan pencarian dan filter.
-- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `swarm-deck/`, `replay-forge/`, `spec-smith/`, atau `harness-lab/`.
+- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `pixel-forge/`, `signal-brief/`, `swarm-deck/`, atau `spec-smith/`.
 - Semua proyek berjalan langsung di browser. Tidak perlu instalasi dan tidak perlu akun.
 
 ## Daftar proyek

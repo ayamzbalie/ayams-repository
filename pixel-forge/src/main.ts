@@ -207,7 +207,7 @@ $("fps").addEventListener("input", (e) => {
 
 const stage = $("stage") as unknown as HTMLCanvasElement;
 const stageCtx = stage.getContext("2d") as CanvasRenderingContext2D;
-const player = { x: 180, y: 0, vy: 0, facing: 1, attackUntil: 0, grounded: true };
+const player = { x: 480, y: 0, vy: 0, facing: 1, attackUntil: 0, grounded: true };
 const keys = { left: false, right: false };
 let stars: { x: number; y: number; taken: boolean }[] = [];
 let score = 0;
@@ -215,7 +215,7 @@ let wonAt = 0;
 
 function scatterStars(): void {
   stars = Array.from({ length: 10 }, (_, i) => ({
-    x: 90 + i * 88 + Math.random() * 30,
+    x: 90 + i * 88 + Math.random() * 30 + (i === 4 ? 90 : 0),
     y: GROUND_Y - 70 - Math.random() * 150,
     taken: false,
   }));

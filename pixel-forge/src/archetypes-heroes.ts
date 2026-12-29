@@ -8,8 +8,8 @@ export function drawKsatria(p: Painter, rng: Rng, opts: DrawOptions): void {
   const plumeTall = rng.int(2, 4);
   const shieldMark = rng.pick(["cross", "dot", "stripe"] as const);
   // Jubah di belakang badan
-  p.triangle(7, 10, 17, 10, 18.5, 22, "secondary");
-  p.triangle(7, 10, 5.5, 22, 18.5, 22, "secondary");
+  p.triangle(7.6, 10, 16.4, 10, 17.6, 21.6, "secondary");
+  p.triangle(7.6, 10, 6.4, 21.6, 17.6, 21.6, "secondary");
   // Kaki dan sepatu bot
   p.rect(9, 18, 2.4, 4, "metalDark");
   p.rect(12.6, 18, 2.4, 4, "metalDark");

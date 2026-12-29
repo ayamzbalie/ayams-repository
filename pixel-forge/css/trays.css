@@ -23,7 +23,7 @@
 }
 .archetype-btn canvas { display: block; margin: 0 auto 4px; image-rendering: pixelated; }
 .archetype-btn .arch-name { font-weight: 700; font-size: 13px; display: block; }
-.archetype-btn .arch-note { font-size: 11px; color: var(--ink-soft); display: block; }
+.archetype-btn .arch-note { font-size: 11px; color: var(--ink-soft); display: block; min-height: 26px; }
 .archetype-btn.is-active { background: var(--paper-deep); outline: 3px solid var(--vermilion); outline-offset: -3px; }
 
 .palette-list { display: grid; gap: 8px; }

@@ -25,7 +25,7 @@ Pengembangan di repo ini mengikuti alur GitHub yang rapi: setiap pekerjaan dimul
 ## Cara menjelajah
 
 - Buka [katalog](https://ayamzbalie.github.io/ayams-repository/) untuk melihat semua proyek, lengkap dengan pencarian dan filter.
-- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `swarm-deck/`, `replay-forge/`, `spec-smith/`, atau `harness-lab/`.
+- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `pixel-forge/`, `signal-brief/`, `swarm-deck/`, atau `spec-smith/`.
 - Semua proyek berjalan langsung di browser. Tidak perlu instalasi dan tidak perlu akun.
 
 ## Daftar proyek
@@ -36,6 +36,9 @@ Semua proyek di bawah ini bisa langsung dibuka di browser:
 - [Ninja Saga](https://ayamzbalie.github.io/ayams-repository/ninja-saga-browser-game/) — game RPG ninja bergaya klasik.
 - [Flappy Ayam](https://ayamzbalie.github.io/ayams-repository/flappy-ayam/) — game arcade sederhana.
 - [Ayam Vision](https://ayamzbalie.github.io/ayams-repository/ayam-vision/) — deteksi objek langsung dari kamera perangkat.
+- [PixelForge](https://ayamzbalie.github.io/ayams-repository/pixel-forge/) — studio sprite 2D prosedural ber-seed dengan animasi, editor piksel, dan ekspor sprite sheet.
+- [SignalBrief](https://ayamzbalie.github.io/ayams-repository/signal-brief/) — radar berita yang menyisihkan duplikat dan mengelompokkan topik menjadi briefing.
+- [OptiForge](https://ayamzbalie.github.io/ayams-repository/opti-forge/) — lab optimasi kombinatorial yang membandingkan solver eksak dan heuristik.
 - [SkillSentry](https://ayamzbalie.github.io/ayams-repository/skill-sentry/) — scanner keamanan skill dan instruksi agent dengan skor risiko dan temuan per baris.
 - [SwarmDeck](https://ayamzbalie.github.io/ayams-repository/swarm-deck/) — simulator orkestrasi armada coding agent dengan failover dan pengelolaan kuota.
 - [ReplayForge](https://ayamzbalie.github.io/ayams-repository/replay-forge/) — pencarian dan penyusutan trace bug konkurensi yang deterministik.

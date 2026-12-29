@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelForge — Studio Sprite 2D Prosedural</title>
+<meta name="description" content="Buat karakter piksel ber-seed dari enam arketipe dan delapan palet, animasikan, mainkan di panggung diorama, sunting per piksel, lalu ekspor sprite sheet PNG dan atlas JSON.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/paper.css">
+<link rel="stylesheet" href="css/stage.css">
+<link rel="stylesheet" href="css/trays.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="4" width="12" height="12" fill="#d9481f"/><rect x="20" y="4" width="12" height="12" fill="#2b2118"/><rect x="36" y="4" width="8" height="8" fill="#e8b93e"/><rect x="4" y="20" width="12" height="12" fill="#177e70"/><rect x="20" y="20" width="12" height="12" fill="#f6ecd9" stroke="#2b2118" stroke-width="3"/><rect x="36" y="20" width="8" height="12" fill="#2b2118"/><rect x="12" y="36" width="12" height="8" fill="#2b2118"/><rect x="28" y="36" width="12" height="8" fill="#d9481f"/></svg>
+    <div>
+      <h1>PixelForge</h1>
+      <p class="tagline">Studio sprite 2D prosedural. Satu seed, satu karakter: animasikan, mainkan, ekspor.</p>
+    </div>
+  </div>
+  <div class="masthead-side">
+    <span class="seed-chip">seed <strong id="seed-display">—</strong></span>
+    <button id="btn-share" class="btn btn-ghost" type="button">Salin tautan karakter</button>
+  </div>
+</header>
+
+<main>
+  <section class="stage-wrap" aria-label="Panggung pratinjau">
+    <div class="stage-frame">
+      <canvas id="stage" width="960" height="420"></canvas>
+      <div class="hud">
+        <span class="hud-item" id="hud-stars">Bintang 0/10</span>
+        <span class="hud-item" id="hud-name">Ksatria</span>
+      </div>
+      <div class="touch-controls" aria-label="Kontrol sentuh">
+        <button id="touch-left" type="button" aria-label="Jalan ke kiri">◀</button>
+        <button id="touch-right" type="button" aria-label="Jalan ke kanan">▶</button>
+        <span class="touch-spacer"></span>
+        <button id="touch-attack" type="button" aria-label="Serang">Serang</button>
+        <button id="touch-jump" type="button" aria-label="Lompat">Lompat</button>
+      </div>
+    </div>
+    <div class="stage-bar">
+      <p class="stage-help">Mainkan: <kbd>←</kbd><kbd>→</kbd> jalan, <kbd>↑</kbd> atau <kbd>Spasi</kbd> lompat, <kbd>X</kbd> serang. Kumpulkan 10 bintang.</p>
+      <label class="biome-picker">Latar
+        <select id="biome-select">
+          <option value="padang">Padang rumput</option>
+          <option value="dungeon">Dungeon</option>
+          <option value="pantai">Pantai senja</option>
+          <option value="salju">Salju</option>
+        </select>
+      </label>
+    </div>
+  </section>
+
+  <section class="filmstrip" aria-label="Strip frame animasi">
+    <div class="film-head">
+      <h2>Strip frame</h2>
+      <div class="film-controls">
+        <button id="btn-play" class="btn btn-small" type="button">Jeda</button>
+        <label>Kecepatan <input id="fps" type="range" min="2" max="16" step="1" value="8"> <span id="fps-value">8 fps</span></label>
+      </div>
+    </div>
+    <div class="film-rows" id="film-rows"></div>
+  </section>
+
+  <section class="workbench" aria-label="Meja kerja">
+    <div class="tray">
+      <h2>Karakter</h2>
+      <div class="archetype-grid" id="archetype-grid"></div>
+    </div>
+
+    <div class="tray">
+      <h2>Palet warna</h2>
+      <div class="palette-list" id="palette-list"></div>
+    </div>
+
+    <div class="tray">
+      <h2>Seed dan ukuran</h2>
+      <label class="field">Seed (angka atau kata)
+        <span class="seed-row">
+          <input id="seed-input" type="text" inputmode="text" autocomplete="off">
+          <button id="btn-dice" class="btn" type="button">Acak</button>
+        </span>
+      </label>
+      <div class="field">Ukuran sprite
+        <div class="segmented" id="size-segmented" role="group" aria-label="Ukuran sprite">
+          <button type="button" data-size="16">16</button>
+          <button type="button" data-size="24">24</button>
+          <button type="button" data-size="32">32</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="opt-accessory"> Aksesori kepala</label>
+      <label class="check"><input type="checkbox" id="opt-pattern"> Pola badan</label>
+      <label class="check"><input type="checkbox" id="opt-outline"> Garis luar</label>
+      <p class="tray-note" id="forge-note"></p>
+    </div>
+
+    <div class="tray tray-editor">
+      <h2>Editor piksel</h2>
+      <div class="editor-layout">
+        <canvas id="editor" width="384" height="384" aria-label="Kanvas editor piksel"></canvas>
+        <div class="editor-tools">
+          <div class="role-grid" id="role-grid" aria-label="Pilihan warna peran"></div>
+          <div class="tool-row">
+            <button id="tool-paint" class="btn btn-small is-active" type="button">Kuas</button>
+            <button id="tool-erase" class="btn btn-small" type="button">Hapus</button>
+            <button id="tool-mirror" class="btn btn-small" aria-pressed="false" type="button">Cermin</button>
+          </div>
+          <div class="tool-row">
+            <button id="tool-undo" class="btn btn-small" type="button">Urungkan</button>
+            <button id="tool-redo" class="btn btn-small" type="button">Ulangi</button>
+            <button id="tool-reset" class="btn btn-small" type="button">Reset edit</button>
+          </div>
+          <p class="tray-note">Klik atau seret di kanvas. Edit menimpa hasil generator dan ikut ke animasi serta ekspor.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tray">
+      <h2>Variasi seed</h2>
+      <div class="variation-grid" id="variation-grid"></div>
+      <div class="tool-row">
+        <button id="btn-variations" class="btn btn-small" type="button">Variasi lain</button>
+        <button id="btn-favorite" class="btn btn-small" type="button">Simpan favorit</button>
+      </div>
+      <ul class="favorite-list" id="favorite-list"></ul>
+    </div>
+
+    <div class="tray">
+      <h2>Ekspor</h2>
+      <label class="field">Skala PNG
+        <select id="export-scale">
+          <option value="1">1x</option>
+          <option value="2">2x</option>
+          <option value="4" selected>4x</option>
+          <option value="8">8x</option>
+        </select>
+      </label>
+      <div class="export-buttons">
+        <button id="exp-sheet" class="btn btn-primary" type="button">Sprite sheet PNG</button>
+        <button id="exp-frame" class="btn" type="button">Frame dasar PNG</button>
+        <button id="exp-atlas" class="btn" type="button">Atlas JSON</button>
+        <button id="exp-gpl" class="btn" type="button">Palet .gpl</button>
+        <button id="exp-hex" class="btn" type="button">Salin hex palet</button>
+      </div>
+      <p class="tray-note" id="export-note">Sheet berisi 4 baris animasi: diam, jalan, serang, terluka.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>PixelForge menggambar karakter dari seed di perambanmu sendiri; tidak ada gambar yang dikirim ke server. Atlas JSON mengikuti bentuk umum engine 2D, palet .gpl dibaca GIMP dan Aseprite.</p>
+</footer>
+
+<script type="module" src="dist/main.js"></script>
+</body>
+</html>

@@ -79,8 +79,9 @@ select, input[type="text"] {
   .stage-frame { border-width: 6px; }
   .touch-controls {
     display: flex; gap: 8px; align-items: center;
-    position: absolute; left: 8px; right: 8px; bottom: 8px; line-height: 1.2;
+    position: static; margin-top: 10px; line-height: 1.2;
   }
+  .film-row { flex-direction: column; align-items: flex-start; gap: 6px; }
   .touch-spacer { flex: 1; }
   .touch-controls button {
     font: inherit; font-weight: 700; font-size: 14px;

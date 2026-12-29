@@ -1,0 +1,92 @@
+/* Panggung diorama berbingkai kayu dan strip film frame. */
+.stage-wrap { margin-bottom: 26px; }
+
+.stage-frame {
+  position: relative;
+  border: 10px solid var(--wood);
+  outline: 3px solid var(--wood-dark);
+  box-shadow: 8px 8px 0 rgba(43, 33, 24, 0.35);
+  background: #bfe3ee;
+  line-height: 0;
+}
+
+#stage { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+
+.hud {
+  position: absolute; top: 10px; left: 10px; right: 10px;
+  display: flex; justify-content: space-between; pointer-events: none;
+  line-height: 1.2;
+}
+
+.hud-item {
+  font-family: ui-monospace, monospace; font-size: 13px; font-weight: 700;
+  background: rgba(246, 236, 217, 0.92); border: 2px solid var(--ink);
+  padding: 4px 9px; border-radius: 3px;
+}
+
+.touch-controls { display: none; }
+
+.stage-bar {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; flex-wrap: wrap; margin-top: 12px;
+}
+
+.stage-help { margin: 0; color: var(--ink-soft); font-size: 14px; }
+
+.biome-picker { font-size: 14px; font-weight: 600; display: flex; gap: 8px; align-items: center; }
+
+select, input[type="text"] {
+  font: inherit; font-size: 14px; color: var(--ink);
+  background: #fffaf0; border: 2px solid var(--ink); border-radius: 3px;
+  padding: 7px 9px;
+}
+
+.filmstrip {
+  border: 2px solid var(--ink); background: var(--paper-deep);
+  box-shadow: 5px 5px 0 rgba(43, 33, 24, 0.3);
+  padding: 16px 18px; margin-bottom: 26px;
+}
+
+.film-head {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 14px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.film-head h2 { margin: 0; }
+.film-controls { display: flex; gap: 16px; align-items: center; font-size: 14px; flex-wrap: wrap; }
+.film-controls input[type="range"] { accent-color: var(--vermilion); vertical-align: middle; }
+
+.film-rows { display: grid; gap: 10px; }
+
+.film-row { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.film-label {
+  font-family: ui-monospace, monospace; font-size: 12px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.08em; width: 64px; flex: none;
+}
+
+.film-cells { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+
+.film-cell {
+  flex: none; border: 2px solid var(--ink); line-height: 0;
+  background:
+    repeating-conic-gradient(var(--checker-a) 0% 25%, var(--checker-b) 0% 50%) 0 0 / 16px 16px;
+}
+.film-cell.is-current { outline: 3px solid var(--vermilion); outline-offset: -3px; }
+.film-cell canvas { display: block; image-rendering: pixelated; }
+
+@media (max-width: 720px) {
+  .stage-frame { border-width: 6px; }
+  .touch-controls {
+    display: flex; gap: 8px; align-items: center;
+    position: absolute; left: 8px; right: 8px; bottom: 8px; line-height: 1.2;
+  }
+  .touch-spacer { flex: 1; }
+  .touch-controls button {
+    font: inherit; font-weight: 700; font-size: 14px;
+    min-width: 52px; min-height: 48px; padding: 8px 12px;
+    color: var(--ink); background: rgba(246, 236, 217, 0.94);
+    border: 2px solid var(--ink); border-radius: 3px;
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .touch-controls button:active { background: var(--vermilion); color: #fff7ea; }
+  .stage-help { display: none; }
+}

@@ -74,6 +74,8 @@ select, input[type="text"] {
 .film-cell canvas { display: block; image-rendering: pixelated; }
 
 @media (max-width: 720px) {
+  .film-cell canvas { width: 54px; height: 54px; }
+  .film-cells { overflow-x: visible; flex-wrap: wrap; }
   .stage-frame { border-width: 6px; }
   .touch-controls {
     display: flex; gap: 8px; align-items: center;
@@ -82,7 +84,7 @@ select, input[type="text"] {
   .touch-spacer { flex: 1; }
   .touch-controls button {
     font: inherit; font-weight: 700; font-size: 14px;
-    min-width: 52px; min-height: 48px; padding: 8px 12px;
+    min-width: 48px; min-height: 44px; padding: 6px 10px;
     color: var(--ink); background: rgba(246, 236, 217, 0.94);
     border: 2px solid var(--ink); border-radius: 3px;
     touch-action: none; user-select: none; -webkit-user-select: none;

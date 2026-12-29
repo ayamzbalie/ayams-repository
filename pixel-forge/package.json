@@ -1,0 +1,1 @@
+{"description":"Studio sprite 2D prosedural: buat karakter piksel ber-seed, animasikan, mainkan di panggung, lalu ekspor sprite sheet dan atlas.","name":"pixel-forge","private":true,"scripts":{"build":"bun build src/main.ts --outdir dist --target browser --minify","test":"bun test tests/","typecheck":"bunx tsc --noEmit -p tsconfig.json"},"type":"module","version":"1.0.0"}

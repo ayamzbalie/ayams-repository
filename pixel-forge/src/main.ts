@@ -215,7 +215,7 @@ let wonAt = 0;
 
 function scatterStars(): void {
   stars = Array.from({ length: 10 }, (_, i) => ({
-    x: 90 + i * 88 + Math.random() * 30,
+    x: 90 + i * 88 + Math.random() * 30 + (i === 4 ? 90 : 0),
     y: GROUND_Y - 70 - Math.random() * 150,
     taken: false,
   }));

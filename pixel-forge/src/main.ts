@@ -7,6 +7,9 @@ import { seedFromText } from "./rng";
 import { GROUND_Y, STAGE_H, STAGE_W, drawBiome, drawStar } from "./scene";
 import { DEFAULT_CONFIG } from "./types";
 import type { AnimId, BiomeId, ForgeConfig, Frame, PixelMap } from "./types";
+import { initEditor } from "./editor";
+import { initExport } from "./exporter";
+import { initVariations } from "./variations";
 
 export interface ForgeState {
   config: ForgeConfig;
@@ -334,5 +337,8 @@ function loop(now: number): void {
   requestAnimationFrame(loop);
 }
 
+editorApi = initEditor(state);
+variationsApi = initVariations(state);
+initExport(state);
 forge();
 requestAnimationFrame(loop);

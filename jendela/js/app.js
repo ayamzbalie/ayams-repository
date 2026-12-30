@@ -280,7 +280,27 @@
     $("editorClose").addEventListener("click", closeEditor);
     $("editorScrim").addEventListener("click", closeEditor);
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && !$("editorSheet").hidden) closeEditor();
+      if (ev.key === "Escape" && !$("editorSheet").hidden) { closeEditor(); return; }
+      const tag = (ev.target && ev.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      const key = ev.key.toLowerCase();
+      if (key === "e") openEditor();
+      else if (key === "o") {
+        const box = $("overlayToggle");
+        box.checked = !box.checked;
+        box.dispatchEvent(new Event("change"));
+      } else if (key === "q") {
+        document.querySelector('[data-panel="query"]').click();
+        $("queryInput").focus();
+        $("queryInput").select();
+      } else if (["1", "2", "3"].includes(key)) {
+        const sample = window.JENDELA_SAMPLES[Number(key) - 1];
+        if (sample) {
+          state.sample = sample; state.html = sample.html; state.custom = false;
+          buildTabs(); renderAll();
+        }
+      }
     });
     $("editorText").addEventListener("input", updateCount);
     $("editorReset").addEventListener("click", () => {

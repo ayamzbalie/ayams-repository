@@ -33,6 +33,9 @@ window.JendelaDrawer = (() => {
       }
       btn.addEventListener("click", () => onSelect(n.id, true));
       el.appendChild(btn);
+      if (n.id === selected) {
+        requestAnimationFrame(() => btn.scrollIntoView({ block: "nearest" }));
+      }
     }
   }
 

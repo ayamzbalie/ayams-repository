@@ -11,8 +11,9 @@
 .ruler-top span{top:1px; transform:translateX(2px)}
 .ruler-top span::before{content:""; position:absolute; left:-2px; bottom:-7px;
   width:1px; height:6px; background:var(--tinta-redup)}
-.ruler-left span{left:1px; transform:rotate(-90deg) translateX(-100%);
-  transform-origin:0 0}
+.ruler-left span{left:2px; transform:translateY(2px)}
+.ruler-left span::after{content:""; position:absolute; right:-6px; top:0;
+  width:5px; height:1px; background:var(--tinta-redup)}
 .stage-row{display:flex; align-items:stretch}
 .stage{
   position:relative; flex:1; min-width:0; overflow:auto;

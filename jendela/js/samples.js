@@ -14,7 +14,7 @@ window.JENDELA_SAMPLES = [
   .menu a { color:#e8c98a; }
   .kartu { background:#faf3e7; border:1px solid #d9c39a; padding:16px; margin:12px; }
   .harga { color:#8a4b12; font-weight:bold; font-size:20px; }
-  .tombol { background:#8a4b12; color:#ffffff; padding:10px; }
+  .tombol { display:inline-block; background:#8a4b12; color:#ffffff; padding:10px; text-decoration:none; }
   .kaki { color:#6b6860; font-size:13px; text-align:center; padding:14px; }
 </style>
 </head>

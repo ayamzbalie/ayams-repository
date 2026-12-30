@@ -60,6 +60,7 @@
 .export-bar>span:first-child{font-weight:600}
 .export-note{color:var(--tinta-redup); font-size:13.5px}
 
+.editor-sheet[hidden],.scrim[hidden]{display:none}
 .scrim{position:fixed; inset:0; background:rgba(26,26,24,.42); z-index:40}
 .editor-sheet{
   position:fixed; top:0; right:0; bottom:0; z-index:41;

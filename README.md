@@ -76,6 +76,7 @@ Stack tiap proyek disesuaikan dengan topiknya, antara lain:
 | Ninja Saga | JavaScript, Canvas |
 | Flappy Ayam | JavaScript, Canvas |
 | Ayam Vision | TensorFlow.js, COCO-SSD |
+| Jendela | C, WebAssembly |
 | SkillSentry | Rust, WebAssembly |
 | SwarmDeck | Go, WebAssembly |
 | ReplayForge | C, WebAssembly |
@@ -84,7 +85,7 @@ Stack tiap proyek disesuaikan dengan topiknya, antara lain:
 | ContextSieve | Vue 3 |
 | ContractLab, TokenScope | JavaScript |
 
-Semua hasil akhirnya disajikan sebagai situs statis lewat GitHub Pages. Proyek dengan inti WebAssembly (SkillSentry, SwarmDeck, ReplayForge) memuat berkas `.wasm` yang dikompilasi dari bahasa aslinya, jadi logika intinya tetap ditulis dalam Rust, Go, atau C, bukan JavaScript.
+Semua hasil akhirnya disajikan sebagai situs statis lewat GitHub Pages. Proyek dengan inti WebAssembly (Jendela, SkillSentry, SwarmDeck, ReplayForge) memuat berkas `.wasm` yang dikompilasi dari bahasa aslinya, jadi logika intinya tetap ditulis dalam C, Rust, atau Go, bukan JavaScript.
 
 ## FAQ dan pemecahan masalah
 

@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jendela — mesin browser mini di perambanmu</title>
 <meta name="description" content="Tulis HTML, lalu lihat bagaimana mesin browser mini membacanya: DOM, gaya, kotak layout, tautan, dan query selector. Inti C berjalan lokal lewat WebAssembly.">
+<meta name="theme-color" content="#e8e6df">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='22' fill='white' stroke='%231a1a18' stroke-width='2'/%3E%3Cpath d='M3 11h26' stroke='%231a1a18' stroke-width='2'/%3E%3Cpath d='M8 22l5-6 4 4 3-3 4 5' fill='none' stroke='%231d4ed8' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/stage.css">
 <link rel="stylesheet" href="css/drawer.css">
@@ -49,7 +51,7 @@
     <div class="stage-row">
       <div class="ruler ruler-left" aria-hidden="true"><div id="rulerLeftTicks"></div></div>
       <div id="stage" class="stage">
-        <canvas id="paint" width="880" height="480"></canvas>
+        <canvas id="paint" width="880" height="480" role="img" aria-label="Hasil render halaman oleh mesin Jendela. Isi teksnya tersedia di tab Teks dan tautan."></canvas>
         <div id="crosshairX" class="crosshair crosshair-x" aria-hidden="true"></div>
         <div id="crosshairY" class="crosshair crosshair-y" aria-hidden="true"></div>
         <div id="coordTag" class="coord-tag" aria-hidden="true"></div>
@@ -138,7 +140,7 @@
 </main>
 
 <div id="editorScrim" class="scrim" hidden></div>
-<aside id="editorSheet" class="editor-sheet" aria-label="Editor HTML" hidden>
+<aside id="editorSheet" class="editor-sheet" role="dialog" aria-modal="true" aria-label="Editor HTML" hidden>
   <div class="editor-head">
     <h2>Sunting HTML</h2>
     <button id="editorClose" class="btn" type="button">Tutup</button>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+<title>Pendaftaran Kelas Memasak</title>
+<style>
+  .bungkus { padding:18px; }
+  .baris { margin:10px; }
+  th { background:#1a1a18; color:#ffffff; }
+  td { border:1px solid #d4d0c4; }
+  .kirim { background:#1d4ed8; color:#ffffff; padding:10px; }
+</style>
+</head>
+<body>
+<main class="bungkus">
+  <h1>Kelas Memasak Akhir Pekan</h1>
+  <p>Empat pertemuan, dua belas peserta per kelas. Bahan disediakan.</p>
+  <table>
+    <tr><th>Hari</th><th>Materi</th><th>Sisa kursi</th></tr>
+    <tr><td>Sabtu</td><td>Dasar pisau dan kaldu</td><td>3</td></tr>
+    <tr><td>Minggu</td><td>Roti dan fermentasi</td><td>7</td></tr>
+  </table>
+  <form action="/daftar" method="post">
+    <p class="baris"><label for="nama">Nama lengkap</label><br>
+      <input id="nama" type="text" width="280"></p>
+    <p class="baris"><label for="sure">Surel</label><br>
+      <input id="sure" type="email" width="280"></p>
+    <p class="baris"><label for="kelas">Pilih kelas</label><br>
+      <select id="kelas" width="280"><option>Sabtu</option><option>Minggu</option></select></p>
+    <p class="baris"><input type="checkbox" id="setuju">
+      <label for="setuju">Saya bersedia dihubungi lewat surel</label></p>
+    <p><button class="kirim" type="submit">Kirim pendaftaran</button></p>
+  </form>
+</main>
+</body>
+</html>

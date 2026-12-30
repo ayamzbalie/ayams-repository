@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+<title>Kenapa Halaman Web Terasa Berat</title>
+<style>
+  article { padding:18px; }
+  .ringkas { font-size:19px; color:#3d3a33; }
+  blockquote { background:#eef2e4; padding:14px; }
+  .meta { color:#6b6860; font-size:13px; }
+  code { background:#f0eee6; }
+</style>
+</head>
+<body>
+<article>
+  <p class="meta">Teknologi · 6 menit baca · 30 Desember 2026</p>
+  <h1>Kenapa Halaman Web Terasa Berat</h1>
+  <p class="ringkas">Satu halaman rata-rata kini membawa lebih dari dua
+  megabita JavaScript. Sebagian besar tidak pernah dijalankan.</p>
+  <h2>Yang sebenarnya terjadi</h2>
+  <p>Peramban mengunduh, mem-parse, lalu menjalankan skrip sebelum halaman
+  bisa disentuh. Di ponsel kelas menengah, tahap parse saja bisa memakan
+  ratusan milidetik untuk bundel yang besar.</p>
+  <blockquote>
+    <p>Performa bukan fitur tambahan. Ia adalah fitur pertama yang
+    dirasakan, bahkan sebelum isi halaman terbaca.</p>
+  </blockquote>
+  <h2>Tiga perbaikan yang murah</h2>
+  <ol>
+    <li>Kirim HTML yang sudah berisi, bukan cangkang kosong.</li>
+    <li>Tunda skrip yang tidak dibutuhkan untuk layar pertama.</li>
+    <li>Kompres gambar dan sebutkan ukurannya dengan <code>width</code>
+    dan <code>height</code> supaya layout tidak melompat.</li>
+  </ol>
+  <p>Bacaan lanjut: <a href="https://example.com/kinerja">panduan kinerja web</a>
+  dan <a href="https://example.com/anggaran">anggaran performa tim</a>.</p>
+  <img src="grafik.png" width="520" height="220">
+</article>
+</body>
+</html>

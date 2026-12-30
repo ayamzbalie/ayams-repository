@@ -1,0 +1,22 @@
+/* Ponsel dulu: panggung tetap terbaca, laci menumpuk vertikal. */
+@media (max-width:760px){
+  .topbar{padding-top:16px}
+  .brand h1{font-size:28px}
+  .brand p{font-size:14.5px}
+  .top-actions{width:100%; justify-content:space-between}
+  .viewport-ctl input[type=range]{width:110px}
+  .page-status{margin-left:0; text-align:left; width:100%}
+  .text-cols{grid-template-columns:1fr; gap:20px}
+  .drawer-tabs button{flex:1 1 auto; padding:11px 8px; font-size:13.5px}
+  .stage-wrap{padding:8px 8px 0}
+  .ruler-left{display:none}
+  .ruler-top{margin-left:0}
+  .editor-sheet{width:100vw}
+  .query-form input{min-width:0}
+}
+@media (max-width:430px){
+  .tabs button{padding:7px 11px 8px; font-size:13px}
+  .viewport-ctl span{display:none}
+  .btn{padding:8px 11px}
+  .dom-tree{font-size:12px}
+}

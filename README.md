@@ -25,7 +25,7 @@ Pengembangan di repo ini mengikuti alur GitHub yang rapi: setiap pekerjaan dimul
 ## Cara menjelajah
 
 - Buka [katalog](https://ayamzbalie.github.io/ayams-repository/) untuk melihat semua proyek, lengkap dengan pencarian dan filter.
-- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `pixel-forge/`, `signal-brief/`, `swarm-deck/`, atau `spec-smith/`.
+- Setiap proyek tinggal di subfoldernya sendiri di repo ini, misalnya `jendela/`, `pixel-forge/`, `signal-brief/`, atau `spec-smith/`.
 - Semua proyek berjalan langsung di browser. Tidak perlu instalasi dan tidak perlu akun.
 
 ## Daftar proyek
@@ -36,6 +36,7 @@ Semua proyek di bawah ini bisa langsung dibuka di browser:
 - [Ninja Saga](https://ayamzbalie.github.io/ayams-repository/ninja-saga-browser-game/) — game RPG ninja bergaya klasik.
 - [Flappy Ayam](https://ayamzbalie.github.io/ayams-repository/flappy-ayam/) — game arcade sederhana.
 - [Ayam Vision](https://ayamzbalie.github.io/ayams-repository/ayam-vision/) — deteksi objek langsung dari kamera perangkat.
+- [Jendela](https://ayamzbalie.github.io/ayams-repository/jendela/) — mesin browser mini: bedah HTML menjadi DOM, gaya, kotak layout, dan query selector.
 - [PixelForge](https://ayamzbalie.github.io/ayams-repository/pixel-forge/) — studio sprite 2D prosedural ber-seed dengan animasi, editor piksel, dan ekspor sprite sheet.
 - [SignalBrief](https://ayamzbalie.github.io/ayams-repository/signal-brief/) — radar berita yang menyisihkan duplikat dan mengelompokkan topik menjadi briefing.
 - [OptiForge](https://ayamzbalie.github.io/ayams-repository/opti-forge/) — lab optimasi kombinatorial yang membandingkan solver eksak dan heuristik.

@@ -40,6 +40,16 @@ static void collect_words(int idx) {
       if (!n->text[i]) break;
       int s = i;
       while (n->text[i] && n->text[i] != ' ') i++;
+      /* kata yang sangat panjang dipecah supaya tetap bisa dibungkus */
+      while (i - s > 26 && n_words < 1023) {
+        Word *part = &words[n_words++];
+        s_copy(part->text, 72, n->text + s, 26);
+        part->node = idx; part->atomic = -1; part->fs = n->fs;
+        part->w = char_w(n) * 26;
+        part->h = line_h(n->fs);
+        s += 26;
+      }
+      if (n_words >= 1024) break;
       Word *w = &words[n_words++];
       s_copy(w->text, 72, n->text + s, i - s);
       w->node = idx; w->atomic = -1; w->fs = n->fs;
@@ -76,6 +86,13 @@ static int layout_inline_run(int *kids, int nk, int x, int y, int avail, int ali
   n_words = 0;
   for (int k = 0; k < nk; k++) collect_words(kids[k]);
   if (n_words == 0) return 0;
+  for (int i = 0; i < n_words; i++) {
+    if (words[i].w > avail) {
+      if (words[i].atomic >= 0 && words[i].w > 0)
+        words[i].h = words[i].h * avail / words[i].w;
+      words[i].w = avail;
+    }
+  }
   int space = 5;
   int cx = 0, cy = 0, lh = 0, line_start = 0, line_no = 0;
   for (int i = 0; i <= n_words; i++) {

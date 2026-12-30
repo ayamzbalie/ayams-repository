@@ -30,6 +30,31 @@
       state.report.viewport, state.report.height);
   }
 
+  const STORE_KEY = "jendela:v1";
+  function persist() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        sampleId: state.sample.id, html: state.html,
+        custom: state.custom, viewport: state.viewport
+      }));
+    } catch { /* penyimpanan penuh atau diblokir: abaikan */ }
+  }
+  function restore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      const sample = window.JENDELA_SAMPLES.find((x) => x.id === saved.sampleId);
+      if (sample) state.sample = sample;
+      if (typeof saved.html === "string" && saved.html) state.html = saved.html;
+      state.custom = Boolean(saved.custom);
+      if (saved.viewport >= 320 && saved.viewport <= 1024) {
+        state.viewport = saved.viewport;
+        state.viewportRestored = true;
+      }
+    } catch { /* data lama rusak: mulai dari contoh */ }
+  }
+
   function renderAll() {
     state.report = window.JendelaEngine.render(state.html, state.viewport);
     state.selected = -1; state.hover = -1; state.matches = null;
@@ -41,6 +66,7 @@
       "Arahkan kursor atau ketuk elemen pada halaman untuk membaca kotaknya.";
     refreshDrawer();
     paint();
+    persist();
   }
 
   function refreshDrawer() {
@@ -152,7 +178,9 @@
   function bindViewport() {
     const range = $("viewportRange"), out = $("viewportOut");
     const stageW = $("stage").clientWidth || 880;
-    state.viewport = Math.max(320, Math.min(880, stageW));
+    if (!state.viewportRestored) {
+      state.viewport = Math.max(320, Math.min(1024, stageW));
+    }
     range.value = state.viewport;
     out.textContent = state.viewport + " px";
     let raf = 0;
@@ -252,7 +280,27 @@
     $("editorClose").addEventListener("click", closeEditor);
     $("editorScrim").addEventListener("click", closeEditor);
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape" && !$("editorSheet").hidden) closeEditor();
+      if (ev.key === "Escape" && !$("editorSheet").hidden) { closeEditor(); return; }
+      const tag = (ev.target && ev.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      const key = ev.key.toLowerCase();
+      if (key === "e") openEditor();
+      else if (key === "o") {
+        const box = $("overlayToggle");
+        box.checked = !box.checked;
+        box.dispatchEvent(new Event("change"));
+      } else if (key === "q") {
+        document.querySelector('[data-panel="query"]').click();
+        $("queryInput").focus();
+        $("queryInput").select();
+      } else if (["1", "2", "3"].includes(key)) {
+        const sample = window.JENDELA_SAMPLES[Number(key) - 1];
+        if (sample) {
+          state.sample = sample; state.html = sample.html; state.custom = false;
+          buildTabs(); renderAll();
+        }
+      }
     });
     $("editorText").addEventListener("input", updateCount);
     $("editorReset").addEventListener("click", () => {
@@ -268,12 +316,70 @@
     });
   }
 
+  function encodeShare(html) {
+    const bytes = new TextEncoder().encode(html);
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function decodeShare(code) {
+    const b64 = code.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  function bindDrop() {
+    const wrap = document.querySelector(".stage-wrap");
+    ["dragenter", "dragover"].forEach((ev) => wrap.addEventListener(ev, (e) => {
+      e.preventDefault();
+      wrap.classList.add("dropping");
+    }));
+    ["dragleave", "drop"].forEach((ev) => wrap.addEventListener(ev, (e) => {
+      e.preventDefault();
+      wrap.classList.remove("dropping");
+    }));
+    wrap.addEventListener("drop", async (e) => {
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file) return;
+      const text = await file.text();
+      if (!text.trim()) return;
+      state.html = text.slice(0, 60000);
+      state.custom = true;
+      buildTabs();
+      renderAll();
+      $("inspectorText").textContent =
+        "Berkas " + file.name + " dimuat (" + text.length.toLocaleString("id-ID") + " karakter).";
+    });
+  }
+
+  function bindShare() {
+    $("shareBtn").addEventListener("click", async () => {
+      const url = location.origin + location.pathname + "#h=" + encodeShare(state.html);
+      try {
+        await navigator.clipboard.writeText(url);
+        $("exportNote").textContent = "Tautan berbagi tersalin (" + url.length + " karakter).";
+      } catch {
+        $("exportNote").textContent = "Gagal menyalin; tautan ada di bilah alamat.";
+        history.replaceState(null, "", url);
+      }
+    });
+  }
+
   async function init() {
+    restore();
+    if (location.hash.startsWith("#h=")) {
+      try {
+        state.html = decodeShare(location.hash.slice(3));
+        state.custom = true;
+      } catch { /* tautan rusak: pakai tersimpan */ }
+    }
     buildTabs();
     bindStage();
     bindDrawer();
     bindQuery();
     bindEditor();
+    bindShare();
+    bindDrop();
     try {
       await window.JendelaEngine.load();
     } catch (err) {

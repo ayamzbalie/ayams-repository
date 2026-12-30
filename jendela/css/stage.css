@@ -35,3 +35,5 @@
 #inspectorText{font-family:var(--mono); font-size:13px; min-width:0; overflow-wrap:anywhere}
 .overlay-toggle{display:inline-flex; gap:8px; align-items:center; font-size:14px; cursor:pointer}
 .overlay-toggle input{accent-color:var(--biru); width:17px; height:17px}
+
+.stage-wrap.dropping{outline:3px dashed var(--biru); outline-offset:-8px}

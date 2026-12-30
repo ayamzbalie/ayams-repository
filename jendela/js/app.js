@@ -296,13 +296,45 @@
     });
   }
 
+  function encodeShare(html) {
+    const bytes = new TextEncoder().encode(html);
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function decodeShare(code) {
+    const b64 = code.replace(/-/g, "+").replace(/_/g, "/");
+    const bin = atob(b64);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  function bindShare() {
+    $("shareBtn").addEventListener("click", async () => {
+      const url = location.origin + location.pathname + "#h=" + encodeShare(state.html);
+      try {
+        await navigator.clipboard.writeText(url);
+        $("exportNote").textContent = "Tautan berbagi tersalin (" + url.length + " karakter).";
+      } catch {
+        $("exportNote").textContent = "Gagal menyalin; tautan ada di bilah alamat.";
+        history.replaceState(null, "", url);
+      }
+    });
+  }
+
   async function init() {
     restore();
+    if (location.hash.startsWith("#h=")) {
+      try {
+        state.html = decodeShare(location.hash.slice(3));
+        state.custom = true;
+      } catch { /* tautan rusak: pakai tersimpan */ }
+    }
     buildTabs();
     bindStage();
     bindDrawer();
     bindQuery();
     bindEditor();
+    bindShare();
     try {
       await window.JendelaEngine.load();
     } catch (err) {

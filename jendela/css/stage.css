@@ -18,7 +18,7 @@
   position:relative; flex:1; min-width:0; overflow:auto;
   background:#fdfdfb; max-height:72vh;
 }
-.stage canvas{display:block; margin:0 auto; background:#fff}
+.stage canvas{display:block; background:#fff}
 .crosshair{position:absolute; pointer-events:none; background:rgba(29,78,216,.45); display:none}
 .crosshair-x{top:0; bottom:0; width:1px}
 .crosshair-y{left:0; right:0; height:1px}

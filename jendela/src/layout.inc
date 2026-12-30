@@ -164,11 +164,13 @@ static int layout_inline_run(int *kids, int nk, int x, int y, int avail, int ali
     }
   }
   /* deferred atomic contents, after the words buffer is no longer read */
-  for (int i = 0; i < n_words; i++) {
-    if (words[i].atomic < 0) continue;
-    Node *a = &nodes[words[i].atomic];
+  int atomics[64]; int n_atomic = 0;
+  for (int i = 0; i < n_words && n_atomic < 64; i++)
+    if (words[i].atomic >= 0) atomics[n_atomic++] = words[i].atomic;
+  for (int i = 0; i < n_atomic; i++) {
+    Node *a = &nodes[atomics[i]];
     if (s_eq(a->tag, "img") || s_eq(a->tag, "input")) continue;
-    int inner = layout_node(words[i].atomic, a->x + a->pad, a->y + a->pad,
+    int inner = layout_node(atomics[i], a->x + a->pad, a->y + a->pad,
                             a->w - a->pad * 2);
     if (a->height_px < 0 && inner + a->pad * 2 > a->h) a->h = inner + a->pad * 2;
   }

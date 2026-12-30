@@ -85,3 +85,18 @@ static void j_str(const char *s) {
   j_ch('"');
 }
 static void j_key(const char *k) { j_str(k); j_ch(':'); }
+
+/* The compiler emits calls to these even with -nostdlib. */
+__attribute__((used)) unsigned long strlen(const char *s) {
+  unsigned long n = 0; while (s[n]) n++; return n;
+}
+__attribute__((used)) void *memcpy(void *dst, const void *src, unsigned long n) {
+  char *d = dst; const char *s = src;
+  for (unsigned long i = 0; i < n; i++) d[i] = s[i];
+  return dst;
+}
+__attribute__((used)) void *memset(void *dst, int v, unsigned long n) {
+  char *d = dst;
+  for (unsigned long i = 0; i < n; i++) d[i] = (char)v;
+  return dst;
+}

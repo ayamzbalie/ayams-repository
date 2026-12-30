@@ -30,6 +30,31 @@
       state.report.viewport, state.report.height);
   }
 
+  const STORE_KEY = "jendela:v1";
+  function persist() {
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        sampleId: state.sample.id, html: state.html,
+        custom: state.custom, viewport: state.viewport
+      }));
+    } catch { /* penyimpanan penuh atau diblokir: abaikan */ }
+  }
+  function restore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      const sample = window.JENDELA_SAMPLES.find((x) => x.id === saved.sampleId);
+      if (sample) state.sample = sample;
+      if (typeof saved.html === "string" && saved.html) state.html = saved.html;
+      state.custom = Boolean(saved.custom);
+      if (saved.viewport >= 320 && saved.viewport <= 1024) {
+        state.viewport = saved.viewport;
+        state.viewportRestored = true;
+      }
+    } catch { /* data lama rusak: mulai dari contoh */ }
+  }
+
   function renderAll() {
     state.report = window.JendelaEngine.render(state.html, state.viewport);
     state.selected = -1; state.hover = -1; state.matches = null;
@@ -41,6 +66,7 @@
       "Arahkan kursor atau ketuk elemen pada halaman untuk membaca kotaknya.";
     refreshDrawer();
     paint();
+    persist();
   }
 
   function refreshDrawer() {
@@ -152,7 +178,9 @@
   function bindViewport() {
     const range = $("viewportRange"), out = $("viewportOut");
     const stageW = $("stage").clientWidth || 880;
-    state.viewport = Math.max(320, Math.min(880, stageW));
+    if (!state.viewportRestored) {
+      state.viewport = Math.max(320, Math.min(1024, stageW));
+    }
     range.value = state.viewport;
     out.textContent = state.viewport + " px";
     let raf = 0;
@@ -269,6 +297,7 @@
   }
 
   async function init() {
+    restore();
     buildTabs();
     bindStage();
     bindDrawer();

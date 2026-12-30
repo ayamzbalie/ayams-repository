@@ -1,0 +1,83 @@
+/* Laci pemeriksaan di bawah panggung + lembar editor. */
+.drawer{margin-top:22px; border:1px solid var(--tinta); background:var(--lembar);
+  box-shadow:5px 5px 0 rgba(26,26,24,.16)}
+.drawer-tabs{display:flex; flex-wrap:wrap; border-bottom:1px solid var(--tinta)}
+.drawer-tabs button{
+  border:none; border-right:1px solid var(--meja-garis); background:#efede5;
+  padding:11px 18px; font-weight:600; font-size:14.5px; color:var(--tinta-redup);
+}
+.drawer-tabs button[aria-selected="true"]{
+  background:var(--lembar); color:var(--tinta);
+  box-shadow:inset 0 -3px 0 var(--biru);
+}
+.drawer-panel{padding:16px clamp(14px,3vw,26px) 22px}
+.drawer-panel h2{font-size:17px; margin-bottom:10px}
+.panel-note{margin:0 0 14px; color:var(--tinta-redup); max-width:78ch}
+
+.dom-tree{font-family:var(--mono); font-size:13px; line-height:1.75; overflow-x:auto}
+.dom-node{display:block; width:100%; text-align:left; border:none; background:none;
+  padding:1px 8px; white-space:nowrap; color:var(--tinta); border-radius:3px}
+.dom-node:hover{background:#efede5}
+.dom-node.selected{background:#dbe7fd}
+.dom-node .tag{color:var(--biru); font-weight:700}
+.dom-node .attr{color:#8a5a12}
+.dom-node .txt{color:var(--tinta-redup)}
+.dom-node .dims{color:var(--tinta-redup); font-size:11.5px; margin-left:10px}
+.dom-node.hidden-node{opacity:.42}
+
+.table-scroll{overflow-x:auto}
+.box-table{border-collapse:collapse; width:100%; font-family:var(--mono); font-size:13px}
+.box-table th,.box-table td{border-bottom:1px solid var(--meja-garis);
+  padding:6px 10px; text-align:right; white-space:nowrap}
+.box-table th:first-child,.box-table td:first-child{text-align:left}
+.box-table tbody tr{cursor:pointer}
+.box-table tbody tr:hover{background:#efede5}
+.box-table tbody tr.selected{background:#dbe7fd}
+
+.text-cols{display:grid; grid-template-columns:1fr 1fr; gap:28px}
+.readable{border:1px solid var(--meja-garis); padding:14px 16px; margin-bottom:12px;
+  max-height:340px; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere}
+.link-list,.warning-list{margin:0; padding:0; list-style:none}
+.link-list li{padding:7px 0; border-bottom:1px solid var(--meja-garis); overflow-wrap:anywhere}
+.link-list .kind{font-family:var(--mono); font-size:11px; text-transform:uppercase;
+  letter-spacing:.06em; color:var(--tinta-redup); margin-right:8px}
+.warning-list li{background:var(--peringatan-bg); color:var(--peringatan);
+  border-left:3px solid var(--peringatan); padding:9px 12px; margin-bottom:8px}
+.warning-list li.ok{background:#eef4e6; color:#3f6212; border-left-color:#65a30d}
+
+.query-form{display:flex; gap:10px; flex-wrap:wrap}
+.query-form input{
+  flex:1; min-width:200px; font-family:var(--mono); font-size:15px;
+  border:1px solid var(--tinta); border-radius:4px; padding:9px 12px; background:#fff;
+}
+.query-presets{display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 4px}
+.query-presets button{font-family:var(--mono); font-size:12.5px; border:1px solid var(--meja-garis);
+  background:#efede5; border-radius:999px; padding:5px 12px}
+.query-presets button:hover{border-color:var(--tinta)}
+.query-result{font-family:var(--mono); font-size:13.5px; margin:12px 0 0; overflow-wrap:anywhere}
+
+.export-bar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:20px}
+.export-bar>span:first-child{font-weight:600}
+.export-note{color:var(--tinta-redup); font-size:13.5px}
+
+.scrim{position:fixed; inset:0; background:rgba(26,26,24,.42); z-index:40}
+.editor-sheet{
+  position:fixed; top:0; right:0; bottom:0; z-index:41;
+  width:min(560px,100vw); background:var(--lembar);
+  border-left:1px solid var(--tinta); box-shadow:-6px 0 0 rgba(26,26,24,.16);
+  display:flex; flex-direction:column; padding:18px;
+}
+.editor-head{display:flex; justify-content:space-between; align-items:center}
+.editor-head h2{font-size:20px}
+.editor-note{color:var(--tinta-redup); font-size:14px}
+.editor-sheet textarea{
+  flex:1; width:100%; resize:none; font-family:var(--mono); font-size:13px;
+  line-height:1.55; border:1px solid var(--tinta); border-radius:4px;
+  padding:12px; background:#fdfdfb; color:var(--tinta);
+}
+.editor-foot{display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding-top:14px}
+.editor-count{font-family:var(--mono); font-size:12px; color:var(--tinta-redup); margin-right:auto}
+@media (prefers-reduced-motion:no-preference){
+  .editor-sheet{animation:geser .18s ease-out}
+  @keyframes geser{from{transform:translateX(24px); opacity:.4} to{transform:none; opacity:1}}
+}

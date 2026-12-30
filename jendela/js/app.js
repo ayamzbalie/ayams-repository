@@ -308,6 +308,30 @@
     const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
     return new TextDecoder().decode(bytes);
   }
+  function bindDrop() {
+    const wrap = document.querySelector(".stage-wrap");
+    ["dragenter", "dragover"].forEach((ev) => wrap.addEventListener(ev, (e) => {
+      e.preventDefault();
+      wrap.classList.add("dropping");
+    }));
+    ["dragleave", "drop"].forEach((ev) => wrap.addEventListener(ev, (e) => {
+      e.preventDefault();
+      wrap.classList.remove("dropping");
+    }));
+    wrap.addEventListener("drop", async (e) => {
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file) return;
+      const text = await file.text();
+      if (!text.trim()) return;
+      state.html = text.slice(0, 60000);
+      state.custom = true;
+      buildTabs();
+      renderAll();
+      $("inspectorText").textContent =
+        "Berkas " + file.name + " dimuat (" + text.length.toLocaleString("id-ID") + " karakter).";
+    });
+  }
+
   function bindShare() {
     $("shareBtn").addEventListener("click", async () => {
       const url = location.origin + location.pathname + "#h=" + encodeShare(state.html);
@@ -335,6 +359,7 @@
     bindQuery();
     bindEditor();
     bindShare();
+    bindDrop();
     try {
       await window.JendelaEngine.load();
     } catch (err) {

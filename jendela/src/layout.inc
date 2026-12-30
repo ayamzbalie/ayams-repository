@@ -1,7 +1,7 @@
 
 /* ---- Layout: block stacking + inline line breaking ---- */
 static int char_w(const Node *n) {
-  int w = n->mono ? (n->fs * 60) / 100 : (n->fs * 50) / 100;
+  int w = n->mono ? (n->fs * 60) / 100 : (n->fs * 545) / 1000;
   if (n->bold) w = (w * 106) / 100;
   return w < 4 ? 4 : w;
 }
@@ -93,7 +93,7 @@ static int layout_inline_run(int *kids, int nk, int x, int y, int avail, int ali
       words[i].w = avail;
     }
   }
-  int space = 5;
+  int space = 6;
   int cx = 0, cy = 0, lh = 0, line_start = 0, line_no = 0;
   for (int i = 0; i <= n_words; i++) {
     int brk = (i == n_words) || words[i].node == -2;

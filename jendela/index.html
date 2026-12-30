@@ -49,7 +49,7 @@
     <div class="stage-row">
       <div class="ruler ruler-left" aria-hidden="true"><div id="rulerLeftTicks"></div></div>
       <div id="stage" class="stage">
-        <canvas id="paint" width="880" height="480"></canvas>
+        <canvas id="paint" width="880" height="480" role="img" aria-label="Hasil render halaman oleh mesin Jendela. Isi teksnya tersedia di tab Teks dan tautan."></canvas>
         <div id="crosshairX" class="crosshair crosshair-x" aria-hidden="true"></div>
         <div id="crosshairY" class="crosshair crosshair-y" aria-hidden="true"></div>
         <div id="coordTag" class="coord-tag" aria-hidden="true"></div>
@@ -138,7 +138,7 @@
 </main>
 
 <div id="editorScrim" class="scrim" hidden></div>
-<aside id="editorSheet" class="editor-sheet" aria-label="Editor HTML" hidden>
+<aside id="editorSheet" class="editor-sheet" role="dialog" aria-modal="true" aria-label="Editor HTML" hidden>
   <div class="editor-head">
     <h2>Sunting HTML</h2>
     <button id="editorClose" class="btn" type="button">Tutup</button>

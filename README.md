@@ -60,8 +60,8 @@ python3 -m http.server 8000
 Lalu buka `http://localhost:8000/` di browser.
 
 Cara ini wajib dipakai untuk proyek yang menggunakan WebAssembly atau
-Pyodide (misalnya OptiForge, SkillSentry, SwarmDeck, ReplayForge, dan
-HarnessLab). Bila berkas HTML-nya dibuka langsung sebagai `file://`,
+Pyodide (misalnya Jendela, PixelForge, SignalBrief, OptiForge,
+SkillSentry, SwarmDeck, ReplayForge, dan HarnessLab). Bila berkas HTML-nya dibuka langsung sebagai `file://`,
 browser memblokir pemuatan modul `.wasm` dan berkas pendukungnya karena
 kebijakan origin, sehingga halaman tampil tetapi mesinnya tidak jalan.
 Menyajikan lewat HTTP lokal menghindari blokir itu tanpa perlu deploy.

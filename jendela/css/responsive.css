@@ -3,7 +3,9 @@
   .topbar{padding-top:16px}
   .brand h1{font-size:28px}
   .brand p{font-size:14.5px}
-  .top-actions{width:100%; justify-content:space-between}
+  .top-actions{width:100%; justify-content:space-between; align-items:center}
+  .viewport-ctl{flex:1; min-width:0}
+  .viewport-ctl input[type=range]{flex:1; min-width:60px}
   .viewport-ctl input[type=range]{width:110px}
   .page-status{margin-left:0; text-align:left; width:100%}
   .text-cols{grid-template-columns:1fr; gap:20px}

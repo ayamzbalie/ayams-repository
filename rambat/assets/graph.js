@@ -100,7 +100,7 @@
         g.appendChild(name);
         var fns = el("text", { x: p.x + 44, y: p.y + 47, "class": "station-fns" });
         var label = (m.functions || []).join(" · ");
-        fns.textContent = label.length > 22 ? label.slice(0, 21) + "…" : label;
+        fns.textContent = label.length > 15 ? label.slice(0, 14) + "…" : label;
         g.appendChild(fns);
         svg.appendChild(g);
       });

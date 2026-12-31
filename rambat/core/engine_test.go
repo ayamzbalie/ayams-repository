@@ -56,3 +56,33 @@ func TestSignatureEditPropagatesTransitively(t *testing.T) {
 	}
 }
 
+func TestTypeMismatchIsReported(t *testing.T) {
+	e := NewEngine()
+	r := e.Check([]ModuleInput{
+		{Name: "a", Source: "fn sapa(nama: text) -> text { return nama }"},
+		{Name: "b", Source: "fn rusak(n: int) -> text { return sapa(n) }"},
+	})
+	if r.Errors != 1 {
+		t.Fatalf("harap 1 error tipe, dapat %d", r.Errors)
+	}
+}
+
+func TestUnknownFunctionAndDuplicate(t *testing.T) {
+	r := NewEngine().Check([]ModuleInput{
+		{Name: "a", Source: "fn sama(x: int) -> int { return x }"},
+		{Name: "b", Source: "fn sama(x: int) -> int { return hilang(x) }"},
+	})
+	if r.Errors < 2 {
+		t.Fatalf("harap error duplikat + fungsi hilang, dapat %d", r.Errors)
+	}
+}
+
+func TestResetForcesFullCheck(t *testing.T) {
+	e := NewEngine()
+	e.Check(sample())
+	e.Reset()
+	r := e.Check(sample())
+	if r.Rechecked != 4 {
+		t.Fatalf("setelah reset semua diperiksa ulang, dapat %d", r.Rechecked)
+	}
+}

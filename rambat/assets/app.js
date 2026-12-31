@@ -182,3 +182,31 @@
     }
   }
 
+  document.getElementById("checkBtn").addEventListener("click", runCheck);
+  document.getElementById("resetBtn").addEventListener("click", function () {
+    if (window.rambatReset) window.rambatReset();
+    runCheck();
+  });
+
+  renderPresetBar();
+  renderQuickBar();
+  modules = cloneModules(current);
+  renderModules();
+
+  var go = new Go();
+  WebAssembly.instantiateStreaming(fetch("assets/rambat.wasm"), go.importObject)
+    .catch(function () {
+      return fetch("assets/rambat.wasm")
+        .then(function (r) { return r.arrayBuffer(); })
+        .then(function (buf) { return WebAssembly.instantiate(buf, go.importObject); });
+    })
+    .then(function (result) {
+      go.run(result.instance);
+      engineState.textContent = "Mesin Go siap";
+      runCheck();
+    })
+    .catch(function (err) {
+      engineState.textContent = "Mesin Go gagal dimuat";
+      waveLine.textContent = "WebAssembly tidak bisa dimuat di browser ini: " + err.message;
+    });
+})();

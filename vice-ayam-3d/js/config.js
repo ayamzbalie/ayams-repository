@@ -80,47 +80,47 @@ export const VEHICLE_DEFS = {
   hypercar: {
     name: 'Ayam GT Klasik', kind: 'car',
     maxSpeed: 62, accel: 26, brake: 34, handling: 1.9, grip: 0.92,
-    health: 320, color: 0xb03030, price: 85000,
+    health: 320, color: 0xd9481c, price: 85000,
   },
   muscle: {
     name: 'Muscle V8 Klasik', kind: 'car',
     maxSpeed: 48, accel: 20, brake: 28, handling: 1.55, grip: 0.78,
-    health: 420, color: 0xc25e28, price: 32000,
+    health: 420, color: 0xe08a6d, price: 32000,
   },
   suv: {
     name: 'SUV Kota', kind: 'car',
     maxSpeed: 38, accel: 15, brake: 26, handling: 1.35, grip: 0.85,
-    health: 560, color: 0x3d5a7a, price: 24000,
+    health: 560, color: 0x2e7d5b, price: 24000,
   },
   moto: {
     name: 'Motor Bebek Turbo', kind: 'moto',
     maxSpeed: 55, accel: 28, brake: 30, handling: 2.3, grip: 0.80,
-    health: 180, color: 0xd8a03c, price: 9000,
+    health: 180, color: 0xf0b429, price: 9000,
   },
   police: {
     name: 'Mobil Polisi Kota', kind: 'car',
     maxSpeed: 50, accel: 22, brake: 32, handling: 1.8, grip: 0.90,
-    health: 460, color: 0xf2f2f2, price: 0,
+    health: 460, color: 0xf4ecd8, price: 0,
   },
   swat: {
     name: 'Truk SWAT', kind: 'car',
     maxSpeed: 34, accel: 13, brake: 24, handling: 1.15, grip: 0.88,
-    health: 950, color: 0x23272e, price: 0,
+    health: 950, color: 0x0d2b33, price: 0,
   },
   taxi: {
     name: 'Taksi Ayam Kuning', kind: 'car',
     maxSpeed: 40, accel: 16, brake: 27, handling: 1.6, grip: 0.86,
-    health: 400, color: 0xffc400, price: 12000,
+    health: 400, color: 0xf0b429, price: 12000,
   },
   heli: {
     name: 'Heli Wisata', kind: 'heli',
     maxSpeed: 55, accel: 18, brake: 16, handling: 1.4, grip: 1.0,
-    health: 520, color: 0xe8e0d0, price: 150000,
+    health: 520, color: 0x14707e, price: 150000,
   },
   boat: {
     name: 'Perahu Cepat', kind: 'boat',
     maxSpeed: 30, accel: 12, brake: 10, handling: 1.25, grip: 0.65,
-    health: 420, color: 0xffffff, price: 45000,
+    health: 420, color: 0xf4ecd8, price: 45000,
   },
 };
 
@@ -132,28 +132,28 @@ export const VEHICLE_DEFS = {
 export const MISSION_DEFS = [
   {
     id: 'welcome', title: 'Selamat Datang di Kota Ayam',
-    desc: 'Baru mendarat di Pantai Timur. Ambil paket titipan bos dan antar ke klub musik downtown, jangan sampai lecet.',
+    desc: 'Kamu baru tiba di Pantai Timur dengan satu tas dan uang pas-pasan. Ada paket kecil menunggu di trotoar jalan pantai; antar ke Klub Musik Ayam di downtown sebelum isinya keburu dicari orang.',
     reward: 500, x: 380, z: -240,
     stages: [
-      { type: 'goto',    label: 'Jalan-jalan dulu ke jalan pantai', x: 360, z: -120 },
-      { type: 'collect', label: 'Ambil paket misterius di trotoar', x: 360, z: 0 },
+      { type: 'goto',    label: 'Jalan ke trotoar jalan pantai, lihat-lihat dulu sekitar motel', x: 360, z: -120 },
+      { type: 'collect', label: 'Ambil paket cokelat di trotoar, di samping bangku', x: 360, z: 0 },
       { type: 'deliver', label: 'Antar paket ke Klub Musik Ayam', x: 240, z: -120, timeLimit: 150 },
     ],
   },
   {
     id: 'kurir-neon', title: 'Kurir Tengah Malam',
-    desc: 'Klub musik butuh kiriman dari pelabuhan sebelum fajar. Polisi lagi rajin patroli, hati-hati.',
+    desc: 'Pengelola klub menitipkan satu koper di antara kontainer pelabuhan. Ambil malam ini, antar ke dealer mobil, lalu kembali melapor sebelum klub tutup.',
     reward: 1200, x: 240, z: -120,
     stages: [
       { type: 'goto',    label: 'Pergi ke Pelabuhan', x: 300, z: 300 },
-      { type: 'collect', label: 'Ambil koper kiriman di antara kontainer', x: 360, z: 240 },
+      { type: 'collect', label: 'Ambil koper hitam di antara kontainer baris kedua', x: 360, z: 240 },
       { type: 'deliver', label: 'Antar koper ke Dealer Mobil', x: -240, z: -240, timeLimit: 240 },
-      { type: 'goto',    label: 'Balik lapor ke Klub Musik Ayam', x: 240, z: -120 },
+      { type: 'goto',    label: 'Kembali ke Klub Musik Ayam dan laporkan kirimannya', x: 240, z: -120 },
     ],
   },
   {
     id: 'balapan-ocean', title: 'Balapan Jalan Pantai',
-    desc: 'Pembalap liar nantangin lo sprint sepanjang Pantai Timur. Gas pol, jangan nabrak palem.',
+    desc: 'Seorang pembalap jalan pantai menantang adu cepat dari ujung utara Pantai Timur sampai gerbang pelabuhan. Palem dan mobil parkir di sepanjang rute tidak akan minggir untukmu.',
     reward: 2000, x: 360, z: -360,
     stages: [
       { type: 'race', label: 'Checkpoint 1 — jalan pantai utara', x: 360, z: -240, timeLimit: 45 },
@@ -165,70 +165,70 @@ export const MISSION_DEFS = [
   },
   {
     id: 'bersihkan-pelabuhan', title: 'Bersihkan Pelabuhan',
-    desc: 'Geng kontainer nguasain dermaga. Ledakkan tong-tong bahan bakar mereka dan rebut kembali areanya.',
+    desc: 'Kelompok bersenjata menguasai deretan kontainer dan menagih uang keamanan dari sopir truk. Hancurkan persediaan bahan bakar mereka, ambil uang setoran yang mereka kumpulkan, lalu serahkan ke Studio Game.',
     reward: 3500, x: 300, z: 300,
     stages: [
-      { type: 'goto',    label: 'Masuk ke area kontainer', x: 240, z: 300 },
+      { type: 'goto',    label: 'Masuk ke area kontainer lewat gerbang barat', x: 240, z: 300 },
       { type: 'destroy', label: 'Hancurkan tong bahan bakar pertama', x: 300, z: 360 },
       { type: 'destroy', label: 'Hancurkan tong bahan bakar kedua', x: 360, z: 300 },
       { type: 'destroy', label: 'Hancurkan gudang senjata geng', x: 360, z: 360 },
-      { type: 'collect', label: 'Ambil uang setoran geng', x: 300, z: 240 },
+      { type: 'collect', label: 'Ambil tas uang setoran di dekat gudang', x: 300, z: 240 },
       { type: 'deliver', label: 'Setor uangnya ke Studio Game', x: 0, z: 120, timeLimit: 200 },
     ],
   },
   {
     id: 'terbang-malam', title: 'Terbang Malam',
-    desc: 'Klien kaya di Perumahan Elit mau dijemput pakai heli. Ambil heli di bandara, terbang yang mulus.',
+    desc: 'Seorang tamu di Perumahan Elit minta dijemput dengan heli, bukan mobil. Ambil heli di landasan bandara, mendarat di helipad downtown untuk menjemputnya, lalu antar pulang ke vilanya.',
     reward: 5000, x: -240, z: 330,
     stages: [
       { type: 'goto',    label: 'Ambil heli di landasan bandara', x: -300, z: 330 },
       { type: 'goto',    label: 'Mendarat di helipad downtown', x: -120, z: -300, timeLimit: 240 },
-      { type: 'collect', label: 'Jemput klien VIP di helipad', x: -120, z: -300 },
+      { type: 'collect', label: 'Jemput tamu yang menunggu di helipad', x: -120, z: -300 },
       { type: 'deliver', label: 'Antar klien ke vila Perumahan Elit', x: 640, z: -80, timeLimit: 240 },
     ],
   },
   {
     id: 'panas', title: 'Kota Lagi Panas',
-    desc: 'Ada yang njebak lo di depan kantor polisi. Bikin kekacauan, lalu kabur dan dinginkan situasi di Pay\'n\'Spray.',
+    desc: 'Seseorang meninggalkan mobil curian tepat di depan kantor polisi dan menyebut namamu. Rusak mobil patroli yang parkir di sana, lalu hilangkan jejak sebelum polisi sempat mengepung jalan.',
     reward: 4500, x: 120, z: -240,
     stages: [
       { type: 'goto',    label: 'Datang ke depan Kantor Polisi', x: 120, z: -240 },
       { type: 'destroy', label: 'Hancurkan mobil patroli yang parkir', x: 120, z: -300 },
-      { type: 'escape',  label: 'Kabur! Hilangkan bintang buronan lo', x: -240, z: 120, timeLimit: 300 },
-      { type: 'goto',    label: 'Sembunyi di safehouse downtown', x: -120, z: -120 },
+      { type: 'escape',  label: 'Menjauh dari downtown sampai polisi kehilangan jejakmu', x: -240, z: 120, timeLimit: 300 },
+      { type: 'goto',    label: 'Bersembunyi di safehouse downtown sampai keadaan tenang', x: -120, z: -120 },
     ],
   },
   {
     id: 'deal-starfish', title: 'Deal di Perumahan Elit',
-    desc: 'Transaksi besar di vila Perumahan Elit. Ambil berliannya, antar ke studio, dan jangan sampai ketahuan polisi.',
+    desc: 'Di tepi kolam sebuah vila di Perumahan Elit ada koper berlian yang harus pindah tangan malam ini. Antar ke Studio Game tanpa menarik perhatian patroli di jembatan.',
     reward: 8000, x: 640, z: -80,
     stages: [
       { type: 'goto',    label: 'Pergi ke vila Perumahan Elit', x: 640, z: -80 },
-      { type: 'collect', label: 'Ambil koper berlian di tepi kolam', x: 600, z: -140 },
+      { type: 'collect', label: 'Ambil koper berlian di kursi tepi kolam', x: 600, z: -140 },
       { type: 'deliver', label: 'Antar berlian ke Studio Game', x: 0, z: 120, timeLimit: 300 },
-      { type: 'escape',  label: 'Polisi curiga! Dinginkan situasi di Pay\'n\'Spray timur', x: 240, z: 240, timeLimit: 240 },
+      { type: 'escape',  label: 'Patroli mulai curiga; ganti cat mobil di bengkel timur', x: 240, z: 240, timeLimit: 240 },
     ],
   },
   {
     id: 'heist-bank', title: 'HEIST: Bank Ayam Sentral',
-    desc: 'Puncaknya. Bobol Bank Ayam Sentral di downtown, sikat brankasnya, kabur dari SWAT, dan cuci uangnya di Perumahan Elit.',
+    desc: 'Rencana terakhir: masuk Bank Ayam Sentral di downtown, ledakkan pintu brankas, ambil uang tunai di dalamnya, lalu tembus barikade SWAT dan antar hasilnya ke vila di Perumahan Elit.',
     reward: 25000, x: 0, z: -360,
     stages: [
       { type: 'goto',    label: 'Kumpul di depan Bank Ayam Sentral', x: 0, z: -360 },
       { type: 'destroy', label: 'Ledakkan pintu brankas bank', x: 0, z: -390 },
-      { type: 'collect', label: 'Sikat semua uang di brankas', x: 0, z: -400, timeLimit: 120 },
+      { type: 'collect', label: 'Ambil semua uang tunai di dalam brankas', x: 0, z: -400, timeLimit: 120 },
       { type: 'destroy', label: 'Hancurkan barikade SWAT di jalan keluar', x: 0, z: -300 },
-      { type: 'escape',  label: 'KABUR! Hilangkan buronan bintang 5 lo', x: -240, z: 120, timeLimit: 420 },
+      { type: 'escape',  label: 'Keluar dari downtown dan hilangkan kejaran polisi', x: -240, z: 120, timeLimit: 420 },
       { type: 'deliver', label: 'Antar hasil heist ke vila Perumahan Elit', x: 640, z: -80, timeLimit: 300 },
     ],
   },
   {
     id: 'konvoi-pesisir', title: 'Konvoi Pesisir',
-    desc: 'Rombongan tamu klub mau diantar keliling kota sebelum tengah malam. Jemput di pantai, putari downtown, tutup di pelabuhan.',
+    desc: 'Rombongan tamu klub minta diantar berkeliling sebelum tengah malam: jemput di jalan pantai, lewat downtown, dan akhiri perjalanan di gerbang pelabuhan.',
     reward: 6500, x: 360, z: 120,
     stages: [
       { type: 'goto',    label: 'Jemput rombongan di jalan pantai', x: 360, z: 120 },
-      { type: 'collect', label: 'Naikkan tamu VIP di depan motel', x: 360, z: -120, timeLimit: 120 },
+      { type: 'collect', label: 'Jemput tamu utama di depan motel pantai', x: 360, z: -120, timeLimit: 120 },
       { type: 'race',    label: 'Checkpoint — avenue downtown', x: 0, z: -120, timeLimit: 90 },
       { type: 'race',    label: 'Checkpoint — depan Studio Game', x: 0, z: 120, timeLimit: 90 },
       { type: 'deliver', label: 'Antar rombongan ke gerbang pelabuhan', x: 360, z: 360, timeLimit: 150 },
@@ -243,17 +243,17 @@ export const PROPERTIES = [
   {
     id: 'safe-beach', name: 'Apartemen Pantai Timur', district: 'Pantai Timur',
     x: 380, z: -240, price: 8000,
-    desc: 'Balkon menghadap laut, motel dan diner di sepanjang jalan pantai. Tempat save + ganti outfit paling santuy.',
+    desc: 'Apartemen lantai atas dengan balkon menghadap laut. Motel, diner, dan boardwalk semuanya dalam jarak jalan kaki.',
   },
   {
     id: 'safe-downtown', name: 'Loft Downtown', district: 'Downtown',
     x: -120, z: -120, price: 15000,
-    desc: 'Loft di tengah kota, dekat toko senjata dan helipad. Buat yang mobilitasnya tinggi.',
+    desc: 'Loft di tengah downtown, dua blok dari toko senjata dan tidak jauh dari helipad Menara Ayam.',
   },
   {
     id: 'safe-starfish', name: 'Vila Perumahan Elit', district: 'Perumahan Elit',
     x: 640, z: -80, price: 60000,
-    desc: 'Vila elit dengan kolam pribadi di pulau orang kaya. Simbol lo udah jadi raja kota.',
+    desc: 'Vila dengan kolam pribadi dan halaman luas di Perumahan Elit, jauh dari keramaian downtown.',
   },
 ];
 
@@ -264,17 +264,17 @@ export const BUSINESSES = [
   {
     id: 'klub-neon', name: 'Klub Musik Ayam', x: 240, z: -120,
     price: 20000, incomePerMin: 220,
-    desc: 'Klub musik paling rame di kota. Band lokal tiap malam, cuan ngalir terus.',
+    desc: 'Klub musik dengan panggung kecil dan band lokal hampir tiap malam. Pengunjungnya tidak pernah benar-benar sepi.',
   },
   {
     id: 'dealer-mobil', name: 'Dealer Mobil Ayam Motor', x: -240, z: -240,
     price: 30000, incomePerMin: 340,
-    desc: 'Showroom mobil sport dan muscle. Beli bisnisnya, dapat diskon kendaraan.',
+    desc: 'Showroom mobil sport dan muscle di barat downtown. Pemiliknya mendapat potongan harga untuk kendaraan berikutnya.',
   },
   {
     id: 'studio-game', name: 'Studio Game AyamSoft', x: 0, z: 120,
     price: 45000, incomePerMin: 520,
-    desc: 'Studio game indie yang lagi viral. Royalti gamenya gede banget, bos.',
+    desc: 'Studio game kecil di Kota Tengah. Satu judul mereka sedang ramai dimainkan, dan royalti bulanannya cukup untuk menutup biaya operasional.',
   },
 ];
 

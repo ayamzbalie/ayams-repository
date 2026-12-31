@@ -1,8 +1,8 @@
 // VICE AYAM 3D — world.js
 // Pulau utama + Pantai Timur + Perumahan Elit + jembatan, grid jalan,
 // gedung merged per varian tekstur, palem/lampu instanced, properti destructible.
-// Tema kota Amerika klasik 90-an: bata/beton/stucco hangat, papan nama
-// cat generik, lampu jalan kuning hangat. Tanpa neon pink/cyan.
+// Kota pesisir: tinta teal, krem kertas, merah karang, kuning marka,
+// hijau daun, langit pucat, laut teal. Papan nama cat, lampu hangat.
 // Konvensi kontrak: X timur, Z selatan, Y atas, forward=(sin h,0,cos h), model hadap +Z.
 import * as THREE from 'three';
 import { STUNT_JUMPS, bus, clamp } from './config.js';
@@ -10,11 +10,20 @@ import { STUNT_JUMPS, bus, clamp } from './config.js';
 const AVENUES = [-360, -240, -120, 0, 120, 240, 360];
 const STREETS = [-360, -240, -120, 0, 120, 240, 360];
 const BLOCKS = [-300, -180, -60, 60, 180, 300];
-// Tint vertex nyaris putih: fasad tekstur sudah berwarna, tint gelap/pastel
-// yang menimpa map adalah penyebab gedung terlihat polos & kusam.
-const PASTEL = [0xffffff, 0xe8dcc4, 0xdcc7a4, 0xd2ba96, 0xeee2cc, 0xcdb28e, 0xffffff, 0xdcc6a2];
-const GLASS = [0xffffff, 0xeef0ea, 0xe4e6de, 0xf2ead8, 0xdfe4e2, 0xffffff]; // tint kantor netral hangat
-const TRAFFIC_ON = [0xe83a2e, 0xe8a83c, 0x3da35d], TRAFFIC_OFF = [0x3a1712, 0x3a2c11, 0x17301e];
+// Tint vertex nyaris putih dengan condong rona tipis: warna utama gedung
+// datang dari tekstur fasad per distrik (lihat DISTRICT_VARIANTS), tint
+// hanya memberi variasi antar bangunan tanpa menggelapkan map.
+const COASTAL_TINT = [0xffffff, 0xfdf3e0, 0xe8f4f6, 0xfdeee6, 0xeef6ec, 0xfff6da, 0xffffff, 0xf3f7ea];
+const OFFICE_TINT = [0xffffff, 0xeaf4f6, 0xfdf6e4, 0xeef6ec, 0xfdeee6, 0xffffff];
+// Indeks varian fasad (textures.js): 0 krem, 1 biru pudar, 2 teal muda,
+// 3 karang pudar, 4 kuning pasir, 5 sage. Tiap distrik punya campuran
+// dominan sendiri supaya identitasnya terbaca dari jauh.
+const DISTRICT_VARIANTS = {
+  downtown: [1, 1, 2, 0, 5, 4],   // biru pudar + teal muda
+  midtown: [3, 4, 0, 2, 5, 1],    // karang pudar + kuning pasir
+  residential: [0, 3, 5, 4, 0, 2], // krem + sage
+};
+const TRAFFIC_ON = [0xd9481c, 0xf0b429, 0x2e7d5b], TRAFFIC_OFF = [0x3a1a10, 0x3a2c11, 0x123527];
 const TRAFFIC_IDX = { red: 0, yellow: 1, green: 2 };
 
 // RNG deterministik biar layout kota stabil tiap load
@@ -142,25 +151,27 @@ function canvasTex(w, h, draw) {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
+const FALLBACK_FACADES = ['#f4ecd8', '#7fb3c8', '#5e9c8f', '#e08a6d', '#e8c877', '#9db38a'];
 function fallbackBuildingTex(hue, lit) {
   return canvasTex(128, 128, (g) => {
-    g.fillStyle = lit ? '#000000' : `hsl(${18 + (hue % 30)},32%,58%)`; g.fillRect(0, 0, 128, 128); // bata/stucco hangat
+    g.fillStyle = lit ? '#000000' : FALLBACK_FACADES[Math.abs(hue) % FALLBACK_FACADES.length];
+    g.fillRect(0, 0, 128, 128);
     const r = mulberry(hue * 7 + (lit ? 3 : 0));
     for (let y = 0; y < 8; y++) for (let x = 0; x < 6; x++) {
       const on = r() < 0.45;
       if (lit) g.fillStyle = on ? '#ffd9a0' : '#050505'; // kuning hangat saja
-      else g.fillStyle = on ? '#ffe9b8' : 'rgba(40,60,90,0.85)';
+      else g.fillStyle = on ? '#ffe9b8' : 'rgba(20,66,78,0.9)'; // kaca teal gelap
       g.fillRect(6 + x * 21, 6 + y * 16, 13, 9);
     }
   });
 }
 function fallbackNeon(text, color) {
-  // Papan nama cat klasik (bukan neon): papan cokelat gelap, huruf berwarna.
-  return canvasTex(512, 128, (g, w, h) => {
-    g.fillStyle = '#2e2a24'; g.fillRect(0, 0, w, h);
+  // Papan nama cat: papan tinta teal, huruf berwarna.
+  return canvasTex(256, 64, (g, w, h) => {
+    g.fillStyle = '#0d2b33'; g.fillRect(0, 0, w, h);
     g.strokeStyle = color; g.lineWidth = 5;
     g.strokeRect(8, 8, w - 16, h - 16);
-    g.fillStyle = color; g.font = `900 ${Math.min(54, 860 / Math.max(6, text.length))}px Arial`;
+    g.fillStyle = color; g.font = `900 ${Math.min(30, 430 / Math.max(6, text.length))}px Arial`;
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(text, w / 2, h / 2 + 2);
   });
@@ -223,7 +234,22 @@ export class World {
     c.repeat.set(rx, ry); c.anisotropy = 2; c.needsUpdate = true;
     return c;
   }
-  _std(opts) { return new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.88, metalness: 0.02 }, opts)); }
+  _std(opts) {
+    // Material sejenis dipakai bersama: ratusan _box tidak lagi membuat
+    // material baru satu per satu (program & state GPU lebih sedikit).
+    if (!this._stdCache) this._stdCache = new Map();
+    const key = [opts.color ?? '', opts.roughness ?? '', opts.metalness ?? '',
+      opts.emissive ?? '', opts.emissiveIntensity ?? '', opts.vertexColors ? 1 : 0,
+      opts.side ?? '', opts.flatShading ? 1 : 0,
+      opts.map ? opts.map.uuid + ':' + (opts.map.repeat ? opts.map.repeat.x + 'x' + opts.map.repeat.y : '') : '',
+    ].join('|');
+    let m = this._stdCache.get(key);
+    if (!m) {
+      m = new THREE.MeshStandardMaterial(Object.assign({ roughness: 0.88, metalness: 0.02 }, opts));
+      this._stdCache.set(key, m);
+    }
+    return m;
+  }
 
   _initMaterials() {
     const T = this.tex;
@@ -232,30 +258,30 @@ export class World {
     this.matGround = this._std({ map: this._tex('grass', 90, 90) });
     this.matCitySlab = this._std({ map: this._tex('sidewalk', 1, 1) });
     this.matSand = this._std({ map: this._tex('sand', 8, 90) });
-    this.matSeawall = this._std({ map: this._tex('concrete', 60, 2), color: 0xe2dccd });
+    this.matSeawall = this._std({ map: this._tex('concrete', 60, 2), color: 0xd8e2da });
     // Repeat U=1 supaya garis tepi aspal tepat di tepi jalan (bukan di tengah).
     this.matAsphalt = this._std({ map: this._tex('asphalt', 1, 60) });
     this.matAsphaltH = this._std({ map: this._tex('asphalt', 1, 60) }); // UV ditukar di _plane
     this.matSidewalk = this._std({ map: this._tex('sidewalk', 1, 140) });
     this.matSidewalkH = this._std({ map: this._tex('sidewalk', 1, 140) });
-    this.matMarking = new THREE.MeshBasicMaterial({ color: 0xf5eeda });
-    this.matMarkingYellow = new THREE.MeshBasicMaterial({ color: 0xd8a83c });
+    this.matMarking = new THREE.MeshBasicMaterial({ color: 0xf4ecd8 });
+    this.matMarkingYellow = new THREE.MeshBasicMaterial({ color: 0xf0b429 });
     this.matRoof = this._std({ map: this._tex('roof', 2, 2), vertexColors: true });
     // Varian tanpa vertexColors untuk box/prisma biasa (geometri tanpa atribut
     // color + vertexColors:true = hitam di WebGL, itu akar atap hitam flat).
-    this.matRoofPlain = this._std({ map: this._tex('roof', 1, 1) });
-    this.matConcrete = this._std({ map: this._tex('concrete', 4, 4), color: 0xf0eadc });
-    this.matDark = this._std({ color: 0x2c2f36, roughness: 0.6, metalness: 0.35 });
-    this.matWhite = this._std({ color: 0xf4f1ea });
-    this.matGlass = this._std({ color: 0x546e7c, roughness: 0.18, metalness: 0.45, emissive: 0xffc98a, emissiveIntensity: 0.12 });
+    this.matRoofPlain = this._std({ map: this._tex('roof', 1, 1), color: 0x33565f }); // atap tinta teal
+    this.matConcrete = this._std({ map: this._tex('concrete', 4, 4), color: 0xe6e0d0 });
+    this.matDark = this._std({ color: 0x0d2b33, roughness: 0.6, metalness: 0.35 });
+    this.matWhite = this._std({ color: 0xfbf7ec });
+    this.matGlass = this._std({ color: 0x1d5563, roughness: 0.18, metalness: 0.45, emissive: 0xffc98a, emissiveIntensity: 0.1 }); // kaca teal gelap
     this._glowMats.push(this.matGlass);
-    this.matPool = this._std({ color: 0x2e7d96, roughness: 0.12, metalness: 0.1, emissive: 0x143c46, emissiveIntensity: 0.35 });
+    this.matPool = this._std({ color: 0x14707e, roughness: 0.12, metalness: 0.1, emissive: 0x0d3a44, emissiveIntensity: 0.35 });
     this._glowMats.push(this.matPool);
-    this.matWood = this._std({ color: 0xa97c50, roughness: 0.95 });
-    this.matTrunk = this._std({ color: 0x8a6a4a, roughness: 1 });
-    this.matFrond = this._std({ color: 0x3d7d3a, roughness: 0.9, side: THREE.DoubleSide, vertexColors: true });
-    this.matCanopy = this._std({ color: 0x4a7d38, roughness: 0.95, flatShading: true, vertexColors: true });
-    this.matLampPole = this._std({ color: 0x3a3f47, roughness: 0.5, metalness: 0.6 });
+    this.matWood = this._std({ color: 0x9a6b48, roughness: 0.95 });
+    this.matTrunk = this._std({ color: 0x7a5c40, roughness: 1 });
+    this.matFrond = this._std({ color: 0x2e7d5b, roughness: 0.9, side: THREE.DoubleSide, vertexColors: true });
+    this.matCanopy = this._std({ color: 0x35785a, roughness: 0.95, flatShading: true, vertexColors: true });
+    this.matLampPole = this._std({ color: 0x0d2b33, roughness: 0.5, metalness: 0.6 }); // tiang tinta
     this.matLampHead = this._std({ color: 0xfff2cc, emissive: 0xffd98a, emissiveIntensity: 0.15 });
     this.matLightPool = new THREE.MeshBasicMaterial({
       color: 0xffc98a, transparent: true, opacity: 0, depthWrite: false,
@@ -280,7 +306,7 @@ export class World {
     c.wrapS = c.wrapT = THREE.RepeatWrapping; c.anisotropy = 2; c.needsUpdate = true;
     return c;
   }
-  _neonMat(text, color = '#e8b13c') { // papan nama cat, nama method dipertahankan
+  _neonMat(text, color = '#f0b429') { // papan nama cat, nama method dipertahankan
     let map = null;
     if (typeof this.tex.neon === 'function') { try { map = this.tex.neon(text, color); } catch (e) { map = null; } }
     if (!map) map = fallbackNeon(text, color);
@@ -297,7 +323,7 @@ export class World {
   _box(w, h, d, mat, x, y, z, parent = this.root, ry = 0) {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
     mesh.position.set(x, y, z); mesh.rotation.y = ry;
-    mesh.castShadow = Math.max(w, h, d) > 3 && h > 1.2; mesh.receiveShadow = true;
+    mesh.castShadow = Math.max(w, h, d) > 7 && h > 2.2; mesh.receiveShadow = true; // hanya struktur besar
     parent.add(mesh);
     return mesh;
   }
@@ -336,7 +362,7 @@ export class World {
     if (roof) {
       const slab = new THREE.Mesh(new THREE.BoxGeometry(w + 0.8, 0.7, d + 0.8), this.matRoofPlain);
       slab.position.set(x, y + h / 2 + 0.32, z);
-      slab.castShadow = true; slab.receiveShadow = true;
+      slab.castShadow = false; slab.receiveShadow = true; // bayangan cukup dari badan gedung
       parent.add(slab);
     }
     return mesh;
@@ -358,11 +384,17 @@ export class World {
   _colliderBox(x, z, w, d, yTop = 30) {
     return this._addCollider({ minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, yTop });
   }
-  _lodGroup(x, z, dist = 640) {
+  _lodGroup(x, z, dist = 470) {
     const g = new THREE.Group();
     this.root.add(g);
     this._lod.push({ obj: g, x, z, dist });
     return g;
+  }
+  // Daftarkan subgrup yang sudah ada (hotel, vila, derek, bangunan spesial)
+  // untuk culling jarak sendiri, tanpa mengubah hierarki/collision.
+  _lodRegister(obj, x, z, dist = 420) {
+    this._lod.push({ obj, x, z, dist });
+    return obj;
   }
 
   // ================= partikel (semburan hidran + air mancur) =================
@@ -375,7 +407,7 @@ export class World {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(this._pPos, 3));
     const mat = new THREE.PointsMaterial({
-      color: 0xcfeeff, size: 0.42, transparent: true, opacity: 0.85, depthWrite: false,
+      color: 0xbfe3ea, size: 0.42, transparent: true, opacity: 0.85, depthWrite: false,
     });
     this._points = new THREE.Points(geo, mat);
     this._points.frustumCulled = false;
@@ -407,7 +439,7 @@ export class World {
   _buildGround() {
     const g = this.root;
     // dasar laut dangkal (kelihatan di air jernih)
-    const seabed = this._plane(2600, 2600, this._std({ color: 0x6d9a8a }), 150, -2.6, 0, g);
+    const seabed = this._plane(2600, 2600, this._std({ color: 0x7fb3a8 }), 150, -2.6, 0, g);
     seabed.receiveShadow = false;
     // badan pulau utama: atas y=1, sisi seawall turun ke air
     const island = this._box(884, 4, 884, this.matSeawall, 0, -1.18, 0, g);
@@ -434,7 +466,7 @@ export class World {
     starTop.rotation.x = -Math.PI / 2; starTop.position.set(640, 1.0, -80);
     starTop.receiveShadow = true; g.add(starTop);
     // jembatan ke Perumahan Elit: dek y=2, lebar 24, z=-80
-    const bridge = this._lodGroup(500, -80, 620);
+    const bridge = this._lodGroup(500, -80, 470);
     const deckMat = this._std({ map: this._tex('bridge', 1, 9) || this._tex('asphalt', 1, 9) });
     const deck = this._box(126, 1.2, 24, this.matConcrete, 505, 1.4, -80, bridge);
     deck.castShadow = false;
@@ -447,15 +479,15 @@ export class World {
       bridge.add(rm);
     }
     // pagar + tiang jembatan + lampu hias
-    const railMat = this._std({ color: 0xf2f2f2, roughness: 0.4, metalness: 0.5 });
+    const railMat = this._std({ color: 0xf4ecd8, roughness: 0.4, metalness: 0.5 });
     for (const rz of [-91.6, -68.4]) {
       this._box(130, 0.28, 0.28, railMat, 503, 3.15, rz, bridge);
-      this._box(130, 0.9, 0.18, this._std({ color: 0xb8a888, roughness: 0.6, metalness: 0.3 }), 503, 2.55, rz, bridge);
+      this._box(130, 0.9, 0.18, this._std({ color: 0x5e9c8f, roughness: 0.6, metalness: 0.3 }), 503, 2.55, rz, bridge);
       this._addCollider({ minX: 438, maxX: 566, minZ: rz - 0.5, maxZ: rz + 0.5, yTop: 3.4 });
     }
     const pierParts = [];
     for (let x = 452; x <= 556; x += 26) for (const pz of [-88, -72])
-      pierParts.push(part(new THREE.CylinderGeometry(1.4, 1.7, 5, 8), x, -0.6, pz, { color: 0xb8b2a6 }));
+      pierParts.push(part(new THREE.CylinderGeometry(1.4, 1.7, 5, 8), x, -0.6, pz, { color: 0xaeb6ae }));
     const piers = new THREE.Mesh(mergeParts(pierParts), this.matConcrete);
     bridge.add(piers);
     for (let x = 448; x <= 560; x += 28) {
@@ -465,9 +497,9 @@ export class World {
     // lengkung gerbang Perumahan Elit
     this._box(1.2, 9, 1.2, this.matWhite, 566, 5.5, -91, bridge);
     this._box(1.2, 9, 1.2, this.matWhite, 566, 5.5, -69, bridge);
-    this._sign('PERUMAHAN ELIT', '#e8b13c', 24, 3.4, 566, 9.6, -80, -Math.PI / 2, bridge);
+    this._sign('PERUMAHAN ELIT', '#f0b429', 24, 3.4, 566, 9.6, -80, -Math.PI / 2, bridge);
     // trim seawall utara/selatan/barat + tiang promenade
-    const trimMat = this._std({ color: 0xa86a4e, roughness: 0.8 }); // bibir seawall terakota
+    const trimMat = this._std({ color: 0xb5502e, roughness: 0.8 }); // bibir seawall terakota
     this._box(884, 0.5, 1.4, trimMat, 0, 1.1, -441, g);
     this._box(884, 0.5, 1.4, trimMat, 0, 1.1, 441, g);
     this._box(1.4, 0.5, 884, trimMat, -441, 1.1, 0, g);
@@ -553,12 +585,12 @@ export class World {
     const v = variant % 6;
     this._bParts[v].push(boxPart(w, h, d, x, 1 + h / 2, z, { color, uvBox: [w, h, d] }));
     this._roofParts.push(boxPart(w + 0.6, 0.7, d + 0.6, x, 1 + h + 0.3, z,
-      { color: [0x8a7a68, 0x77685a, 0x9a8a76][Math.floor(this.rng() * 3)] }));
+      { color: [0x2a5a68, 0xd96a44, 0x3d6b74, 0xc25438][Math.floor(this.rng() * 4)] })); // atap tinta / terakota
     if (h > 34 && this.rng() < 0.7) // kotak AC / penthouse atap
       this._roofParts.push(boxPart(w * 0.34, 2.6, d * 0.34, x + (this.rng() - 0.5) * w * 0.3,
-        1 + h + 1.9, z + (this.rng() - 0.5) * d * 0.3, { color: 0x8f8478 }));
+        1 + h + 1.9, z + (this.rng() - 0.5) * d * 0.3, { color: 0xb9beb4 }));
     if (h > 62 && this.rng() < 0.55) // antena + lampu merah
-      this._roofParts.push(part(new THREE.CylinderGeometry(0.14, 0.3, 11, 5), x, 1 + h + 6, z, { color: 0x555b63 }));
+      this._roofParts.push(part(new THREE.CylinderGeometry(0.14, 0.3, 11, 5), x, 1 + h + 6, z, { color: 0x0d2b33 }));
     this._colliderBox(x, z, w, d, 1 + h - 0.6);
   }
 
@@ -585,8 +617,9 @@ export class World {
           const x = bx + ox + (rng() - 0.5) * 6, z = bz + oz + (rng() - 0.5) * 6;
           if (blocked(x, z)) continue;
           const h = 42 + rng() * 58 + (bx === 60 || bx === -60 ? 14 : 0);
+          const dv = DISTRICT_VARIANTS.downtown;
           this._addBuilding(x, z, 27 + rng() * 9, 27 + rng() * 9, h,
-            Math.floor(rng() * 6), GLASS[Math.floor(rng() * GLASS.length)]);
+            dv[Math.floor(rng() * dv.length)], OFFICE_TINT[Math.floor(rng() * OFFICE_TINT.length)]);
         }
       } else if (midtown) {
         for (const ox of [-30, 0, 30]) for (const oz of [-26, 26]) {
@@ -594,14 +627,15 @@ export class World {
           if (blocked(x, z) || rng() < 0.2) { if (!blocked(x, z)) this._treeSpots.push({ x, z }); continue; }
           const h = 11 + rng() * 26;
           const bw = 21 + rng() * 7, bd = 24 + rng() * 8;
+          const mv = DISTRICT_VARIANTS.midtown;
           this._addBuilding(x, z, bw, bd, h,
-            Math.floor(rng() * 6), PASTEL[Math.floor(rng() * PASTEL.length)]);
+            mv[Math.floor(rng() * mv.length)], COASTAL_TINT[Math.floor(rng() * COASTAL_TINT.length)]);
           // Papan nama usaha generik di lantai dasar (maks ~16, tekstur ter-cache)
           if (this._shopSignCount < 16 && rng() < 0.34) {
-            const shops = [['TOKO AYAM', '#e8b13c'], ['DINER KOTA', '#c94f38'],
-              ['BENGKEL JAYA', '#e8dcc0'], ['MOTEL PALEM', '#d97b3f'],
-              ['WARUNG KOPI', '#7d9b5a'], ['TOKO BAJU', '#e8dcc0'],
-              ['BENGKEL BAN', '#e8b13c'], ['DINER SENTRAL', '#c94f38']];
+            const shops = [['TOKO AYAM', '#f0b429'], ['DINER KOTA', '#d9481c'],
+              ['BENGKEL JAYA', '#f4ecd8'], ['MOTEL PALEM', '#e08a6d'],
+              ['WARUNG KOPI', '#9db38a'], ['TOKO BAJU', '#f4ecd8'],
+              ['BENGKEL BAN', '#f0b429'], ['DINER SENTRAL', '#d9481c']];
             const [label, col] = shops[this._shopSignCount % shops.length];
             this._sign(label, col, Math.min(17, bw - 3), 2.6, x, 5.4, z + bd / 2 + 0.18, 0);
             this._shopSignCount++;
@@ -613,9 +647,11 @@ export class World {
           const x = bx + ox + (rng() - 0.5) * 4, z = bz + oz + (rng() - 0.5) * 4;
           if (blocked(x, z) || rng() < 0.26) { if (!blocked(x, z)) this._treeSpots.push({ x, z }); continue; }
           const w = 17 + rng() * 6, d = 15 + rng() * 6, h = 6 + rng() * 5;
-          this._addBuilding(x, z, w, d, h, Math.floor(rng() * 6), PASTEL[Math.floor(rng() * PASTEL.length)]);
+          const rv = DISTRICT_VARIANTS.residential;
+          this._addBuilding(x, z, w, d, h, rv[Math.floor(rng() * rv.length)],
+            COASTAL_TINT[Math.floor(rng() * COASTAL_TINT.length)]);
           this._roofParts.push(part(roofGeo(w + 1.6, 3.4, d + 1.6), x, 1 + h + 0.55, z,
-            { color: [0xe0a184, 0xc98a6a, 0xb49a82, 0xe8bc96][Math.floor(rng() * 4)] })); // tint atap rumah terang
+            { color: [0xd96a44, 0xc25438, 0xe08a6d, 0x2a5a68][Math.floor(rng() * 4)] })); // atap rumah terakota / tinta
           if (rng() < 0.6) this._treeSpots.push({ x: x + 13, z: z - 11 });
           if (rng() < 0.35) this._palmSpots.push({ x: x - 13, z: z + 12 });
         }
@@ -626,13 +662,13 @@ export class World {
   }
 
   _buildPark(cx, cz) {
-    const park = this._lodGroup(cx, cz, 430);
+    const park = this._lodGroup(cx, cz, 350);
     this._plane(96, 96, this._std({ map: this._tex('grass', 18, 18) }), cx, 1.07, cz, park);
     this._plane(96, 7, this.matSidewalkH, cx, 1.1, cz, park, 0, true);
     this._plane(7, 96, this.matSidewalk, cx, 1.1, cz, park);
     // air mancur
     const basin = new THREE.Mesh(new THREE.CylinderGeometry(9, 10, 1.4, 20), this.matConcrete);
-    basin.position.set(cx, 1.7, cz); basin.castShadow = true; park.add(basin);
+    basin.position.set(cx, 1.7, cz); park.add(basin);
     const water = new THREE.Mesh(new THREE.CircleGeometry(8.4, 20), this.matPool);
     water.rotation.x = -Math.PI / 2; water.position.set(cx, 2.35, cz); park.add(water);
     this._box(1.4, 4.6, 1.4, this.matConcrete, cx, 3.4, cz, park);
@@ -641,16 +677,16 @@ export class World {
     this._addCollider({ x: cx, z: cz, r: 10.2, yTop: 3 });
     this._fountain = { x: cx, z: cz };
     // patung ayam taman (bukan Golden Ayam koleksi)
-    const gold = this._std({ color: 0xffc93d, roughness: 0.3, metalness: 0.75, emissive: 0x664400, emissiveIntensity: 0.35 });
+    const gold = this._std({ color: 0xf0b429, roughness: 0.3, metalness: 0.75, emissive: 0x664400, emissiveIntensity: 0.35 });
     const body = new THREE.Mesh(new THREE.SphereGeometry(2.2, 14, 12), gold);
     body.scale.set(1, 0.92, 1.25); body.position.set(cx - 30, 4.4, cz - 30); body.castShadow = true; park.add(body);
     const head = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 10), gold);
     head.position.set(cx - 30, 6.9, cz - 27.6); park.add(head);
-    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.5, 8), this._std({ color: 0xff8c2e }));
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.5, 1.5, 8), this._std({ color: 0xd9481c }));
     beak.rotation.x = Math.PI / 2; beak.position.set(cx - 30, 6.8, cz - 26.2); park.add(beak);
     this._box(5, 2.4, 5, this.matConcrete, cx - 30, 2.2, cz - 30, park);
     this._addCollider({ x: cx - 30, z: cz - 30, r: 3.4, yTop: 8 });
-    this._sign('TAMAN AYAM', '#7d9b5a', 17, 3, cx, 7.5, cz - 47, 0, park);
+    this._sign('TAMAN AYAM', '#9db38a', 17, 3, cx, 7.5, cz - 47, 0, park);
     this._box(0.5, 7, 0.5, this.matLampPole, cx - 8, 4.5, cz - 47, park);
     this._box(0.5, 7, 0.5, this.matLampPole, cx + 8, 4.5, cz - 47, park);
     for (let i = 0; i < 16; i++) {
@@ -664,7 +700,7 @@ export class World {
     }
   }
 
-  _doorPad(x, z, color = 0xd8a83c) {
+  _doorPad(x, z, color = 0xf0b429) {
     const m = new THREE.Mesh(new THREE.CircleGeometry(2.6, 20),
       new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.38, depthWrite: false }));
     m.rotation.x = -Math.PI / 2; m.position.set(x, 1.14, z);
@@ -673,48 +709,48 @@ export class World {
   }
 
   _buildSpecials() {
-    const g = this._lodGroup(0, -160, 500);
+    const g = this._lodGroup(0, -160, 420);
     // ---- Rumah Sakit (respawn 0,-300), gedung di timur avenue 0 ----
-    const hosp = new THREE.Group(); g.add(hosp);
-    this._facadeBox(44, 30, 34, 44, 16, -300, hosp, 1, 0xffffff);
-    this._box(46, 1.6, 36, this._std({ color: 0xa03c2e }), 44, 31.6, -300, hosp);
-    this._facadeBox(20, 12, 24, 44, 38, -300, hosp, 1, 0xf5ead6);
+    const hosp = new THREE.Group(); g.add(hosp); this._lodRegister(hosp, 44, -300, 420);
+    this._facadeBox(44, 30, 34, 44, 16, -300, hosp, 0, 0xffffff); // rumah sakit krem kertas
+    this._box(46, 1.6, 36, this._std({ color: 0xd9481c }), 44, 31.6, -300, hosp);
+    this._facadeBox(20, 12, 24, 44, 38, -300, hosp, 0, 0xfdf3e0);
     const hospWin = [];
     for (let f = 0; f < 5; f++) for (let wI = 0; wI < 6; wI++)
       hospWin.push(boxPart(0.3, 2.6, 4, 21.8, 6 + f * 5.4, -314 + wI * 5.6));
     hosp.add(new THREE.Mesh(mergeParts(hospWin), this.matGlass));
-    const crossMat = this._std({ color: 0xffffff, emissive: 0xff2233, emissiveIntensity: 1.4 });
+    const crossMat = this._std({ color: 0xfbf7ec, emissive: 0xd9481c, emissiveIntensity: 1.4 });
     this._glowMats.push(crossMat);
     this._box(0.5, 9, 3, crossMat, 21.6, 36, -300, hosp);
     this._box(0.5, 3, 9, crossMat, 21.6, 36, -300, hosp);
-    this._box(10, 1, 16, this._std({ color: 0xa03c2e }), 17, 6.4, -300, hosp); // kanopi UGD
-    this._sign('RUMAH SAKIT AYAM', '#e8dcc0', 30, 4.2, 21.5, 27, -300, -Math.PI / 2, hosp);
+    this._box(10, 1, 16, this._std({ color: 0xd9481c }), 17, 6.4, -300, hosp); // kanopi UGD
+    this._sign('RUMAH SAKIT AYAM', '#f4ecd8', 30, 4.2, 21.5, 27, -300, -Math.PI / 2, hosp);
     this._colliderBox(44, -300, 44, 34, 46);
-    this._doorPad(10, -300, 0xc94f38);
+    this._doorPad(10, -300, 0xd9481c);
     // ---- Kantor Polisi (120,-240), gedung di tenggara persimpangan ----
-    const pol = new THREE.Group(); g.add(pol);
-    this._facadeBox(40, 24, 36, 158, 13, -272, pol, 4, 0xe8e4da);
-    this._box(42, 1.6, 38, this._std({ color: 0x2e4258 }), 158, 25.6, -272, pol);
+    const pol = new THREE.Group(); g.add(pol); this._lodRegister(pol, 158, -272, 420);
+    this._facadeBox(40, 24, 36, 158, 13, -272, pol, 1, 0xffffff); // kantor polisi biru pudar
+    this._box(42, 1.6, 38, this._std({ color: 0x0d2b33 }), 158, 25.6, -272, pol);
     const polWin = [];
     for (let f = 0; f < 4; f++) for (let wI = 0; wI < 5; wI++)
       polWin.push(boxPart(0.3, 2.8, 4.4, 137.8, 5.5 + f * 5.2, -284 + wI * 6));
     pol.add(new THREE.Mesh(mergeParts(polWin), this.matGlass));
-    this._sign('KANTOR POLISI', '#e8dcc0', 30, 4.4, 137.6, 21, -272, -Math.PI / 2, pol);
-    this._sign('POLISI KOTA', '#e8b13c', 15, 3, 158, 21, -253.6, 0, pol);
-    this._box(12, 1, 18, this._std({ color: 0x2e4258 }), 132, 6, -272, pol);
+    this._sign('KANTOR POLISI', '#f4ecd8', 30, 4.4, 137.6, 21, -272, -Math.PI / 2, pol);
+    this._sign('POLISI KOTA', '#f0b429', 15, 3, 158, 21, -253.6, 0, pol);
+    this._box(12, 1, 18, this._std({ color: 0x0d2b33 }), 132, 6, -272, pol);
     this._colliderBox(158, -272, 40, 36, 28);
-    this._doorPad(128, -262, 0x4a6a8a);
+    this._doorPad(128, -262, 0x14707e);
     for (let i = 0; i < 3; i++) this._lampSpots.push({ x: 130, z: -290 + i * 18, ry: -Math.PI / 2, y: 1 });
     // ---- Menara helipad (-120,-300): atap y=62 ----
     const towerH = 61;
-    this._addBuilding(-155, -300, 34, 34, towerH, 4, 0xffffff);
+    this._addBuilding(-155, -300, 34, 34, towerH, 2, 0xffffff); // menara teal muda
     const padTex = this.tex.helipad && this.tex.helipad.clone ? this._cloneRaw(this.tex.helipad) : null;
     const pad = new THREE.Mesh(new THREE.CircleGeometry(11, 28),
-      padTex ? this._std({ map: padTex }) : this._std({ color: 0x333a44 }));
+      padTex ? this._std({ map: padTex }) : this._std({ color: 0x33393f }));
     pad.rotation.x = -Math.PI / 2; pad.position.set(-155, 62.12, -300); g.add(pad);
     if (!padTex) {
       const ring = new THREE.Mesh(new THREE.RingGeometry(9.6, 10.6, 28),
-        new THREE.MeshBasicMaterial({ color: 0xffd94d, side: THREE.DoubleSide }));
+        new THREE.MeshBasicMaterial({ color: 0xf0b429, side: THREE.DoubleSide }));
       ring.rotation.x = -Math.PI / 2; ring.position.set(-155, 62.16, -300); g.add(ring);
       this._box(1.6, 0.12, 8, this.matMarking, -158.4, 62.16, -300, g);
       this._box(1.6, 0.12, 8, this.matMarking, -151.6, 62.16, -300, g);
@@ -727,42 +763,42 @@ export class World {
       const s = new THREE.Mesh(new THREE.SphereGeometry(0.42, 8, 6), edgeMat);
       s.position.set(-155 + Math.cos(a) * 11.4, 62.5, -300 + Math.sin(a) * 11.4); g.add(s);
     }
-    this._sign('MENARA AYAM', '#e8b13c', 24, 3.6, -137.6, 52, -300, Math.PI / 2, g);
-    this._doorPad(-132, -300, 0xd8a83c);
+    this._sign('MENARA AYAM', '#f0b429', 24, 3.6, -137.6, 52, -300, Math.PI / 2, g);
+    this._doorPad(-132, -300, 0xf0b429);
     // ---- Ammu-Nation (120,0) ----
-    this._shopBuilding(g, 158, 36, 34, 13, 30, 2, 'TOKO SENJATA', '#e8b13c', -Math.PI / 2, 0xd97b3f);
+    this._shopBuilding(g, 158, 36, 34, 13, 30, 2, 'TOKO SENJATA', '#f0b429', -Math.PI / 2, 0xd97b3f);
     // ---- Pay'n'Spray x2 ----
     this._sprayGarage(g, -206, 152, 'BENGKEL CAT AYAM', Math.PI / 2);
     this._sprayGarage(g, 276, 274, 'BENGKEL CAT AYAM', -Math.PI / 2);
     // ---- Bisnis: Klub Musik (240,-120), Dealer (-240,-240), Studio (0,120) ----
-    const club = new THREE.Group(); g.add(club);
-    this._facadeBox(38, 15, 32, 276, 8.5, -92, club, 0, 0xe8d8c8); // bata merah
-    this._box(39, 1.2, 33, this._std({ color: 0x6e3a2a }), 276, 16.2, -92, club);
-    this._sign('KLUB MUSIK AYAM', '#e8b13c', 32, 5, 256.6, 12, -92, -Math.PI / 2, club);
-    this._sign('MUSIK 24 JAM', '#e8dcc0', 20, 3.2, 276, 12, -75.6, 0, club);
+    const club = new THREE.Group(); g.add(club); this._lodRegister(club, 276, -92, 420);
+    this._facadeBox(38, 15, 32, 276, 8.5, -92, club, 3, 0xffffff); // klub karang pudar
+    this._box(39, 1.2, 33, this._std({ color: 0x0d2b33 }), 276, 16.2, -92, club);
+    this._sign('KLUB MUSIK AYAM', '#f0b429', 32, 5, 256.6, 12, -92, -Math.PI / 2, club);
+    this._sign('MUSIK 24 JAM', '#f4ecd8', 20, 3.2, 276, 12, -75.6, 0, club);
     this._colliderBox(276, -92, 38, 32, 18);
-    this._doorPad(250, -92, 0xd8a83c);
-    const dealer = new THREE.Group(); g.add(dealer);
-    this._facadeBox(42, 11, 34, -206, 6.5, -272, dealer, 4, 0xffffff);
+    this._doorPad(250, -92, 0xf0b429);
+    const dealer = new THREE.Group(); g.add(dealer); this._lodRegister(dealer, -206, -272, 420);
+    this._facadeBox(42, 11, 34, -206, 6.5, -272, dealer, 1, 0xffffff); // dealer biru pudar
     this._box(1.2, 6.5, 32, this.matGlass, -184.6, 4.6, -272, dealer); // etalase kaca depan
-    this._sign('DEALER AYAM MOTOR', '#e8b13c', 34, 4.6, -184.6, 10, -272, Math.PI / 2, dealer);
+    this._sign('DEALER AYAM MOTOR', '#f0b429', 34, 4.6, -184.6, 10, -272, Math.PI / 2, dealer);
     for (let i = 0; i < 3; i++) { // mobil pajangan siluet di dalam showroom
-      this._box(7.5, 1.5, 3.4, this._std({ color: [0xb03030, 0x3d5a7a, 0xd8a03c][i], roughness: 0.3, metalness: 0.5 }),
+      this._box(7.5, 1.5, 3.4, this._std({ color: [0xd9481c, 0x14707e, 0xf0b429][i], roughness: 0.3, metalness: 0.5 }),
         -196, 2.2, -284 + i * 12, dealer);
       this._box(4, 1.2, 3, this.matDark, -196.4, 3.5, -284 + i * 12, dealer);
     }
     this._colliderBox(-206, -272, 42, 34, 14);
-    this._doorPad(-180, -272, 0xd8a83c);
-    this._shopBuilding(g, 36, 154, 36, 17, 30, 4, 'STUDIO GAME AYAM', '#e8dcc0', -Math.PI / 2, 0xd8a83c);
+    this._doorPad(-180, -272, 0xf0b429);
+    this._shopBuilding(g, 36, 154, 36, 17, 30, 4, 'STUDIO GAME AYAM', '#f4ecd8', -Math.PI / 2, 0xf0b429);
     // ---- Safehouse downtown (-120,-120) ----
-    this._shopBuilding(g, -88, -88, 30, 26, 28, 3, 'SAFEHOUSE', '#e8b13c', Math.PI / 2, 0x7d9b5a);
+    this._shopBuilding(g, -88, -88, 30, 26, 28, 5, 'SAFEHOUSE', '#f0b429', Math.PI / 2, 0x2e7d5b);
     // papan nama distrik besar di persimpangan utama
-    this._districtArch(g, 0, -128, 'DOWNTOWN', '#e8b13c', 0);
-    this._districtArch(g, -128, 120, 'KOTA TENGAH', '#e8dcc0', Math.PI / 2);
+    this._districtArch(g, 0, -128, 'DOWNTOWN', '#f0b429', 0);
+    this._districtArch(g, -128, 120, 'KOTA TENGAH', '#f4ecd8', Math.PI / 2);
   }
 
   _shopBuilding(parent, x, z, w, h, d, variant, signText, signColor, signRy, padColor) {
-    const grp = new THREE.Group(); parent.add(grp);
+    const grp = new THREE.Group(); parent.add(grp); this._lodRegister(grp, x, z, 420);
     this._facadeBox(w, h, d, x, 1 + h / 2, z, grp, variant, 0xffffff);
     const fx = signRy < 0 ? x - w / 2 - 0.3 : x + w / 2 + 0.3;
     for (let i = 0; i < 4; i++)
@@ -774,18 +810,18 @@ export class World {
   }
 
   _sprayGarage(parent, x, z, signText, signRy) {
-    const grp = new THREE.Group(); parent.add(grp);
-    this._facadeBox(36, 12, 34, x, 7, z, grp, 5, 0xffffff); // stucco bengkel
-    this._box(38, 1.2, 36, this._std({ color: 0xa03c2e }), x, 13.6, z, grp);
+    const grp = new THREE.Group(); parent.add(grp); this._lodRegister(grp, x, z, 420);
+    this._facadeBox(36, 12, 34, x, 7, z, grp, 2, 0xffffff); // bengkel teal muda
+    this._box(38, 1.2, 36, this._std({ color: 0xd9481c }), x, 13.6, z, grp);
     const fx = signRy > 0 ? x + 18.3 : x - 18.3;
     // pintu garasi gelap besar
-    this._box(0.4, 8.5, 15, this._std({ color: 0x14161c, roughness: 0.4, metalness: 0.4 }), fx, 5.2, z, grp);
+    this._box(0.4, 8.5, 15, this._std({ color: 0x0d2b33, roughness: 0.4, metalness: 0.4 }), fx, 5.2, z, grp);
     for (let i = 0; i < 4; i++)
       this._box(0.5, 0.35, 15, this.matLampPole, fx, 2.4 + i * 2, z, grp);
-    this._sign(signText, '#e8b13c', 30, 4.6, fx + (signRy > 0 ? 0.3 : -0.3), 11.4, z, signRy, grp);
-    this._sign('CAT + MODIF', '#e8dcc0', 17, 2.8, fx + (signRy > 0 ? 0.3 : -0.3), 8.6, z + 11.5, signRy, grp);
+    this._sign(signText, '#f0b429', 30, 4.6, fx + (signRy > 0 ? 0.3 : -0.3), 11.4, z, signRy, grp);
+    this._sign('CAT + MODIF', '#f4ecd8', 17, 2.8, fx + (signRy > 0 ? 0.3 : -0.3), 8.6, z + 11.5, signRy, grp);
     this._colliderBox(x, z, 36, 34, 15);
-    this._doorPad(fx + (signRy > 0 ? 8 : -8), z, 0xc94f38);
+    this._doorPad(fx + (signRy > 0 ? 8 : -8), z, 0xd9481c);
     this._barrelSpots.push({ x: x + 14, z: z + 20 }, { x: x - 14, z: z - 20 });
     this._crateSpots.push({ x: x + 16, z: z - 19 }, { x: x - 16, z: z + 19 });
   }
@@ -800,9 +836,9 @@ export class World {
 
   // ================= Pantai Timur: motel/hotel klasik, boardwalk, dermaga =================
   _buildBeach() {
-    const beach = this._lodGroup(340, -80, 560);
+    const beach = this._lodGroup(340, -80, 470);
     // boardwalk kayu sepanjang pantai
-    const bwMat = this._std({ map: this._tex('sidewalk', 3, 90), color: 0xd8b98a, roughness: 0.95 });
+    const bwMat = this._std({ map: this._tex('sidewalk', 3, 90), color: 0xf0dcb0, roughness: 0.95 });
     this._plane(17, 760, bwMat, 378, 1.09, -60, beach);
     this._box(1, 0.7, 760, this.matWood, 387, 1.2, -60, beach);
     for (let z = -420; z <= 300; z += 60) {
@@ -812,7 +848,7 @@ export class World {
     }
     // payung + kursi pantai di pasir
     const umbParts = [], poleParts = [];
-    const umbColors = [0xc94f38, 0xe8dcc0, 0xd8a83c, 0x7d9b5a, 0x4a6a8a];
+    const umbColors = [0xd9481c, 0xf4ecd8, 0xf0b429, 0x2e7d5b, 0x7fb3c8];
     for (let i = 0; i < 30; i++) {
       const x = 402 + this.rng() * 26, z = -400 + this.rng() * 680;
       if (Math.abs(z + 40) < 16) continue;
@@ -825,24 +861,24 @@ export class World {
     beach.add(new THREE.Mesh(mergeParts(poleParts), this.matWhite));
     const umb = new THREE.Mesh(mergeParts(umbParts),
       this._std({ vertexColors: true, roughness: 0.8, side: THREE.DoubleSide }));
-    umb.castShadow = true; beach.add(umb);
+    beach.add(umb); // payung detail kecil, tanpa bayangan
     // motel/hotel klasik bertingkat, fasad bertekstur semua sisi
     const hotels = [
-      ['HOTEL AYAM', '#e8b13c', 5], ['MOTEL PALEM', '#c94f38', 3],
-      ['HOTEL KOTA', '#e8dcc0', 1], ['PENGINAPAN AYAM', '#d97b3f', 5],
-      ['MOTEL PANTAI', '#e8b13c', 3], ['HOTEL SENTRAL', '#e8dcc0', 1],
-      ['MOTEL BINTANG', '#c94f38', 5], ['HOTEL TAMAN', '#7d9b5a', 3],
-    ];
+      ['HOTEL AYAM', '#f0b429', 2], ['MOTEL PALEM', '#d9481c', 3],
+      ['HOTEL KOTA', '#f4ecd8', 0], ['PENGINAPAN AYAM', '#e08a6d', 1],
+      ['MOTEL PANTAI', '#f0b429', 4], ['HOTEL SENTRAL', '#f4ecd8', 5],
+      ['MOTEL BINTANG', '#d9481c', 3], ['HOTEL TAMAN', '#9db38a', 2],
+    ]; // tiap hotel identitas warna sendiri sepanjang pantai
     hotels.forEach(([name, signCol, variant], i) => {
       const z = -392 + i * 74, x = 316;
       if (Math.abs(z + 240) < 30 || Math.abs(z + 80) < 42) return; // safehouse + jalan jembatan
       const h = 24 + (i % 3) * 7;
-      const grp = new THREE.Group(); beach.add(grp);
+      const grp = new THREE.Group(); beach.add(grp); this._lodRegister(grp, x, z, 400);
       this._facadeBox(38, h, 46, x, 1 + h / 2, z, grp, variant, 0xffffff);
-      this._facadeBox(30, 6, 36, x - 2, 1 + h + 3.4, z, grp, variant, 0xf5ead6);
-      this._facadeBox(18, 5, 24, x - 3, 1 + h + 9.2, z, grp, variant, 0xeeddc2);
+      this._facadeBox(30, 6, 36, x - 2, 1 + h + 3.4, z, grp, variant, 0xfdf3e0);
+      this._facadeBox(18, 5, 24, x - 3, 1 + h + 9.2, z, grp, variant, 0xfdeee6);
       // garis trim klasik, hangat lembut di malam hari
-      const trim = this._std({ color: 0xe8dcc0, emissive: 0xffc98a, emissiveIntensity: 0.25 });
+      const trim = this._std({ color: 0xf4ecd8, emissive: 0xffc98a, emissiveIntensity: 0.25 });
       this._glowMats.push(trim);
       for (let f = 0; f < 3; f++)
         this._box(0.4, 0.5, 46.4, trim, x + 19.1, 6 + f * (h / 3), z, grp);
@@ -860,30 +896,30 @@ export class World {
       this._palmSpots.push({ x: x + 30, z: z - 20 }, { x: x + 30, z: z + 20 });
     });
     // safehouse beach (380,-240): apartemen kecil di boardwalk
-    const sh = new THREE.Group(); beach.add(sh);
-    this._facadeBox(30, 17, 34, 322, 9.5, -240, sh, 5, 0xffffff);
-    this._box(32, 1.2, 36, this._std({ color: 0xa03c2e }), 322, 18.6, -240, sh);
+    const sh = new THREE.Group(); beach.add(sh); this._lodRegister(sh, 322, -240, 400);
+    this._facadeBox(30, 17, 34, 322, 9.5, -240, sh, 0, 0xffffff); // apartemen pantai krem
+    this._box(32, 1.2, 36, this._std({ color: 0xd9481c }), 322, 18.6, -240, sh);
     const shWin = [];
     for (let f = 0; f < 3; f++) for (let wI = 0; wI < 4; wI++)
       shWin.push(boxPart(0.3, 2.8, 4.6, 337.2, 5 + f * 5, -252 + wI * 8));
     sh.add(new THREE.Mesh(mergeParts(shWin), this.matGlass));
-    this._sign('SAFEHOUSE PANTAI', '#e8b13c', 28, 4, 337.6, 15.5, -240, Math.PI / 2, sh);
+    this._sign('SAFEHOUSE PANTAI', '#f0b429', 28, 4, 337.6, 15.5, -240, Math.PI / 2, sh);
     this._colliderBox(322, -240, 30, 34, 20);
-    this._doorPad(352, -240, 0xd8a83c);
-    this._districtArch(beach, 360, -168, 'PANTAI TIMUR', '#e8b13c', 0);
+    this._doorPad(352, -240, 0xf0b429);
+    this._districtArch(beach, 360, -168, 'PANTAI TIMUR', '#f0b429', 0);
     this._buildPier(beach);
     this._buildLighthouse(beach);
   }
 
   _buildPier(parent) {
     const pier = new THREE.Group(); parent.add(pier);
-    const deckMat = this._std({ color: 0xb98a5e, roughness: 0.95 });
+    const deckMat = this._std({ color: 0xa87a52, roughness: 0.95 });
     this._box(122, 0.8, 14, deckMat, 449, 2.2, -40, pier);            // dek y atas 2.6
     const end = new THREE.Mesh(new THREE.CylinderGeometry(17, 17, 0.8, 22), deckMat);
     end.position.set(498, 2.2, -40); end.receiveShadow = true; pier.add(end);
     const postParts = [];
     for (let x = 396; x <= 504; x += 18) for (const pz of [-46, -34])
-      postParts.push(part(new THREE.CylinderGeometry(0.55, 0.7, 5.4, 7), x, -0.4, pz, { color: 0x7a5c3e }));
+      postParts.push(part(new THREE.CylinderGeometry(0.55, 0.7, 5.4, 7), x, -0.4, pz, { color: 0x6e5238 }));
     pier.add(new THREE.Mesh(mergeParts(postParts), this.matWood));
     for (const rz of [-46.8, -33.2]) {
       this._box(96, 0.22, 0.22, this.matWhite, 456, 3.7, rz, pier);
@@ -893,13 +929,13 @@ export class World {
       this._lampSpots.push({ x, z: -45.8, ry: 0, y: 2.6 });
       this._lampSpots.push({ x: x + 11, z: -34.2, ry: Math.PI, y: 2.6 });
     }
-    this._sign('DERMAGA AYAM', '#e8b13c', 24, 3.4, 392, 8.6, -40, Math.PI / 2, pier);
+    this._sign('DERMAGA AYAM', '#f0b429', 24, 3.4, 392, 8.6, -40, Math.PI / 2, pier);
     this._box(0.7, 8, 0.7, this.matLampPole, 392, 5, -48, pier);
     this._box(0.7, 8, 0.7, this.matLampPole, 392, 5, -32, pier);
     // kios dermaga
-    for (const [kx, kz, label, col] of [[430, -44.5, 'ES KELAPA', '#7d9b5a'], [462, -35.5, 'SATE AYAM', '#d97b3f']]) {
-      this._facadeBox(7, 4.4, 5, kx, 4.8, kz, pier, 5, 0xffffff);
-      this._box(8, 0.5, 6, this._std({ color: 0xa03c2e }), kx, 7.2, kz, pier);
+    for (const [kx, kz, label, col] of [[430, -44.5, 'ES KELAPA', '#9db38a'], [462, -35.5, 'SATE AYAM', '#e08a6d']]) {
+      this._facadeBox(7, 4.4, 5, kx, 4.8, kz, pier, 4, 0xffffff); // kios kuning pasir
+      this._box(8, 0.5, 6, this._std({ color: 0xd9481c }), kx, 7.2, kz, pier);
       this._sign(label, col, 8.5, 2, kx, 6.2, kz + (kz < -40 ? 2.7 : -2.7), kz < -40 ? 0 : Math.PI, pier);
       this._colliderBox(kx, kz, 7, 5, 7.6);
     }
@@ -907,7 +943,7 @@ export class World {
     const wheelMount = new THREE.Group();
     wheelMount.position.set(498, 15.5, -40); wheelMount.rotation.y = Math.PI / 2; pier.add(wheelMount);
     const wheel = new THREE.Group(); wheelMount.add(wheel);
-    const rimMat = this._std({ color: 0xb84a38, emissive: 0xffc98a, emissiveIntensity: 0.3, roughness: 0.45 });
+    const rimMat = this._std({ color: 0xd9481c, emissive: 0xffc98a, emissiveIntensity: 0.3, roughness: 0.45 });
     this._glowMats.push(rimMat);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(12, 0.42, 6, 28), rimMat);
     wheel.add(rim);
@@ -916,7 +952,7 @@ export class World {
       spokeParts.push(part(new THREE.CylinderGeometry(0.16, 0.16, 23.6, 5), 0, 0, 0, { rz: (i * Math.PI) / 6, color: 0xf4f1ea }));
     wheel.add(new THREE.Mesh(mergeParts(spokeParts), this.matWhite));
     this._cabins = [];
-    const cabinColors = [0xd8a83c, 0xe8dcc0, 0xc94f38, 0x7d9b5a];
+    const cabinColors = [0xf0b429, 0xf4ecd8, 0xd9481c, 0x14707e];
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2;
       const cab = this._box(2.6, 2.6, 2.6, this._std({ color: cabinColors[i % 4], emissive: cabinColors[i % 4], emissiveIntensity: 0.25 }),
@@ -934,11 +970,11 @@ export class World {
     const stripeParts = [];
     for (let i = 0; i < 5; i++)
       stripeParts.push(part(new THREE.CylinderGeometry(3.4 - i * 0.28, 3.7 - i * 0.28, 5.4, 14),
-        0, 3 + i * 5.4, 0, { color: i % 2 ? 0xb84a38 : 0xf2ead8 }));
+        0, 3 + i * 5.4, 0, { color: i % 2 ? 0xd9481c : 0xf4ecd8 }));
     const tower = new THREE.Mesh(mergeParts(stripeParts), this._std({ vertexColors: true }));
     tower.castShadow = true; lh.add(tower);
     this._box(5.4, 3.4, 5.4, this.matGlass, 0, 31.6, 0, lh);
-    const cap = new THREE.Mesh(new THREE.ConeGeometry(4.4, 3.6, 12), this._std({ color: 0x2c2f36 }));
+    const cap = new THREE.Mesh(new THREE.ConeGeometry(4.4, 3.6, 12), this._std({ color: 0x0d2b33 }));
     cap.position.y = 35.2; lh.add(cap);
     const beamMat = new THREE.MeshBasicMaterial({
       color: 0xfff2b8, transparent: true, opacity: 0, depthWrite: false,
@@ -948,17 +984,17 @@ export class World {
     beam.rotation.z = Math.PI / 2; beam.position.x = 45;
     const beamPivot = new THREE.Group(); beamPivot.position.y = 31.6;
     beamPivot.add(beam); lh.add(beamPivot);
-    this._lighthouseBeam = beamPivot; this._beamMat = beamMat;
+    this._lighthouseBeam = beamPivot; this._beamMat = beamMat; this._beamMesh = beam; beam.visible = false;
     this._addCollider({ x: 424, z: 318, r: 4.6, yTop: 34 });
-    this._sign('MERCUSUAR', '#e8b13c', 14, 2.6, 424, 7, 313.2, Math.PI, parent);
+    this._sign('MERCUSUAR', '#f0b429', 14, 2.6, 424, 7, 313.2, Math.PI, parent);
   }
 
   // ================= Pelabuhan =================
   _buildPort() {
-    const port = this._lodGroup(300, 300, 500);
+    const port = this._lodGroup(300, 300, 430);
     // dermaga beton menjorok ke timur
     this._box(46, 2.6, 210, this.matConcrete, 452, -0.1, 300, port);
-    this._box(1.2, 0.8, 210, this._std({ color: 0xd8a83c }), 474, 1.5, 300, port);
+    this._box(1.2, 0.8, 210, this._std({ color: 0xf0b429 }), 474, 1.5, 300, port);
     this._plane(250, 250, this._std({ map: this._tex('concrete', 26, 26) }), 300, 1.08, 300, port);
     // kontainer bertumpuk (instanced, warna per instance)
     const contTex = typeof this.tex.container === 'function'
@@ -966,7 +1002,7 @@ export class World {
     const contMat = this._std({ map: contTex, roughness: 0.62, metalness: 0.25 });
     const contGeo = new THREE.BoxGeometry(12.2, 2.9, 2.7);
     const stacks = [];
-    const contColors = [0xb84a38, 0x3d5a7a, 0x4a7d4e, 0xc27a3a, 0x6e6252, 0x4a7d7a, 0xd8d2c6]; // kontainer kusam klasik
+    const contColors = [0xd9481c, 0x14707e, 0x2e7d5b, 0xe8c877, 0x7fb3c8, 0x5e9c8f, 0xf4ecd8]; // kontainer palet pesisir
     for (let row = 0; row < 5; row++) for (let colI = 0; colI < 6; colI++) {
       const x = 196 + colI * 26 + (row % 2) * 6, z = 212 + row * 34;
       if (Math.hypot(x - 276, z - 274) < 34) continue; // area Pay'n'Spray
@@ -991,19 +1027,19 @@ export class World {
     port.add(contMesh);
     // gudang besar
     for (const [wx, wz, label] of [[212, 392, 'GUDANG 1'], [330, 392, 'GUDANG AYAM'], [212, 196, 'LOGISTIK KOTA']]) {
-      this._facadeBox(64, 15, 40, wx, 8.5, wz, port, 4, 0xe8e2d4, false);
+      this._facadeBox(64, 15, 40, wx, 8.5, wz, port, 5, 0xffffff, false); // gudang sage
       const roof = new THREE.Mesh(roofGeo(66, 6, 42), this.matRoofPlain);
       roof.position.set(wx, 16, wz); roof.castShadow = true; port.add(roof);
       for (let i = 0; i < 4; i++)
         this._box(10, 9, 0.4, this.matDark, wx - 24 + i * 16, 5.5, wz - 20.2, port);
-      this._sign(label, '#e8dcc0', 30, 4, wx, 13.5, wz - 20.6, Math.PI, port);
+      this._sign(label, '#f4ecd8', 30, 4, wx, 13.5, wz - 20.6, Math.PI, port);
       this._colliderBox(wx, wz, 64, 40, 23);
     }
     // derek kontainer raksasa di dermaga
     this._cranes = [];
     for (const cz of [228, 300, 372]) {
-      const crane = new THREE.Group(); crane.position.set(448, 1.2, cz); port.add(crane);
-      const craneMat = this._std({ color: 0xc26a2e, roughness: 0.55, metalness: 0.4 });
+      const crane = new THREE.Group(); crane.position.set(448, 1.2, cz); port.add(crane); this._lodRegister(crane, 448, cz, 430);
+      const craneMat = this._std({ color: 0xf0b429, roughness: 0.55, metalness: 0.4 }); // derek kuning marka
       for (const [lx, lz] of [[-9, -8], [9, -8], [-9, 8], [9, 8]]) {
         this._box(1.6, 34, 1.6, craneMat, lx, 17, lz, crane);
         this._addCollider({ x: 448 + lx, z: cz + lz, r: 1.6, yTop: 36 });
@@ -1013,23 +1049,23 @@ export class World {
       this._box(52, 2, 2.6, craneMat, 16, 1.5, 0, boom);
       this._box(7, 5, 7, this.matGlass, 30, -2.5, 0, boom);
       this._box(0.25, 17, 0.25, this.matDark, 38, -8, 0, boom);
-      this._box(12.2, 2.9, 2.7, this._std({ color: 0x3d5a7a, roughness: 0.6 }), 38, -18, 0, boom);
+      this._box(12.2, 2.9, 2.7, this._std({ color: 0x7fb3c8, roughness: 0.6 }), 38, -18, 0, boom);
       this._cranes.push(boom);
       this._lampSpots.push({ x: 434, z: cz - 14, ry: Math.PI / 2, y: 1.2 });
     }
     // kapal kargo sandar
     const ship = new THREE.Group(); ship.position.set(512, 0, 300); port.add(ship);
-    this._box(26, 9, 150, this._std({ map: this._tex('concrete', 8, 3), color: 0x5a6672, roughness: 0.55, metalness: 0.35 }), 0, 2.5, 0, ship);
-    this._box(27, 2, 152, this._std({ color: 0x8a3a2e }), 0, 7.6, 0, ship);
+    this._box(26, 9, 150, this._std({ map: this._tex('concrete', 8, 3), color: 0x0d2b33, roughness: 0.55, metalness: 0.35 }), 0, 2.5, 0, ship);
+    this._box(27, 2, 152, this._std({ color: 0xd9481c }), 0, 7.6, 0, ship);
     const shipCont = [];
     for (let i = 0; i < 26; i++)
       shipCont.push(boxPart(12.2, 2.9, 2.7, (i % 2 ? 6.4 : -6.4), 10 + Math.floor(i / 10) * 3,
         -58 + (i % 10) * 12.5, { ry: Math.PI / 2, color: contColors[i % contColors.length] }));
     ship.add(new THREE.Mesh(mergeParts(shipCont), this._std({ vertexColors: true, roughness: 0.62 })));
-    this._facadeBox(20, 17, 16, 0, 15, 62, ship, 1, 0xffffff);
+    this._facadeBox(20, 17, 16, 0, 15, 62, ship, 0, 0xffffff);
     this._box(21, 3, 17, this.matGlass, 0, 22, 62, ship);
     this._addCollider({ minX: 498, maxX: 526, minZ: 224, maxZ: 376, yTop: 24 });
-    this._districtArch(port, 240, 196, 'PELABUHAN', '#e8dcc0', 0);
+    this._districtArch(port, 240, 196, 'PELABUHAN', '#f4ecd8', 0);
     for (let i = 0; i < 10; i++) {
       this._barrelSpots.push({ x: 410 + this.rng() * 30, z: 210 + this.rng() * 180 });
       this._crateSpots.push({ x: 380 + this.rng() * 40, z: 205 + this.rng() * 190 });
@@ -1038,7 +1074,7 @@ export class World {
 
   // ================= Bandara =================
   _buildAirport() {
-    const air = this._lodGroup(-260, 300, 520);
+    const air = this._lodGroup(-260, 300, 450);
     // landasan z=330, x -420..-60
     const rwMat = this._std({ map: this._tex('runway', 1, 22) || this._tex('asphalt', 1, 22) });
     this._plane(372, 38, rwMat, -240, 1.1, 330, air, 0, true);
@@ -1051,8 +1087,8 @@ export class World {
     for (const tx of [-418, -62]) for (let k = -3; k <= 3; k++)
       markParts.push(boxPart(14, 0.06, 1.6, tx, 1.16, 330 + k * 4.6, { color: 0xffffff }));
     for (let x = -420; x <= -60; x += 30) {
-      markParts.push(boxPart(2.2, 0.06, 0.8, x, 1.16, 312.5, { color: 0xd8a83c }));
-      markParts.push(boxPart(2.2, 0.06, 0.8, x, 1.16, 347.5, { color: 0xd8a83c }));
+      markParts.push(boxPart(2.2, 0.06, 0.8, x, 1.16, 312.5, { color: 0xf0b429 }));
+      markParts.push(boxPart(2.2, 0.06, 0.8, x, 1.16, 347.5, { color: 0xf0b429 }));
     }
     air.add(new THREE.Mesh(mergeParts(markParts), this._std({ vertexColors: true, roughness: 0.7 })));
     // lampu tepi landasan (emissive malam)
@@ -1066,21 +1102,21 @@ export class World {
     for (const hx of [-380, -300, -220]) {
       const hangar = new THREE.Mesh(
         new THREE.CylinderGeometry(19, 19, 52, 14, 1, true, 0, Math.PI),
-        this._std({ map: this._tex('concrete', 10, 3), color: 0xb8c0c2, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide }));
+        this._std({ map: this._tex('concrete', 10, 3), color: 0x9fc4cc, roughness: 0.6, metalness: 0.3, side: THREE.DoubleSide }));
       hangar.rotation.z = Math.PI / 2; hangar.rotation.y = Math.PI / 2;
       hangar.position.set(hx, 1, 232); hangar.castShadow = true; air.add(hangar);
       this._box(38, 13, 0.6, this.matDark, hx, 7.5, 258.2, air);
-      this._sign('HANGAR', '#e8b13c', 18, 3, hx, 15.5, 258.8, 0, air);
+      this._sign('HANGAR', '#f0b429', 18, 3, hx, 15.5, 258.8, 0, air);
       this._colliderBox(hx, 232, 40, 52, 21);
       this._crateSpots.push({ x: hx + 24, z: 262 }, { x: hx - 24, z: 262 });
       this._barrelSpots.push({ x: hx + 27, z: 252 });
     }
     // terminal + menara kontrol
-    this._facadeBox(84, 14, 34, -120, 8, 196, air, 4, 0xffffff);
+    this._facadeBox(84, 14, 34, -120, 8, 196, air, 1, 0xffffff); // terminal biru pudar
     this._box(80, 5.5, 1.2, this.matGlass, -120, 5.6, 213.4, air); // kaca terminal lantai dasar
-    this._sign('BANDARA AYAM', '#e8dcc0', 52, 5.4, -120, 13, 213.6, 0, air);
+    this._sign('BANDARA AYAM', '#f4ecd8', 52, 5.4, -120, 13, 213.6, 0, air);
     this._colliderBox(-120, 196, 84, 34, 18);
-    this._doorPad(-120, 222, 0xd8a83c);
+    this._doorPad(-120, 222, 0xf0b429);
     const tower = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 6, 34, 10), this._std({ map: this._tex('concrete', 4, 6) }));
     tower.position.set(-196, 18, 206); tower.castShadow = true; air.add(tower);
     const cab = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 5.6, 5.4, 12), this.matGlass);
@@ -1094,23 +1130,23 @@ export class World {
     fus.rotation.x = Math.PI / 2; fus.position.y = 4.6; fus.castShadow = true; plane.add(fus);
     const nose = new THREE.Mesh(new THREE.SphereGeometry(2.6, 14, 10), this.matWhite);
     nose.scale.set(1, 1, 1.5); nose.position.set(0, 4.6, 17.5); plane.add(nose);
-    this._box(30, 0.5, 5.4, this._std({ color: 0xb84a38 }), 0, 4.2, 1, plane);
-    this._box(11, 0.45, 3.4, this._std({ color: 0xb84a38 }), 0, 7.4, -16, plane);
-    this._box(0.5, 6.4, 4.6, this._std({ color: 0xb84a38 }), 0, 9.2, -16, plane);
+    this._box(30, 0.5, 5.4, this._std({ color: 0xd9481c }), 0, 4.2, 1, plane);
+    this._box(11, 0.45, 3.4, this._std({ color: 0xd9481c }), 0, 7.4, -16, plane);
+    this._box(0.5, 6.4, 4.6, this._std({ color: 0xd9481c }), 0, 9.2, -16, plane);
     for (const ex of [-8.5, 8.5]) {
       const eng = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 4.4, 10), this.matDark);
       eng.rotation.x = Math.PI / 2; eng.position.set(ex, 2.9, 2.4); plane.add(eng);
     }
-    this._sign('AYAM AIR', '#c94f38', 15, 2.2, 2.75, 6.2, 6, Math.PI / 2, plane);
+    this._sign('AYAM AIR', '#d9481c', 15, 2.2, 2.75, 6.2, 6, Math.PI / 2, plane);
     this._addCollider({ x: -96, z: 262, r: 13, yTop: 13 });
     // windsock
     this._box(0.35, 8, 0.35, this.matLampPole, -170, 5, 306, air);
     const sock = new THREE.Mesh(new THREE.ConeGeometry(1.05, 4.6, 9),
-      this._std({ color: 0xff7a2e, emissive: 0x662200, emissiveIntensity: 0.4 }));
+      this._std({ color: 0xd9481c, emissive: 0x662200, emissiveIntensity: 0.4 }));
     sock.rotation.z = Math.PI / 2; sock.position.set(2.4, 0, 0);
     this._windsock = new THREE.Group(); this._windsock.position.set(-170, 8.8, 306);
     this._windsock.add(sock); air.add(this._windsock);
-    this._districtArch(air, -240, 196, 'BANDARA', '#e8dcc0', 0);
+    this._districtArch(air, -240, 196, 'BANDARA', '#f4ecd8', 0);
     for (let x = -400; x <= -80; x += 80) this._lampSpots.push({ x, z: 284, ry: 0, y: 1 });
     for (let i = 0; i < 8; i++) {
       this._crateSpots.push({ x: -160 + this.rng() * 90, z: 228 + this.rng() * 30 });
@@ -1120,16 +1156,16 @@ export class World {
 
   // ================= Perumahan Elit: vila + kolam =================
   _buildStarfish() {
-    const star = this._lodGroup(640, -80, 560);
-    const villaVariants = [5, 1, 3, 5, 1, 3];
+    const star = this._lodGroup(640, -80, 470);
+    const villaVariants = [0, 5, 2, 3, 0, 4];
     for (let i = 0; i < 8; i++) {
       const a = (i / 8) * Math.PI * 2 + 0.39;
       const x = 640 + Math.cos(a) * 76, z = -80 + Math.sin(a) * 76;
       const ry = Math.atan2(640 - x, -80 - z); // hadap tengah pulau
-      const grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = ry; star.add(grp);
+      const grp = new THREE.Group(); grp.position.set(x, 0, z); grp.rotation.y = ry; star.add(grp); this._lodRegister(grp, x, z, 400);
       const vv = villaVariants[i % villaVariants.length];
       this._facadeBox(24, 9, 19, 0, 5.5, 0, grp, vv, 0xffffff, false);
-      this._facadeBox(15, 6.5, 14, -3, 13.2, -1, grp, vv, 0xf5ead6, false);
+      this._facadeBox(15, 6.5, 14, -3, 13.2, -1, grp, vv, 0xfdf3e0, false);
       const roof = new THREE.Mesh(roofGeo(26, 4.6, 21), this.matRoofPlain);
       roof.position.y = 10; roof.castShadow = true; grp.add(roof);
       const roof2 = new THREE.Mesh(roofGeo(17, 3.6, 16), this.matRoofPlain);
@@ -1145,9 +1181,9 @@ export class World {
       this._plane(14.5, 7.6, this.matPool, 1, 1.3, 24, grp);
       this._box(1, 0.5, 4.4, this.matWhite, 1, 2.6, 19.4, grp); // papan loncat
       // pagar tanaman + gerbang
-      this._box(27, 1.7, 1.1, this._std({ color: 0x2e7d46, roughness: 1 }), 0, 1.85, 31, grp);
-      this._box(1.1, 1.7, 40, this._std({ color: 0x2e7d46, roughness: 1 }), -13.5, 1.85, 11, grp);
-      this._box(1.1, 1.7, 40, this._std({ color: 0x2e7d46, roughness: 1 }), 13.5, 1.85, 11, grp);
+      this._box(27, 1.7, 1.1, this._std({ color: 0x2e7d5b, roughness: 1 }), 0, 1.85, 31, grp);
+      this._box(1.1, 1.7, 40, this._std({ color: 0x2e7d5b, roughness: 1 }), -13.5, 1.85, 11, grp);
+      this._box(1.1, 1.7, 40, this._std({ color: 0x2e7d5b, roughness: 1 }), 13.5, 1.85, 11, grp);
       this._colliderBox(x, z, 25, 25, 18);
       const px = x + Math.sin(ry) * 20, pz = z + Math.cos(ry) * 20;
       this._palmSpots.push({ x: x + 15, z: z + 12 }, { x: x - 15, z: z - 10 }, { x: px + 9, z: pz });
@@ -1155,20 +1191,20 @@ export class World {
     }
     // mansion tengah = safehouse Perumahan Elit (640,-80)
     const man = new THREE.Group(); star.add(man);
-    this._facadeBox(42, 13, 30, 640, 7.5, -104, man, 1, 0xffffff, false);
-    this._facadeBox(26, 9, 22, 640, 18.5, -106, man, 1, 0xf5ead6, false);
+    this._facadeBox(42, 13, 30, 640, 7.5, -104, man, 0, 0xffffff, false); // mansion krem kertas
+    this._facadeBox(26, 9, 22, 640, 18.5, -106, man, 0, 0xfdf3e0, false);
     const mRoof = new THREE.Mesh(roofGeo(44, 6, 32), this.matRoofPlain);
     mRoof.position.set(640, 14, -104); mRoof.castShadow = true; man.add(mRoof);
     const manWin = [];
     for (let wI = 0; wI < 6; wI++)
       manWin.push(boxPart(4.2, 4, 0.3, 624 + wI * 6.4, 7.6, -88.8));
     man.add(new THREE.Mesh(mergeParts(manWin), this.matGlass));
-    this._sign('MANSION AYAM', '#e8b13c', 30, 4.4, 640, 12.4, -88.6, 0, man);
+    this._sign('MANSION AYAM', '#f0b429', 30, 4.4, 640, 12.4, -88.6, 0, man);
     this._plane(24, 34, this.matConcrete, 676, 1.12, -104, man);
     this._plane(20, 30, this.matPool, 676, 1.32, -104, man);
     this._box(5, 0.5, 1.2, this.matWhite, 668, 3, -104, man);
     this._colliderBox(640, -104, 42, 30, 24);
-    this._doorPad(640, -84, 0xd8a83c);
+    this._doorPad(640, -84, 0xf0b429);
     for (const [px, pz] of [[612, -60], [668, -60], [612, -118], [668, -118], [640, -34], [586, -80], [694, -80]])
       this._palmSpots.push({ x: px, z: pz });
     for (let x = 566; x <= 714; x += 50) {
@@ -1200,7 +1236,7 @@ export class World {
       for (const grp of groups) {
         if (!grp.length) continue;
         const roofs = new THREE.Mesh(mergeParts(grp), this.matRoof);
-        roofs.castShadow = true; roofs.receiveShadow = true;
+        roofs.castShadow = false; roofs.receiveShadow = true; // badan gedung sudah mengecor bayangan
         this.root.add(roofs);
       }
       this._roofParts = [];
@@ -1327,6 +1363,8 @@ export class World {
     heads.instanceMatrix.needsUpdate = true;
     pools.instanceMatrix.needsUpdate = true;
     pools.renderOrder = 2;
+    pools.visible = false; // genangan cahaya hanya malam, dihidupkan di update
+    this._lightPools = pools;
     this.root.add(poles, heads, pools);
   }
 
@@ -1392,7 +1430,7 @@ export class World {
     const mk = (spots, geo, mat, type, health, yBase, colors) => {
       if (!spots.length) return;
       const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
-      mesh.castShadow = true;
+      mesh.castShadow = false; // properti kecil: hemat shadow pass
       spots.forEach((p, i) => {
         const gy = Math.max(this._groundNoRamp(p.x, p.z), 0.6);
         const ry = this.rng() * Math.PI * 2;
@@ -1413,30 +1451,30 @@ export class World {
     // hidran merah: badan + tutup + mulut samping
     const hydrantGeo = mergeParts([
       part(new THREE.CylinderGeometry(0.34, 0.42, 1.05, 9), 0, 0.52, 0, { color: 0xffffff }),
-      part(new THREE.SphereGeometry(0.34, 9, 7), 0, 1.08, 0, { color: 0xd8a83c }),
-      part(new THREE.CylinderGeometry(0.16, 0.16, 0.85, 7), 0, 0.72, 0, { rz: Math.PI / 2, color: 0xd8d2c6 }),
-      part(new THREE.CylinderGeometry(0.5, 0.55, 0.22, 9), 0, 0.11, 0, { color: 0xb02030 }),
+      part(new THREE.SphereGeometry(0.34, 9, 7), 0, 1.08, 0, { color: 0xf0b429 }),
+      part(new THREE.CylinderGeometry(0.16, 0.16, 0.85, 7), 0, 0.72, 0, { rz: Math.PI / 2, color: 0xf4ecd8 }),
+      part(new THREE.CylinderGeometry(0.5, 0.55, 0.22, 9), 0, 0.11, 0, { color: 0x0d2b33 }),
     ]);
     mk(this._hydrantSpots, hydrantGeo,
-      this._std({ color: 0xe8323f, roughness: 0.45, metalness: 0.3, vertexColors: true }),
+      this._std({ color: 0xd9481c, roughness: 0.45, metalness: 0.3, vertexColors: true }),
       'hydrant', 30, 0);
     // peti kayu
     const crateGeo = mergeParts([
       boxPart(1.7, 1.7, 1.7, 0, 0.85, 0, { color: 0xffffff }),
-      boxPart(1.82, 0.28, 1.82, 0, 1.55, 0, { color: 0x8a6a42 }),
-      boxPart(1.82, 0.28, 1.82, 0, 0.18, 0, { color: 0x8a6a42 }),
+      boxPart(1.82, 0.28, 1.82, 0, 1.55, 0, { color: 0x0d2b33 }),
+      boxPart(1.82, 0.28, 1.82, 0, 0.18, 0, { color: 0x0d2b33 }),
     ]);
     mk(this._crateSpots, crateGeo,
-      this._std({ color: 0xb98a5e, roughness: 0.95, vertexColors: true }), 'crate', 40, 0);
+      this._std({ color: 0xa87a52, roughness: 0.95, vertexColors: true }), 'crate', 40, 0);
     // tong peledak
     const barrelGeo = mergeParts([
       part(new THREE.CylinderGeometry(0.62, 0.62, 1.75, 12), 0, 0.88, 0, { color: 0xffffff }),
-      part(new THREE.CylinderGeometry(0.66, 0.66, 0.22, 12), 0, 1.3, 0, { color: 0x2c2f36 }),
-      part(new THREE.CylinderGeometry(0.66, 0.66, 0.22, 12), 0, 0.45, 0, { color: 0x2c2f36 }),
+      part(new THREE.CylinderGeometry(0.66, 0.66, 0.22, 12), 0, 1.3, 0, { color: 0x0d2b33 }),
+      part(new THREE.CylinderGeometry(0.66, 0.66, 0.22, 12), 0, 0.45, 0, { color: 0x0d2b33 }),
     ]);
     mk(this._barrelSpots, barrelGeo,
       this._std({ roughness: 0.5, metalness: 0.35, vertexColors: true }),
-      'barrel', 25, 0, [0xb84a38, 0xc27a3a, 0xb84a38, 0xd8a83c]);
+      'barrel', 25, 0, [0xd9481c, 0xf0b429, 0x14707e, 0x2e7d5b]);
   }
 
   // Rusak/hancurkan properti di radius; hidran menyembur, tong meledak berantai
@@ -1473,9 +1511,9 @@ export class World {
   // ================= stunt ramps =================
   _buildRamps() {
     const jumps = Array.isArray(STUNT_JUMPS) ? STUNT_JUMPS : [];
-    const rampMat = this._std({ color: 0xd8a83c, roughness: 0.65 });
-    const stripeMat = this._std({ color: 0x22242a, roughness: 0.6 });
-    const edgeMat = this._std({ color: 0xc94f38, emissive: 0xffc98a, emissiveIntensity: 0.35 });
+    const rampMat = this._std({ color: 0xf0b429, roughness: 0.65 });
+    const stripeMat = this._std({ color: 0x0d2b33, roughness: 0.6 });
+    const edgeMat = this._std({ color: 0xd9481c, emissive: 0xffc98a, emissiveIntensity: 0.35 });
     this._glowMats.push(edgeMat);
     const geo = wedgeGeo(7.5, 15, 4.2);
     for (const j of jumps) {
@@ -1491,7 +1529,7 @@ export class World {
       }
       this._box(0.4, 0.4, 15.4, edgeMat, -3.85, 2.1, 0, grp).rotation.x = -Math.atan2(4.2, 15);
       this._box(0.4, 0.4, 15.4, edgeMat, 3.85, 2.1, 0, grp).rotation.x = -Math.atan2(4.2, 15);
-      this._sign('STUNT!', '#c94f38', 8, 2.2, 0, 6.4, 8.2, Math.PI, grp);
+      this._sign('STUNT!', '#d9481c', 8, 2.2, 0, 6.4, 8.2, Math.PI, grp);
       this._box(0.35, 4.6, 0.35, this.matLampPole, -3.4, 2.3, 8.2, grp);
       this._box(0.35, 4.6, 0.35, this.matLampPole, 3.4, 2.3, 8.2, grp);
       this.root.add(grp);
@@ -1704,6 +1742,8 @@ export class World {
       const signBoost = 0.88 + night * 0.4; // papan cat, bukan neon menyala
       for (const n of this._neonMats) n.mat.color.copy(n.base).multiplyScalar(signBoost);
       if (this._beamMat) this._beamMat.opacity = night * 0.14;
+      if (this._lightPools) this._lightPools.visible = night > 0.02;
+      if (this._beamMesh) this._beamMesh.visible = night > 0.02;
     }
     // animasi landmark
     if (this._ferris) {

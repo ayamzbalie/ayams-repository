@@ -17,14 +17,14 @@ export const STOCK_DEFS = [
 const LEGACY_SYMBOLS = { VICE: 'CLUB', NEON: 'SIGN', LEON: 'AUTO' };
 
 const NEWS = [
-  { text: '🐔 AYAM viral gara-gara patung ayam raksasa di alun-alun, sahamnya terbang!', symbol: 'AYAM', shock: 0.16 },
-  { text: '🌴 PALM kebanjiran turis musim panas, investor sumringah.', symbol: 'PALM', shock: 0.11 },
-  { text: '🚗 AUTO recall 10 ribu mobil, sahamnya nyungsep.', symbol: 'AUTO', shock: -0.14 },
-  { text: '🥥 COCO launching rasa baru, antrean mengular di pantai timur!', symbol: 'COCO', shock: 0.13 },
-  { text: '🎰 CLUB kena razia klub malam, pasar panik dikit.', symbol: 'CLUB', shock: -0.12 },
-  { text: '💡 SIGN dapat proyek lampu jalan kota!', symbol: 'SIGN', shock: 0.1 },
-  { text: '🐔 Flu ayam lewat doang, AYAM tetap santuy.', symbol: 'AYAM', shock: -0.07 },
-  { text: '🌴 Badai kecil di pantai, PALM koreksi sehat.', symbol: 'PALM', shock: -0.08 },
+  { text: 'AYAM viral gara-gara patung ayam raksasa di alun-alun, sahamnya terbang!', symbol: 'AYAM', shock: 0.16 },
+  { text: 'PALM kebanjiran turis musim panas, investor sumringah.', symbol: 'PALM', shock: 0.11 },
+  { text: 'AUTO recall 10 ribu mobil, sahamnya nyungsep.', symbol: 'AUTO', shock: -0.14 },
+  { text: 'COCO launching rasa baru, antrean mengular di pantai timur!', symbol: 'COCO', shock: 0.13 },
+  { text: 'CLUB kena razia klub malam, pasar panik dikit.', symbol: 'CLUB', shock: -0.12 },
+  { text: 'SIGN dapat proyek lampu jalan kota!', symbol: 'SIGN', shock: 0.1 },
+  { text: 'Flu ayam lewat doang, AYAM tetap santuy.', symbol: 'AYAM', shock: -0.07 },
+  { text: 'Badai kecil di pantai, PALM koreksi sehat.', symbol: 'PALM', shock: -0.08 },
 ];
 
 export class Economy {
@@ -91,14 +91,14 @@ export class Economy {
   buyProperty(id) {
     const def = (PROPERTIES || []).find((p) => p.id === id);
     if (!def) return false;
-    if (this.ownsProperty(id)) { bus.emit('toast', `${def.name} udah punyamu, bos.`); return false; }
+    if (this.ownsProperty(id)) { bus.emit('toast', `${def.name} sudah milikmu.`); return false; }
     if (this.money < def.price) {
-      bus.emit('toast', `Duit kurang, bos! ${def.name} harganya ${formatMoney(def.price)}, saldomu ${formatMoney(this.money)}.`);
+      bus.emit('toast', `Uang tidak cukup! ${def.name} harganya ${formatMoney(def.price)}, saldomu ${formatMoney(this.money)}.`);
       return false;
     }
     this._changeMoney(-def.price, `Beli properti ${def.name}`);
     this.save.properties.push(id);
-    bus.emit('toast', `🏠 ${def.name} resmi jadi milikmu, bos! Safehouse baru kebuka.`);
+    bus.emit('toast', `${def.name} resmi jadi milikmu! Safehouse baru kebuka.`);
     bus.emit('propertyBought', def);
     bus.emit('save');
     return true;
@@ -107,14 +107,14 @@ export class Economy {
   buyBusiness(id) {
     const def = (BUSINESSES || []).find((b) => b.id === id);
     if (!def) return false;
-    if (this.ownsBusiness(id)) { bus.emit('toast', `${def.name} udah punyamu, bos.`); return false; }
+    if (this.ownsBusiness(id)) { bus.emit('toast', `${def.name} sudah milikmu.`); return false; }
     if (this.money < def.price) {
-      bus.emit('toast', `Duit kurang, bos! ${def.name} harganya ${formatMoney(def.price)}, saldomu ${formatMoney(this.money)}.`);
+      bus.emit('toast', `Uang tidak cukup! ${def.name} harganya ${formatMoney(def.price)}, saldomu ${formatMoney(this.money)}.`);
       return false;
     }
     this._changeMoney(-def.price, `Beli bisnis ${def.name}`);
     this.save.businesses.push(id);
-    bus.emit('toast', `🏢 ${def.name} dibeli! Cuan pasif ${formatMoney(def.incomePerMin)}/menit mulai ngalir.`);
+    bus.emit('toast', `${def.name} dibeli! Cuan pasif ${formatMoney(def.incomePerMin)}/menit mulai ngalir.`);
     bus.emit('businessBought', def);
     bus.emit('save');
     return true;
@@ -135,7 +135,7 @@ export class Economy {
     if (!s || qty <= 0) return false;
     const cost = s.price * qty;
     if (this.money < cost) {
-      bus.emit('toast', `Saldo kurang buat beli ${qty} lot ${symbol} (${formatMoney(cost)}), bos.`);
+      bus.emit('toast', `Saldo tidak cukup untuk membeli ${qty} lot ${symbol} (${formatMoney(cost)}).`);
       return false;
     }
     if (!this.save.stocks[symbol] || typeof this.save.stocks[symbol] !== 'object') {
@@ -145,7 +145,7 @@ export class Economy {
     hold.avg = hold.qty > 0 ? (hold.avg * hold.qty + cost) / (hold.qty + qty) : s.price;
     hold.qty += qty;
     this._changeMoney(-cost, `Beli saham ${symbol}`);
-    bus.emit('toast', `📈 Beli ${qty} ${symbol} @ ${formatMoney(s.price)} = ${formatMoney(cost)}`);
+    bus.emit('toast', `Beli ${qty} ${symbol} @ ${formatMoney(s.price)} = ${formatMoney(cost)}`);
     bus.emit('stockTrade', { symbol, qty, price: s.price, side: 'buy' });
     return true;
   }
@@ -156,7 +156,7 @@ export class Economy {
     if (!s || qty <= 0) return false;
     const hold = this.save.stocks[symbol];
     if (!hold || hold.qty < qty) {
-      bus.emit('toast', `Kamu cuma punya ${hold ? hold.qty : 0} ${symbol}, bos.`);
+      bus.emit('toast', `Kamu hanya punya ${hold ? hold.qty : 0} ${symbol}.`);
       return false;
     }
     const proceeds = s.price * qty;
@@ -165,8 +165,8 @@ export class Economy {
     if (hold.qty === 0) hold.avg = 0;
     this._changeMoney(proceeds, `Jual saham ${symbol}`);
     bus.emit('toast', profit >= 0
-      ? `📈 Jual ${qty} ${symbol} @ ${formatMoney(s.price)} — cuan ${formatMoney(profit)}, goks!`
-      : `📉 Jual ${qty} ${symbol} @ ${formatMoney(s.price)} — rugi ${formatMoney(-profit)}, sabar bos.`);
+      ? `Jual ${qty} ${symbol} @ ${formatMoney(s.price)} — cuan ${formatMoney(profit)}, goks!`
+      : `Jual ${qty} ${symbol} @ ${formatMoney(s.price)} — rugi ${formatMoney(-profit)}, sabar.`);
     bus.emit('stockTrade', { symbol, qty, price: s.price, side: 'sell', profit });
     return true;
   }
@@ -222,7 +222,7 @@ export class Economy {
       this.save.stockPrices = this.save.stockPrices || {};
       this.save.stockPrices[s.symbol] = s.price;
     }
-    bus.emit('toast', `📰 ${item.text}`);
+    bus.emit('toast', `${item.text}`);
     bus.emit('stockNews', item);
   }
 
@@ -236,7 +236,7 @@ export class Economy {
       const income = this.incomePerMinute();
       if (income > 0) {
         this._changeMoney(income, 'Pendapatan bisnis');
-        bus.emit('toast', `💸 Pendapatan bisnis masuk ${formatMoney(income)}, bos. Santuy cuan!`);
+        bus.emit('toast', `Pendapatan bisnis masuk: ${formatMoney(income)}.`);
       }
     }
     // Bursa: harga bergerak tiap 5 detik.

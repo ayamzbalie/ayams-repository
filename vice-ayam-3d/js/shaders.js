@@ -23,18 +23,18 @@ function smoothstep(a, b, x) {
 // ------------------------------------------------------------
 const SKY_KEYS = [
   // jam,   top,        horizon,    bottom
-  [0.0,  '#060d1e', '#12203c', '#04060c'], // tengah malam biru tua
-  [4.5,  '#081226', '#16263f', '#04060c'], // dini hari
-  [5.8,  '#2c3e5e', '#b07a4e', '#1c1712'], // fajar awal hangat
-  [6.6,  '#4a74a8', '#f09a54', '#3a2c22'], // matahari terbit oranye
-  [8.0,  '#3d84c4', '#cfe0d8', '#6d7d72'], // pagi cerah hangat
-  [12.0, '#3378c2', '#d8e8dc', '#7d8f84'], // siang bolong
-  [16.0, '#3a72b4', '#ecd3a0', '#7d7a68'], // sore keemasan
-  [17.5, '#4a6a9e', '#f2a85c', '#5e4632'], // golden hour oranye-cokelat
-  [18.7, '#3c4e6e', '#e06a34', '#3e2a20'], // sunset oranye-cokelat
-  [19.6, '#1c2a44', '#8a5232', '#18120e'], // senja akhir
-  [20.8, '#0a1428', '#1e2e4a', '#060a12'], // malam turun
-  [24.0, '#060d1e', '#12203c', '#04060c'], // balik ke tengah malam
+  [0.0,  '#0d2b33', '#173f4a', '#081c22'], // tengah malam tinta teal
+  [4.5,  '#102f3a', '#1d4a56', '#081c22'], // dini hari
+  [5.8,  '#33566b', '#e08a6d', '#17363f'], // fajar karang pudar
+  [6.6,  '#6fa8bc', '#f2c078', '#2a4a52'], // matahari terbit hangat
+  [8.0,  '#63aec9', '#e9f2e4', '#5e8f96'], // pagi: langit pucat ke krem
+  [12.0, '#4f9ec4', '#eef3e2', '#4d8296'], // siang biru pudar, horizon krem
+  [16.0, '#5ea6c2', '#f4e3b8', '#4d8296'], // sore menghangat
+  [17.5, '#5e8fa8', '#f0a35e', '#33565f'], // jam emas
+  [18.7, '#33566b', '#e06a3a', '#17363f'], // matahari tenggelam karang
+  [19.6, '#17363f', '#b5502e', '#0d2b33'], // senja akhir terakota
+  [20.8, '#102f3a', '#1d4a56', '#081c22'], // malam turun
+  [24.0, '#0d2b33', '#173f4a', '#081c22'], // balik ke tengah malam
 ].map(([hour, top, horizon, bottom]) => ({
   hour,
   top: new THREE.Color(top),
@@ -197,9 +197,9 @@ export function createSky() {
   const uniforms = {
     uTime: { value: 0 },
     uNight: { value: 0 },
-    uTop: { value: new THREE.Color('#3d84c4') },
-    uHorizon: { value: new THREE.Color('#cfe0d8') },
-    uBottom: { value: new THREE.Color('#6d7d72') },
+    uTop: { value: new THREE.Color('#8fc7d4') },
+    uHorizon: { value: new THREE.Color('#f4ecd8') },
+    uBottom: { value: new THREE.Color('#6d9a9e') },
     uSunDir: { value: new THREE.Vector3(0, 1, 0) },
     uMoonDir: { value: new THREE.Vector3(0, -1, 0) },
     uSunColor: { value: new THREE.Color('#ffd9a0') },
@@ -215,7 +215,7 @@ export function createSky() {
     fog: false,
   });
 
-  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 24, 12), material);
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(1800, 20, 10), material);
   mesh.name = 'sky-dome';
   mesh.frustumCulled = false;
   mesh.renderOrder = -100;
@@ -259,10 +259,10 @@ export function createSky() {
       // putih hangat saat tinggi, biru pucat (cahaya bulan) malam.
       const lowSun = 1 - clamp(Math.abs(elev) * 2.4, 0, 1);
       _c1.set('#fff3d6');            // siang
-      _c2.set('#ff7a2e');            // sunset
+      _c2.set('#f07a3a');            // sunset karang
       sky.sunColor.lerpColors(_c1, _c2, lowSun * (1 - sky.nightFactor));
       if (sky.nightFactor > 0) {
-        _c2.set('#7d92c8');          // cahaya bulan
+        _c2.set('#bfe3ea');          // cahaya bulan pucat
         sky.sunColor.lerp(_c2, sky.nightFactor * 0.85);
       }
 
@@ -381,13 +381,13 @@ const OCEAN_FRAG = /* glsl */ `
     // Warna dasar: biru kehijauan natural, dangkal lebih cerah dekat pantai.
     float sd = shoreDist(p);
     float shallow = 1.0 - smoothstep(0.0, 90.0, max(sd, 0.0));
-    vec3 deepCol = mix(vec3(0.02, 0.17, 0.27), vec3(0.004, 0.03, 0.08), uNight);
-    vec3 shallowCol = mix(vec3(0.14, 0.44, 0.44), vec3(0.02, 0.09, 0.14), uNight);
+    vec3 deepCol = mix(vec3(0.03, 0.30, 0.36), vec3(0.02, 0.10, 0.13), uNight); // laut teal
+    vec3 shallowCol = mix(vec3(0.25, 0.62, 0.62), vec3(0.04, 0.16, 0.19), uNight); // teal muda dangkal
     vec3 col = mix(deepCol, shallowCol, shallow * 0.85);
 
     // Fresnel: pantulan langit di sudut landai.
     float fresnel = pow(1.0 - max(dot(viewDir, normal), 0.0), 3.0);
-    vec3 skyReflect = mix(vec3(0.42, 0.62, 0.74), vec3(0.04, 0.07, 0.16), uNight);
+    vec3 skyReflect = mix(vec3(0.62, 0.82, 0.86), vec3(0.05, 0.13, 0.16), uNight); // langit pucat
     // Semburat sunset di pantulan searah matahari.
     vec3 flatView = normalize(vec3(viewDir.x, 0.0, viewDir.z) + vec3(0.0001));
     vec3 flatSun = normalize(vec3(uSunDir.x, 0.0, uSunDir.z) + vec3(0.0001));
@@ -419,7 +419,7 @@ const OCEAN_FRAG = /* glsl */ `
     // Foam di puncak gelombang saat laut agak berombak.
     float crestFoam = smoothstep(0.3, 0.42, vCrest) * smoothstep(0.5, 0.85, foamNoise);
     foam = clamp(foam + crestFoam * 0.6, 0.0, 1.0);
-    vec3 foamCol = mix(vec3(0.96, 0.99, 1.0), vec3(0.35, 0.42, 0.55), uNight);
+    vec3 foamCol = mix(vec3(0.96, 0.93, 0.85), vec3(0.35, 0.45, 0.47), uNight); // busa krem
     col = mix(col, foamCol, foam * 0.9);
 
     // Sedikit transparan di air sangat dangkal biar pasir kelihatan.
@@ -447,7 +447,7 @@ export function createOcean(size) {
   });
 
   // Segmen cukup rapat untuk ombak besar; riak kecil dari fragment.
-  const geometry = new THREE.PlaneGeometry(oceanSize, oceanSize, 96, 96) // 9rb vertex, cukup untuk ombak besar;
+  const geometry = new THREE.PlaneGeometry(oceanSize, oceanSize, 64, 64); // segmen seperlunya untuk ombak besar
   geometry.rotateX(-Math.PI / 2);
   const mesh = new THREE.Mesh(geometry, material);
   mesh.name = 'ocean';
@@ -455,7 +455,7 @@ export function createOcean(size) {
   mesh.renderOrder = -10;
 
   const _sunCol = new THREE.Color();
-  const _warm = new THREE.Color('#ff8a3d');
+  const _warm = new THREE.Color('#f07a3a');
   const _noon = new THREE.Color('#fff3d6');
 
   const ocean = {

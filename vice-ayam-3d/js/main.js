@@ -25,7 +25,8 @@ if (isTouch) document.body.classList.add('touch');
 let save = defaultSave();
 let renderer, scene, camera, sun, hemi, sky, ocean, world, vehicles, entities;
 let weapons, missions, economy, audio, hud, touch;
-let camYaw = Math.PI, camPitch = 0.28, camDist = 6.2, zoomDist = 6.2;
+let camYaw = Math.PI, camPitch = 0.22, camDist = 5.6, zoomDist = 5.6;
+let _smoothMove = { x: 0, z: 0 }; // input dihaluskan agar start/stop tidak menyentak
 // Siklus hari lambat & mulai pagi cerah biar karakter jelas terlihat.
 // Ikuti config bila sudah masuk akal, selain itu pakai nilai aman ini.
 const DAY_LENGTH_SEC = Math.max(CONFIG.dayLengthSec || 0, 1200);
@@ -89,7 +90,7 @@ const nextFrame = () => new Promise((r) => requestAnimationFrame(r));
 
 // ---------------- inisialisasi bertahap ----------------
 async function init() {
-  setLoading(8, 'Nyiapin mesin kota…');
+  setLoading(8, 'Menyiapkan kota…');
   // Anti-lag: HP tanpa antialias + pixelRatio cap 1.25, desktop cap 1.5.
   renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, isTouch ? 1.25 : 1.5));
@@ -100,7 +101,7 @@ async function init() {
   document.body.prepend(renderer.domElement);
   scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xa8c4d8, 240, 1200);
-  camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 4200);
+  camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 2400);
   camera.position.set(380, 60, -420);
 
   hemi = new THREE.HemisphereLight(0xfff2d9, 0x5a4a33, 0.85);
@@ -109,23 +110,23 @@ async function init() {
   sun.castShadow = true;
   const shadowSize = isTouch ? 512 : 1024;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
-  sun.shadow.camera.left = -58; sun.shadow.camera.right = 58;
-  sun.shadow.camera.top = 58; sun.shadow.camera.bottom = -58;
+  sun.shadow.camera.left = -46; sun.shadow.camera.right = 46;
+  sun.shadow.camera.top = 46; sun.shadow.camera.bottom = -46;
   sun.shadow.camera.far = 420;
   scene.add(sun); scene.add(sun.target);
   await nextFrame();
 
-  setLoading(22, 'Ngecat tekstur kota…');
+  setLoading(22, 'Mewarnai bangunan…');
   const textures = makeTextures();
   sky = createSky(); scene.add(sky.mesh);
   ocean = createOcean(4200); scene.add(ocean.mesh);
   await nextFrame();
 
-  setLoading(42, 'Ngebangun distrik Kota Ayam…');
+  setLoading(42, 'Membangun lima distrik…');
   world = new World(scene, textures);
   await nextFrame();
 
-  setLoading(60, 'Parkir kendaraan & nyalain mesin…');
+  setLoading(60, 'Menyiapkan kendaraan…');
   vehicles = new VehicleManager(scene, textures, world);
   for (const spot of world.parkedSpots || []) {
     try { vehicles.spawn(spot.type || 'muscle', spot.x, spot.z, spot.heading || 0, { parked: true }); } catch (e) { /* spot opsional */ }
@@ -137,13 +138,13 @@ async function init() {
   vehicles.spawn('boat', 452, -160, Math.PI, { parked: true });
   await nextFrame();
 
-  setLoading(74, 'Ngebangunin warga & polisi…');
+  setLoading(74, 'Menyiapkan warga dan polisi…');
   entities = new EntityManager(scene, world, vehicles, textures);
   weapons = new WeaponManager(scene);
   if (entities.player.handR) weapons.attachTo(entities.player.handR);
   await nextFrame();
 
-  setLoading(86, 'Nyiapin misi, bursa & radio…');
+  setLoading(86, 'Menyiapkan misi dan radio…');
   const existing = loadGame();
   if (existing) save = existing;
   missions = new MissionManager(scene, save);
@@ -163,7 +164,7 @@ async function init() {
   addEventListener('resize', onResize);
   await nextFrame();
 
-  setLoading(100, 'Gas!');
+  setLoading(100, 'Kota siap.');
   setTimeout(() => {
     $('loading').classList.add('hidden');
     $('menu').classList.remove('hidden');
@@ -212,7 +213,7 @@ function doSave(silent) {
   collectSave();
   const ok = saveGame(save);
   if (ok) refreshContinueButton();
-  if (!silent) bus.emit('toast', ok ? '💾 Game tersimpan, bos.' : 'Gagal menyimpan.');
+  if (!silent) bus.emit('toast', ok ? 'Permainan tersimpan.' : 'Gagal menyimpan.');
   return ok;
 }
 function refreshContinueButton() {
@@ -220,8 +221,8 @@ function refreshContinueButton() {
   if (!btn) return;
   const has = safe('hasSave', () => hasSave());
   btn.disabled = !has;
-  btn.textContent = has ? '↻  LANJUTKAN' : '↻  LANJUTKAN';
-  btn.title = has ? 'Lanjut dari save terakhir' : 'Belum ada save — mulai dari GAS MAIN dulu';
+  btn.textContent = has ? 'LANJUTKAN' : 'LANJUTKAN';
+  btn.title = has ? 'Lanjut dari simpanan terakhir' : 'Belum ada simpanan — mulai permainan baru dulu';
 }
 
 // ---------------- mulai / menu ----------------
@@ -269,8 +270,8 @@ function startGame(fresh) {
   }
   ensurePlayerStanding();
   camYaw = entities.player.heading;
-  camPitch = 0.28;
-  zoomDist = 6.2;
+  camPitch = 0.22;
+  zoomDist = 5.6;
   state.hour = START_HOUR; // pagi cerah: karakter & jalanan jelas terlihat
   updateClockEl();
   $('menu').classList.add('hidden');
@@ -280,8 +281,8 @@ function startGame(fresh) {
   started = true;
   snapCamera();
   touch.setMode('foot');
-  hud.toast(fresh ? 'Selamat datang di Kota Ayam! Ikuti penanda kuning buat misi pertama.' : 'Lanjut lagi, bos. Kota nungguin lo.');
-  bus.emit('objective', 'Jelajahi kota, sikat misi, atau ngebut di Pantai Timur 🌴');
+  hud.toast(fresh ? 'Selamat datang di Kota Ayam. Penanda kuning menunjukkan misi pertama.' : 'Selamat datang kembali di Kota Ayam.');
+  bus.emit('objective', 'Jelajahi kota, ambil misi di penanda kuning, atau berkendara di Pantai Timur.');
 }
 function quitToMenu() {
   doSave(true);
@@ -313,17 +314,17 @@ const hudCallbacks = {
     const code = exportSaveCode(collectSave());
     $('savecode-text').value = code;
     if (navigator.clipboard) navigator.clipboard.writeText(code).catch(() => {});
-    hud.toast('🔑 Kode save disalin!');
+    hud.toast('Kode simpan disalin.');
   },
   onImportCode: () => {
     const s = importSaveCode($('savecode-text').value.trim());
-    if (!s) { hud.toast('Kode save nggak valid, bos.'); return; }
+    if (!s) { hud.toast('Kode simpan tidak valid.'); return; }
     save = s; saveGame(save);
     missions = new MissionManager(scene, save);
     economy = new Economy(save);
     applySaveToState(true);
     closePanels();
-    hud.toast('✅ Progres dari kode save dimuat!');
+    hud.toast('Progres dari kode simpan dimuat.');
   },
   onCloseShop: () => { panelOpen = null; },
   onCloseWardrobe: () => { panelOpen = null; },
@@ -331,7 +332,7 @@ const hudCallbacks = {
   onClosePhone: () => { panelOpen = null; },
   onWaypoint: (x, z) => {
     state.waypoint = (x === null || x === undefined) ? null : { x, z };
-    if (state.waypoint) hud.toast('📍 Waypoint dipasang. Ikuti garis kuning di minimap.');
+    if (state.waypoint) hud.toast('Penanda dipasang. Ikuti garis kuning di minimap.');
   },
   onMapToggle: () => {},
 };
@@ -357,7 +358,7 @@ function shopItem(html, onClick, disabled) {
 }
 function openAmmu() {
   openPanel('shop');
-  $('shop-title').textContent = '🔫 Toko Senjata Ayam';
+  $('shop-title').textContent = 'Toko Senjata Ayam';
   const wrap = $('shop-items'); wrap.innerHTML = '';
   for (const def of WEAPON_DEFS.slice(1)) {
     const owned = weapons.owned[def.id];
@@ -366,68 +367,68 @@ function openAmmu() {
       : `${def.name} — ${formatMoney(def.price)}`;
     wrap.appendChild(shopItem(label, () => {
       const cost = owned ? def.ammoPrice : def.price;
-      if (state.money < cost) { hud.toast('Duit kurang, bos. Sikat misi dulu.'); return; }
+      if (state.money < cost) { hud.toast('Uang tidak cukup. Ambil misi dulu.'); return; }
       state.money -= cost;
       weapons.give(def.id, owned ? def.mag * 2 : def.mag * 3);
       weapons.switchTo(WEAPON_DEFS.indexOf(def));
-      hud.toast(`🔫 ${def.name} siap dipakai!`);
+      hud.toast(`${def.name} siap dipakai.`);
       openAmmu();
     }, state.money < (owned ? def.ammoPrice : def.price)));
   }
-  wrap.appendChild(shopItem(`🛡️ Armor penuh — $400`, () => {
-    if (state.money < 400) { hud.toast('Duit kurang, bos.'); return; }
-    state.money -= 400; state.armor = 100; hud.toast('🛡️ Armor penuh!');
+  wrap.appendChild(shopItem(`Armor penuh — $400`, () => {
+    if (state.money < 400) { hud.toast('Uang tidak cukup.'); return; }
+    state.money -= 400; state.armor = 100; hud.toast('Pelindung terisi penuh.');
   }, state.money < 400 || state.armor >= 100));
-  wrap.appendChild(shopItem(`❤️ Obat / health penuh — $150`, () => {
-    if (state.money < 150) { hud.toast('Duit kurang, bos.'); return; }
-    state.money -= 150; state.health = 100; hud.toast('❤️ Badan segar lagi!');
+  wrap.appendChild(shopItem(`Obat / health penuh — $150`, () => {
+    if (state.money < 150) { hud.toast('Uang tidak cukup.'); return; }
+    state.money -= 150; state.health = 100; hud.toast('Kesehatan pulih.');
   }, state.money < 150 || state.health >= 100));
 }
 function openSpray() {
   openPanel('shop');
-  $('shop-title').textContent = '🎨 Bengkel Cat & Modif';
+  $('shop-title').textContent = 'Bengkel Cat & Modif';
   const wrap = $('shop-items'); wrap.innerHTML = '';
   const veh = state.inVehicle;
-  wrap.appendChild(shopItem(`🔧 Perbaiki kendaraan + hapus bintang — $250`, () => {
-    if (!veh) { hud.toast('Bawa kendaraan lo masuk dulu, bos.'); return; }
-    if (state.money < 250) { hud.toast('Duit kurang, bos.'); return; }
+  wrap.appendChild(shopItem(`Perbaiki kendaraan + hapus bintang — $250`, () => {
+    if (!veh) { hud.toast('Bawa kendaraan masuk dulu.'); return; }
+    if (state.money < 250) { hud.toast('Uang tidak cukup.'); return; }
     state.money -= 250; veh.repair(); veh.flatTires = false;
     entities.clearWanted();
-    hud.toast("✨ Kinclong! Bintang polisi ilang.");
+    hud.toast("Cat baru selesai. Bintang polisi hilang.");
     closePanels();
   }, !veh || state.money < 250));
   const colors = ['#b03a2e', '#2e6b46', '#d9a441', '#5a4632', '#31597f', '#c65a1e', '#e8ddc8', '#1c1c1e'];
   const names = ['Merah Bata', 'Hijau Tentara', 'Kuning Mustard', 'Cokelat Tanah', 'Biru Denim', 'Oranye Karat', 'Putih Krim', 'Hitam Aspal'];
   colors.forEach((c, i) => {
     wrap.appendChild(shopItem(`<span class="swatch" style="background:${c}"></span> Cat ${names[i]} — $120`, () => {
-      if (!veh) { hud.toast('Bawa kendaraan lo masuk dulu, bos.'); return; }
-      if (state.money < 120) { hud.toast('Duit kurang, bos.'); return; }
+      if (!veh) { hud.toast('Bawa kendaraan masuk dulu.'); return; }
+      if (state.money < 120) { hud.toast('Uang tidak cukup.'); return; }
       state.money -= 120; veh.setColor(c);
-      hud.toast(`🎨 Cat ${names[i]} nempel!`);
+      hud.toast(`Cat ${names[i]} terpasang.`);
     }, !veh || state.money < 120));
   });
-  wrap.appendChild(shopItem(`🚀 Upgrade mesin + nitro permanen sesi ini — $800`, () => {
-    if (!veh) { hud.toast('Bawa kendaraan lo masuk dulu, bos.'); return; }
-    if (state.money < 800) { hud.toast('Duit kurang, bos.'); return; }
+  wrap.appendChild(shopItem(`Upgrade mesin + nitro permanen sesi ini — $800`, () => {
+    if (!veh) { hud.toast('Bawa kendaraan masuk dulu.'); return; }
+    if (state.money < 800) { hud.toast('Uang tidak cukup.'); return; }
     state.money -= 800; veh.maxSpeed *= 1.18; veh.nitroFuel = 100;
-    hud.toast('🚀 Mesin makin galak!');
+    hud.toast('Mesin ditingkatkan.');
   }, !veh || state.money < 800));
 }
 function openPropertyShop() {
   openPanel('shop');
-  $('shop-title').textContent = '🏠 Properti & Bisnis Kota Ayam';
+  $('shop-title').textContent = 'Properti & Bisnis Kota Ayam';
   const wrap = $('shop-items'); wrap.innerHTML = '';
   for (const p of PROPERTIES) {
     const owned = economy.ownsProperty(p.id);
     wrap.appendChild(shopItem(
-      `${owned ? '✅' : '🏠'} ${p.name} — ${owned ? 'punyamu (save + wardrobe)' : formatMoney(p.price)}<small>${p.desc || ''}</small>`,
+      `${owned ? '' : ''} ${p.name} — ${owned ? 'punyamu (save + wardrobe)' : formatMoney(p.price)}<small>${p.desc || ''}</small>`,
       () => { if (economy.buyProperty(p.id)) { doSave(true); openPropertyShop(); } },
       owned));
   }
   for (const b of BUSINESSES) {
     const owned = economy.ownsBusiness(b.id);
     wrap.appendChild(shopItem(
-      `${owned ? '✅' : '💼'} ${b.name} — ${owned ? `ngasih ${formatMoney(b.incomePerMin)}/menit` : formatMoney(b.price)}<small>${b.desc || ''}</small>`,
+      `${owned ? '' : ''} ${b.name} — ${owned ? `memberi ${formatMoney(b.incomePerMin)}/menit` : formatMoney(b.price)}<small>${b.desc || ''}</small>`,
       () => { if (economy.buyBusiness(b.id)) { doSave(true); openPropertyShop(); } },
       owned));
   }
@@ -436,9 +437,9 @@ function renderWardrobe() {
   const wrap = $('wardrobe-items'); wrap.innerHTML = '';
   const names = ['Jaket Hijau Tentara', 'Kemeja Cokelat Oranye', 'Hitam Jalanan', 'Kuning Mustard', 'Denim Biru', 'Setelan Krem'];
   names.forEach((n, i) => {
-    const b = shopItem(`${state.outfit === i ? '✅' : '👔'} ${n}`, () => {
+    const b = shopItem(`${state.outfit === i ? '' : ''} ${n}`, () => {
       state.outfit = i; entities.player.setOutfit(i); doSave(true); renderWardrobe();
-      hud.toast(`👔 Outfit ${n} dipakai!`);
+      hud.toast(`Outfit ${n} dipakai!`);
     });
     b.classList.add('wardrobe-item');
     wrap.appendChild(b);
@@ -446,7 +447,7 @@ function renderWardrobe() {
 }
 function renderPhone() {
   $('phone-money').innerHTML =
-    `💵 ${formatMoney(state.money)} · Portofolio ${formatMoney(economy.portfolioValue())} · Bisnis ${formatMoney(economy.incomePerMinute())}/mnt`;
+    `${formatMoney(state.money)} · Portofolio ${formatMoney(economy.portfolioValue())} · Bisnis ${formatMoney(economy.incomePerMinute())}/mnt`;
   const wrap = $('phone-stocks'); wrap.innerHTML = '';
   for (const s of economy.stocks) {
     const hold = (save.stocks[s.symbol] || {}).qty || 0;
@@ -470,7 +471,7 @@ function enterVehicle(veh) {
   if (!veh || veh.dead) return;
   if (veh.driver === 'ai') { // bajak!
     bus.emit('crime', 1);
-    hud.toast('🚗 Dibajak! Pemiliknya nggak senang…');
+    hud.toast('Kendaraan diambil. Pemiliknya tidak senang.');
     veh.driver = null;
   }
   state.inVehicle = veh;
@@ -483,8 +484,8 @@ function enterVehicle(veh) {
   audio.setRadio(state.radio);
   bus.emit('vehicleEnter', veh);
   hud.radioBanner(RADIO_STATIONS[state.radio] ? RADIO_STATIONS[state.radio].name || RADIO_STATIONS[state.radio] : 'Radio');
-  if (veh.type === 'taxi') hud.toast('🚕 Tekan T buat mulai Taxi Driver');
-  if (veh.type === 'police' || veh.type === 'swat') hud.toast('🚓 Tekan T buat mode Vigilante');
+  if (veh.type === 'taxi') hud.toast('Tekan T untuk mulai mengantar penumpang');
+  if (veh.type === 'police' || veh.type === 'swat') hud.toast('Tekan T untuk mode patroli');
 }
 function exitVehicle(silent) {
   const veh = state.inVehicle;
@@ -513,10 +514,10 @@ function exitVehicle(silent) {
 function nearestInteraction() {
   const p = state.inVehicle ? state.inVehicle.pos : entities.player.pos;
   const spots = [
-    { kind: 'ammu', x: SHOP_POINTS.ammu.x, z: SHOP_POINTS.ammu.z, label: 'F — Masuk Toko Senjata 🔫' },
-    ...SHOP_POINTS.spray.map((s) => ({ kind: 'spray', x: s.x, z: s.z, label: 'F — Bengkel Cat & Modif 🎨' })),
+    { kind: 'ammu', x: SHOP_POINTS.ammu.x, z: SHOP_POINTS.ammu.z, label: 'F — Masuk Toko Senjata ' },
+    ...SHOP_POINTS.spray.map((s) => ({ kind: 'spray', x: s.x, z: s.z, label: 'F — Bengkel Cat & Modif ' })),
     ...PROPERTIES.map((pr) => ({ kind: 'property', x: pr.x, z: pr.z, label: economy.ownsProperty(pr.id) ? `F — Safehouse ${pr.name} (save+wardrobe)` : `F — Beli ${pr.name} ${formatMoney(pr.price)}` })),
-    ...BUSINESSES.map((b) => ({ kind: 'property', x: b.x, z: b.z, label: economy.ownsBusiness(b.id) ? `💼 ${b.name} (milikmu)` : `F — Beli bisnis ${b.name} ${formatMoney(b.price)}` })),
+    ...BUSINESSES.map((b) => ({ kind: 'property', x: b.x, z: b.z, label: economy.ownsBusiness(b.id) ? `${b.name} (milikmu)` : `F — Beli bisnis ${b.name} ${formatMoney(b.price)}` })),
   ];
   let best = null, bd = 9;
   for (const s of spots) {
@@ -541,7 +542,7 @@ function doInteract() {
   }
   if (state.inVehicle) {
     if (state.inVehicle.kind === 'heli' && state.inVehicle.pos.y > world.groundHeight(state.inVehicle.pos.x, state.inVehicle.pos.z) + 3) {
-      hud.toast('🚁 Mendarat dulu baru turun, bos!');
+      hud.toast('Mendarat dulu sebelum turun.');
       return;
     }
     exitVehicle(false);
@@ -549,7 +550,7 @@ function doInteract() {
 }
 
 function cycleRadio() {
-  if (!state.inVehicle) { hud.toast('📻 Radio cuma bunyi di kendaraan, bos.'); return; }
+  if (!state.inVehicle) { hud.toast('Radio hanya terdengar di dalam kendaraan.'); return; }
   const name = audio.cycleRadio();
   state.radio = audio.radio;
   hud.radioBanner(name);
@@ -557,7 +558,7 @@ function cycleRadio() {
 }
 function cycleCamera() {
   state.cameraMode = (state.cameraMode + 1) % 3;
-  hud.toast(['📷 Kamera jauh', '📷 Kamera dekat', '📷 Kamera kap (first-person)'][state.cameraMode]);
+  hud.toast(['Kamera jauh', 'Kamera dekat', 'Kamera kap mesin'][state.cameraMode]);
 }
 
 // ---------------- input ----------------
@@ -595,7 +596,7 @@ function bindInput() {
       const v = state.inVehicle;
       if (v && v.type === 'taxi') missions.startTaxi();
       else if (v && (v.type === 'police' || v.type === 'swat')) missions.startVigilante();
-      else hud.toast('Mode T cuma di taksi / mobil polisi, bos.');
+      else hud.toast('Mode T hanya untuk taksi dan mobil polisi.');
     }
     if (k === 'tab') hud.showWeaponWheel(
       WEAPON_DEFS.map((w) => ({ name: w.name, owned: !!weapons.owned[w.id] })), weapons.current);
@@ -617,16 +618,22 @@ function bindInput() {
   // Mouse/sentuh: drag putar kamera, klik kiri tembak, klik kanan bidik.
   // Listener di WINDOW (bukan hanya canvas) supaya overlay HUD/panel
   // transparan tidak menelan drag; klik pada tombol/panel diabaikan.
-  let dragging = false, moved = 0, lx = 0, ly = 0;
+  let dragging = false, moved = 0, lx = 0, ly = 0, camPointer = null;
   const isUiTarget = (e) => {
     const t = e.target;
     return !!(t && t.closest && t.closest(
-      'button, .panel-wrap, .overlay-screen, #bigmap-wrap, #touch-ui, textarea, input, a'));
+      'button, .panel-wrap, .overlay-screen, #bigmap-wrap, #joy, textarea, input, a'));
   };
   addEventListener('pointerdown', (e) => {
     if (state.mode !== 'playing' || panelOpen || hud.mapOpen || isUiTarget(e)) return;
     safe('audio-init', () => { audio.init(); audio.resume(); });
-    if (e.pointerType === 'touch') { lx = e.clientX; ly = e.clientY; dragging = true; _dragging = true; moved = 0; return; }
+    if (e.pointerType === 'touch') {
+      // Jari di paruh kiri = joystick melayang (hud.js); jari lain = kamera.
+      if (e.clientX < innerWidth * 0.45 && e.clientY > innerHeight * 0.35) return;
+      if (camPointer !== null) return;
+      camPointer = e.pointerId;
+      lx = e.clientX; ly = e.clientY; dragging = true; _dragging = true; moved = 0; return;
+    }
     if (e.button === 2) { aiming = true; return; }
     if (e.button === 0) {
       dragging = true; _dragging = true; moved = 0; lx = e.clientX; ly = e.clientY;
@@ -635,16 +642,21 @@ function bindInput() {
   });
   addEventListener('pointermove', (e) => {
     if (!dragging || state.mode !== 'playing') return;
+    if (e.pointerType === 'touch' && e.pointerId !== camPointer) return;
     const dx = e.clientX - lx, dy = e.clientY - ly;
     lx = e.clientX; ly = e.clientY;
     moved += Math.abs(dx) + Math.abs(dy);
     if (moved > 8) firing = false; // lagi muter kamera, jangan ikut nembak
-    camYaw -= dx * 0.0052;
-    camPitch = clamp(camPitch + dy * 0.004, -0.12, 1.15);
+    const sens = e.pointerType === 'touch' ? 0.0075 : 0.0052;
+    camYaw -= dx * sens;
+    camPitch = clamp(camPitch + dy * sens * 0.72, -0.08, 1.05);
   });
   const endPointer = (e) => {
     if (e.button === 2) aiming = false;
-    if (e.button === 0 || e.pointerType === 'touch') { firing = false; dragging = false; _dragging = false; }
+    if (e.pointerType === 'touch' && e.pointerId !== camPointer) return;
+    if (e.button === 0 || e.pointerType === 'touch') {
+      firing = false; dragging = false; _dragging = false; camPointer = null;
+    }
   };
   addEventListener('pointerup', endPointer);
   addEventListener('pointercancel', endPointer);
@@ -689,7 +701,7 @@ function onWasted() {
     state.health = 100;
     state.mode = 'playing';
     snapCamera();
-    hud.toast('🏥 Bangun di rumah sakit. Biaya perawatan kepotong 10%.');
+    hud.toast('Kamu bangun di rumah sakit. Biaya perawatan 10% dipotong.');
     doSave(true);
   }, 3200);
 }
@@ -711,7 +723,7 @@ function onBusted() {
     state.health = 100;
     state.mode = 'playing';
     snapCamera();
-    hud.toast('🚓 Bebas bersyarat. Senjata berat disita, denda 15%.');
+    hud.toast('Kamu dibebaskan. Senjata berat disita dan denda 15% dipotong.');
     doSave(true);
   }, 3200);
 }
@@ -776,9 +788,19 @@ function step(dt) {
   }
   if (keyImpulse.t > 0) keyImpulse.t = Math.max(0, keyImpulse.t - dt);
   const inputBlocked = !!panelOpen || hud.mapOpen; // lagi di toko/peta: jangan jalan
-  const moveZ = inputBlocked ? 0 : clamp(fwd + clamp(-(ti.moveZ || 0), -1, 1), -1, 1);
-  const moveX = inputBlocked ? 0 : clamp(side + clamp(ti.moveX || 0, -1, 1), -1, 1);
-  const sprint = !inputBlocked && !!(keys.shift || ti.sprint);
+  const rawZ = inputBlocked ? 0 : clamp(fwd + clamp(-(ti.moveZ || 0), -1, 1), -1, 1);
+  const rawX = inputBlocked ? 0 : clamp(side + clamp(ti.moveX || 0, -1, 1), -1, 1);
+  // Serang halus 90 ms: terasa responsif tanpa menyentak; kendaraan
+  // memakai input mentah agar setir tidak terasa lambat.
+  const kSmooth = 1 - Math.exp(-16 * dt);
+  _smoothMove.x += (rawX - _smoothMove.x) * kSmooth;
+  _smoothMove.z += (rawZ - _smoothMove.z) * kSmooth;
+  if (Math.abs(_smoothMove.x) < 0.02) _smoothMove.x = 0;
+  if (Math.abs(_smoothMove.z) < 0.02) _smoothMove.z = 0;
+  const vehNow = state.inVehicle;
+  const moveZ = vehNow ? rawZ : _smoothMove.z;
+  const moveX = vehNow ? rawX : _smoothMove.x;
+  const sprint = !inputBlocked && !!(keys.shift || ti.sprint || (!vehNow && ti.sprintEdge));
   const jump = !inputBlocked && !!(keys[' '] || ti.jump);
   const veh = state.inVehicle;
 
@@ -860,8 +882,8 @@ function step(dt) {
       const prompt = $('interact-prompt');
       if (spot && !panelOpen) { prompt.textContent = spot.label; prompt.classList.remove('hidden'); }
       else if (nearVeh) { prompt.textContent = `F — Naik ${nearVeh.def.name}`; prompt.classList.remove('hidden'); }
-      else if (veh && veh.type === 'taxi') { prompt.textContent = 'T — Mulai Taxi Driver 🚕'; prompt.classList.remove('hidden'); }
-      else if (veh && (veh.type === 'police' || veh.type === 'swat')) { prompt.textContent = 'T — Mode Vigilante 🚓'; prompt.classList.remove('hidden'); }
+      else if (veh && veh.type === 'taxi') { prompt.textContent = 'T — Antar penumpang'; prompt.classList.remove('hidden'); }
+      else if (veh && (veh.type === 'police' || veh.type === 'swat')) { prompt.textContent = 'T — Mode patroli'; prompt.classList.remove('hidden'); }
       else prompt.classList.add('hidden');
     });
   }
@@ -895,6 +917,11 @@ function updateCamera(dt) {
   const veh = state.inVehicle;
   const target = veh ? veh.pos : entities.player.pos;
   const speedBoost = veh ? clamp(Math.abs(veh.speed) / 55, 0, 1) : 0;
+  if (!veh && !draggingCamera() && Math.hypot(_smoothMove.x, _smoothMove.z) > 0.55
+      && !(aiming || touch.input.aim)) {
+    // Berjalan jauh: kamera mengikuti arah hadap pemain secara perlahan.
+    camYaw = angleLerp(camYaw, entities.player.heading, dt * 0.55);
+  }
   if (veh && Math.abs(veh.speed) > 6 && !draggingCamera()) {
     // kamera perlahan menyelaraskan diri ke arah kendaraan saat melaju
     camYaw = angleLerp(camYaw, veh.heading, dt * 1.6);
@@ -920,7 +947,7 @@ function updateCamera(dt) {
     camera.lookAt(_look);
   } else {
     // Jarak dasar: scroll zoom (4–15 m); mode dekat membatasi, kendaraan
-    // minimal 10,5 m + menjauh saat ngebut; membidik mendekat.
+    // minimal 10,5 m + menjauh saat melaju; membidik mendekat.
     let baseDist = veh ? Math.max(zoomDist, 10.5) + speedBoost * 3.5 : zoomDist;
     if (state.cameraMode === 1 && !veh) baseDist = Math.min(baseDist, 5);
     if (aiming || touch.input.aim) baseDist = Math.max(3.2, baseDist - 3.2);
@@ -932,7 +959,11 @@ function updateCamera(dt) {
     _camPos.set(cx + shakeX, cy + shakeY, cz);
     // Lerp cepat tapi halus; snapCamera() menangani lompatan menu->main.
     camera.position.lerp(_camPos, 1 - Math.exp(-14 * dt));
-    camera.lookAt(target.x, target.y + 1.7 + recoilKick * 4, target.z);
+    const shoulder = (aiming || touch.input.aim) && !veh ? 0.85 : 0;
+    camera.lookAt(
+      target.x + Math.cos(camYaw) * shoulder,
+      target.y + 1.7 + recoilKick * 4,
+      target.z - Math.sin(camYaw) * shoulder);
   }
   const targetFov = 62 + (veh && veh.nitroActive ? 11 : 0) + speedBoost * 5;
   if (Math.abs(camera.fov - targetFov) > 0.1) {
@@ -975,7 +1006,7 @@ function loop(now) {
 // InstancedMesh berbentang kota (bounding besar) tidak pernah dimatikan.
 let _cullList = null, _cullT = 0;
 function cullFarStatic(frame) {
-  if (!world || !world.root || state.mode !== 'playing') return;
+  if (!world || !world.root) return;
   _cullT -= frame;
   if (_cullT > 0) return;
   _cullT = 0.5;
@@ -992,8 +1023,9 @@ function cullFarStatic(frame) {
       _cullList.push({ o, x: v.x, z: v.z, r });
     });
   }
-  const p = state.inVehicle ? state.inVehicle.pos : entities.player.pos;
-  const R = isTouch ? 330 : 430;
+  const p = state.mode === 'menu' ? camera.position
+    : (state.inVehicle ? state.inVehicle.pos : entities.player.pos);
+  const R = isTouch ? 265 : 360;
   for (const it of _cullList) {
     const dx = it.x - p.x, dz = it.z - p.z;
     const lim = R + it.r;
@@ -1041,5 +1073,5 @@ window.__viceStats = () => renderer ? { calls: renderer.info.render.calls, tris:
 
 init().catch((err) => {
   console.error(err);
-  setLoading(100, 'Waduh, gagal muat: ' + err.message + ' — coba refresh, bos.');
+  setLoading(100, 'Gagal memuat: ' + err.message + ' — muat ulang halaman.');
 });

@@ -18,7 +18,7 @@ const TAXI_DESTINATIONS = [
   { x: 640, z: -80, name: 'Palm Island' }, { x: -120, z: -120, name: 'Downtown' },
   { x: 360, z: 120, name: 'Beachfront Avenue' }, { x: -240, z: 120, name: 'Bengkel Cat' },
 ];
-const SPEAKERS = ['Bos Ayam', 'Sari', 'Rudi', 'Coco', 'Pak Danu'];
+const SPEAKERS = ['Pak Danu', 'Sari', 'Rudi', 'Coco', 'Pak Danu'];
 // Warna marker: kuning hangat wajar ala penanda misi klasik, bukan mencolok.
 const MARKER_COLOR = 0xffc94d;
 const OBJECTIVE_COLOR = 0xffb52e;
@@ -65,8 +65,8 @@ export class MissionManager {
     this._buildObjectiveMarker();
     if (scene) _managerByScene.set(scene, this);
 
-    this._onDead = () => { if (!this._disposed && this.active) this._fail('Kamu tumbang, misi gagal, bos.'); };
-    this._onBusted = () => { if (!this._disposed && this.active) this._fail('Ketangkep polisi, misi gagal, bos.'); };
+    this._onDead = () => { if (!this._disposed && this.active) this._fail('Kamu tumbang, misi gagal.'); };
+    this._onBusted = () => { if (!this._disposed && this.active) this._fail('Tertangkap polisi, misi gagal.'); };
     bus.on('playerDead', this._onDead);
     bus.on('playerBusted', this._onBusted);
   }
@@ -250,8 +250,8 @@ export class MissionManager {
         bus.emit('collectAyam', total);
         if (state && state.stats) state.stats.ayam = total;
         bus.emit('toast', total >= 25
-          ? `🐔 AYAM EMAS LENGKAP 25/25! Legenda kota, bos! +${formatMoney(reward)}`
-          : `🐔 Ayam Emas ${total}/25 ketemu! +${formatMoney(reward)}`);
+          ? `Ayam Emas lengkap 25/25. Koleksi selesai. +${formatMoney(reward)}`
+          : `Ayam Emas ${total}/25 ketemu! +${formatMoney(reward)}`);
         bus.emit('pickup', { kind: 'ayam', total });
       }
     }
@@ -280,16 +280,16 @@ export class MissionManager {
 
   // ================= misi story =================
   start(id) {
-    if (this.active) { bus.emit('toast', 'Selesaikan misi yang lagi jalan dulu, bos!'); return false; }
+    if (this.active) { bus.emit('toast', 'Selesaikan misi yang lagi jalan dulu!'); return false; }
     const def = (MISSION_DEFS || []).find((m) => m.id === id);
     if (!def || !Array.isArray(def.stages) || def.stages.length === 0) return false;
-    if (this.save.missionsDone.includes(id)) { bus.emit('toast', 'Misi itu udah beres, bos.'); return false; }
+    if (this.save.missionsDone.includes(id)) { bus.emit('toast', 'Misi itu sudah selesai.'); return false; }
     this.active = {
       kind: 'story', def, stageIndex: -1, stage: null, timeLeft: 0,
       target: null, collectLeft: 0, raceIndex: 0, checkpoints: [], hadWanted: false,
     };
-    this._dialog(SPEAKERS[0], def.desc || `Gas kerjain: ${def.title}`);
-    bus.emit('toast', `📋 Misi baru: ${def.title} (hadiah ${formatMoney(def.reward || 0)})`);
+    this._dialog(SPEAKERS[0], def.desc || `Tugas berikutnya: ${def.title}`);
+    bus.emit('toast', `Misi baru: ${def.title} (hadiah ${formatMoney(def.reward || 0)})`);
     this._nextStage();
     return true;
   }
@@ -334,13 +334,13 @@ export class MissionManager {
     if (!this.save.missionsDone.includes(def.id)) this.save.missionsDone.push(def.id);
     this._pay(this._ctx, def.reward || 0, def.title);
     this._objective('');
-    this._dialog('Bos Ayam', `Kerja bagus, bos! ${def.title} beres. Duitnya udah masuk.`);
-    bus.emit('toast', `🏆 Misi selesai: ${def.title} +${formatMoney(def.reward || 0)}`);
+    this._dialog('Pak Danu', `${def.title} selesai. Bayarannya sudah masuk.`);
+    bus.emit('toast', `Misi selesai: ${def.title} +${formatMoney(def.reward || 0)}`);
     bus.emit('missionDone', def);
     this.startCooldown = 3;
     const total = this.save.missionsDone.length;
     const all = (MISSION_DEFS || []).length;
-    if (all && total >= all) bus.emit('toast', '👑 SEMUA MISI STORY BERES! Kamu raja kota sekarang, bos!');
+    if (all && total >= all) bus.emit('toast', 'SEMUA MISI STORY BERES! Kamu raja kota sekarang!');
   }
 
   _fail(reason) {
@@ -349,7 +349,7 @@ export class MissionManager {
       : this.active.kind === 'taxi' ? 'Taxi Driver' : 'Vigilante';
     this._cleanupActive();
     this._objective('');
-    bus.emit('toast', `❌ ${title} gagal. ${reason || ''}`);
+    bus.emit('toast', `${title} gagal. ${reason || ''}`);
     this.startCooldown = 4;
   }
 
@@ -362,7 +362,7 @@ export class MissionManager {
     if (this.active.kind === 'taxi') this._removePassenger();
     this._cleanupActive();
     this._objective('');
-    bus.emit('toast', `Misi ${title} dibatalkan. Santuy, bisa coba lagi nanti.`);
+    bus.emit('toast', `Misi ${title} dibatalkan. Misi bisa dicoba lagi nanti.`);
     this.startCooldown = 3;
     return true;
   }
@@ -481,7 +481,7 @@ export class MissionManager {
     ref.group.position.y = 0.75;
     if (ref.skull) ref.skull.visible = false;
     const left = this._ownedTargets.filter((t) => !t.ref.dead).length;
-    bus.emit('toast', left > 0 ? `💥 Target hancur! ${left} lagi, bos!` : '💥 Semua target hancur!');
+    bus.emit('toast', left > 0 ? `Target hancur! ${left} lagi!` : 'Semua target hancur!');
     if (this.active && this.active.stage) {
       this._objective(`${this.active.stage.label || 'Hancurkan target'} (${left} tersisa)`);
     }
@@ -549,14 +549,14 @@ export class MissionManager {
 
   // ================= taxi driver =================
   startTaxi() {
-    if (this.active) { bus.emit('toast', 'Selesaikan misi yang lagi jalan dulu, bos!'); return false; }
+    if (this.active) { bus.emit('toast', 'Selesaikan misi yang lagi jalan dulu!'); return false; }
     const ctx = this._ctx;
     if (!ctx || !ctx.inVehicle || ctx.vehicleType !== 'taxi') {
-      bus.emit('toast', '🚕 Butuh naik Taksi dulu buat jadi sopir, bos!');
+      bus.emit('toast', 'Butuh naik Taksi dulu buat jadi sopir!');
       return false;
     }
     this.active = { kind: 'taxi', phase: 'pickup', level: 1, fares: 0, passenger: null, dest: null, timeLeft: 0, target: null };
-    this._dialog('Dispatch Taksi', 'Ada penumpang nunggu, bos. Jemput yang sopan, antar yang ngebut!');
+    this._dialog('Dispatch Taksi', 'Ada penumpang menunggu. Jemput di titik kuning, antar ke tujuan.');
     this._spawnPassenger(ctx);
     return true;
   }
@@ -603,7 +603,7 @@ export class MissionManager {
     a.timeLeft = 75;
     this._showObjective(x, z, MARKER_COLOR);
     this._setWaypoint(ctx, x, z);
-    this._objective(`🚕 Jemput penumpang (level ${a.level}) — berhenti di dekatnya`);
+    this._objective(`Jemput penumpang (level ${a.level}) — berhenti di dekatnya`);
   }
 
   _removePassenger() {
@@ -619,7 +619,7 @@ export class MissionManager {
     if (!ctx.inVehicle || ctx.vehicleType !== 'taxi') { this._fail('Kamu keluar dari taksi.'); return; }
     a.timeLeft -= dt;
     if (a.timeLeft <= 0) {
-      bus.emit('toast', '⏰ Penumpang keburu kabur, bos! Cari yang lain.');
+      bus.emit('toast', '⏰ Penumpang keburu kabur! Cari yang lain.');
       this._removePassenger();
       a.level = Math.max(1, a.level - 1);
       this._spawnPassenger(ctx);
@@ -649,25 +649,25 @@ export class MissionManager {
         a.timeTotal = a.timeLeft;
         this._showObjective(dest.x, dest.z, 0x7fae4c);
         this._setWaypoint(ctx, dest.x, dest.z);
-        this._dialog('Penumpang', `Antar saya ke ${dest.name}, bos. Ngebut dikit boleh lah!`);
-        this._objective(`🚕 Antar ke ${dest.name} — ${Math.ceil(a.timeLeft)} dtk`);
+        this._dialog('Penumpang', `Antar saya ke ${dest.name}. Tolong jangan terlalu lama.`);
+        this._objective(`Antar ke ${dest.name} — ${Math.ceil(a.timeLeft)} dtk`);
       } else if (d < 9 && speed >= 2.5) {
-        this._objective('🚕 Berhenti dulu di dekat penumpang, bos!');
+        this._objective('Berhenti dulu di dekat penumpang!');
       }
     } else { // dropoff
       const d = dist2D(p.x, p.z, a.target.x, a.target.z);
-      this._objective(`🚕 Antar ke ${a.dest ? a.dest.name : 'tujuan'} (${Math.round(d)}m) — ${Math.ceil(a.timeLeft)} dtk`);
+      this._objective(`Antar ke ${a.dest ? a.dest.name : 'tujuan'} (${Math.round(d)}m) — ${Math.ceil(a.timeLeft)} dtk`);
       if (d < 7 && speed < 2.5) {
         const timeBonus = Math.round((a.timeLeft / Math.max(1, a.timeTotal)) * 120);
         const fare = Math.round(40 + a.tripDist * 1.1 + timeBonus + a.level * 15);
         a.fares++;
         this._pay(ctx, fare, 'Taxi Driver');
-        bus.emit('toast', `🚕 Penumpang sampai! Ongkos +${formatMoney(fare)} (bonus waktu ${formatMoney(timeBonus)})`);
-        this._dialog('Penumpang', 'Makasih bos, nyetirnya mantap!');
+        bus.emit('toast', `Penumpang sampai! Ongkos +${formatMoney(fare)} (bonus waktu ${formatMoney(timeBonus)})`);
+        this._dialog('Penumpang', 'Terima kasih, mengemudinya rapi.');
         if (a.fares % 5 === 0) {
           const bonus = 500 * a.level;
           this._pay(ctx, bonus, 'Bonus Taxi Driver');
-          bus.emit('toast', `🎉 ${a.fares} penumpang terantar! Bonus ${formatMoney(bonus)}`);
+          bus.emit('toast', `${a.fares} penumpang terantar! Bonus ${formatMoney(bonus)}`);
         }
         a.level++;
         this._spawnPassenger(ctx);
@@ -677,14 +677,14 @@ export class MissionManager {
 
   // ================= vigilante =================
   startVigilante() {
-    if (this.active) { bus.emit('toast', 'Selesaikan misi yang lagi jalan dulu, bos!'); return false; }
+    if (this.active) { bus.emit('toast', 'Selesaikan misi yang lagi jalan dulu!'); return false; }
     const ctx = this._ctx;
     if (!ctx || !ctx.inVehicle || !(ctx.vehicleType === 'police' || ctx.vehicleType === 'swat')) {
-      bus.emit('toast', '🚓 Butuh mobil Polisi/SWAT buat mode Vigilante, bos!');
+      bus.emit('toast', 'Butuh mobil Polisi/SWAT buat mode Vigilante!');
       return false;
     }
     this.active = { kind: 'vigilante', level: 1, criminal: null, fallback: null, stopTimer: 0, timeLeft: 0, target: null };
-    this._dialog('Radio Polisi', 'Ada penjahat kabur di kota. Lumpuhkan kendaraannya, bos!');
+    this._dialog('Radio Polisi', 'Ada penjahat kabur di kota. Lumpuhkan kendaraannya!');
     this._spawnCriminal(ctx);
     return true;
   }
@@ -727,8 +727,8 @@ export class MissionManager {
     }
     this._showObjective(a.target.x, a.target.z, 0xff5533);
     this._setWaypoint(ctx, a.target.x, a.target.z);
-    this._objective(`🚓 Lumpuhkan mobil penjahat (level ${a.level}) — tabrak/tembak sampai berhenti`);
-    bus.emit('toast', '🚓 Target penjahat muncul di peta, bos!');
+    this._objective(`Lumpuhkan mobil penjahat (level ${a.level}) — tabrak/tembak sampai berhenti`);
+    bus.emit('toast', 'Target penjahat muncul di peta!');
   }
 
   _releaseCriminal() {
@@ -762,7 +762,7 @@ export class MissionManager {
     if (!ctx.inVehicle) { this._fail('Kamu keluar dari mobil polisi.'); return; }
     a.timeLeft -= dt;
     if (a.timeLeft <= 0) {
-      bus.emit('toast', '⏰ Penjahat lolos, bos. Radio ngasih target baru.');
+      bus.emit('toast', '⏰ Target lolos. Radio memberi target baru.');
       this._releaseCriminal();
       a.level = Math.max(1, a.level - 1);
       this._spawnCriminal(ctx);
@@ -809,7 +809,7 @@ export class MissionManager {
     this._waypointTimer -= dt;
     if (this._waypointTimer <= 0) { this._waypointTimer = 0.6; this._setWaypoint(ctx, cs.x, cs.z); }
     const hpPct = Math.max(0, Math.round((cs.health / cs.maxHealth) * 100));
-    this._objective(`🚓 Penjahat level ${a.level} — kondisi mobil ${hpPct}% · ${Math.ceil(a.timeLeft)} dtk`);
+    this._objective(`Penjahat level ${a.level} — kondisi mobil ${hpPct}% · ${Math.ceil(a.timeLeft)} dtk`);
 
     const near = dist2D(p.x, p.z, cs.x, cs.z) < 13;
     if (cs.dead || cs.health / cs.maxHealth < 0.3 || (near && cs.speed < 2)) {
@@ -817,8 +817,8 @@ export class MissionManager {
       if (cs.dead || cs.health / cs.maxHealth < 0.3 || a.stopTimer > 2.5) {
         const reward = 300 + a.level * 200;
         this._pay(ctx, reward, 'Vigilante');
-        bus.emit('toast', `🚓 Penjahat lumpuh! Bonus vigilante +${formatMoney(reward)}`);
-        this._dialog('Radio Polisi', 'Target netral, bos. Ada laporan baru masuk...');
+        bus.emit('toast', `Penjahat lumpuh! Bonus vigilante +${formatMoney(reward)}`);
+        this._dialog('Radio Polisi', 'Target hilang. Laporan baru masuk.');
         this._releaseCriminal();
         a.level++;
         this._spawnCriminal(ctx);
@@ -850,7 +850,7 @@ export class MissionManager {
           bus.emit('slowmo', 0.35, 1.4);
           if (state) state.slowmo = 0.35;
           this.slowmoTimer = 1.4;
-          bus.emit('toast', '🛹 STUNT JUMP! Melayang, bos!');
+          bus.emit('toast', 'STUNT JUMP! Melayang!');
         }
       }
       this._airTime += dt;
@@ -868,13 +868,13 @@ export class MissionManager {
           this._pay(ctx, reward, 'Stunt Jump');
           bus.emit('stunt', total);
           if (state && state.stats) state.stats.stunts = total;
-          bus.emit('toast', `🛹 Stunt jump ${total}/${(STUNT_JUMPS || []).length} berhasil! Jarak ${Math.round(dist)}m +${formatMoney(reward)}`);
+          bus.emit('toast', `Stunt jump ${total}/${(STUNT_JUMPS || []).length} berhasil! Jarak ${Math.round(dist)}m +${formatMoney(reward)}`);
           if (total >= (STUNT_JUMPS || []).length) {
             this._pay(ctx, 5000, 'Semua Stunt Jump');
-            bus.emit('toast', '👑 Semua stunt jump beres! Bonus $5,000, bos!');
+            bus.emit('toast', 'Semua stunt jump beres! Bonus $5,000!');
           }
         } else {
-          bus.emit('toast', `🛹 Stunt lagi! Jarak ${Math.round(dist)}m. Goks!`);
+          bus.emit('toast', `Stunt lagi! Jarak ${Math.round(dist)}m. Goks!`);
         }
       }
       this._airTime = 0;
@@ -907,11 +907,11 @@ export class MissionManager {
       case 'deliver': {
         const radius = stage.radius || 6;
         if (stage.requireVehicle && !ctx.inVehicle) {
-          this._objective(`${stage.label} (butuh kendaraan, bos!)`);
+          this._objective(`${stage.label} (butuh kendaraan!)`);
           break;
         }
         if (d < radius) {
-          bus.emit('toast', stage.type === 'deliver' ? '📦 Paket terkirim, bos!' : '📍 Sampai tujuan!');
+          bus.emit('toast', stage.type === 'deliver' ? 'Paket terkirim!' : 'Sampai tujuan!');
           this._nextStage();
         }
         break;
@@ -926,7 +926,7 @@ export class MissionManager {
             item.group.visible = false;
             a.collectLeft--;
             bus.emit('pickup', { kind: 'collect' });
-            bus.emit('toast', a.collectLeft > 0 ? `📦 Keambil! ${a.collectLeft} lagi.` : '📦 Semua keambil!');
+            bus.emit('toast', a.collectLeft > 0 ? `Keambil! ${a.collectLeft} lagi.` : 'Semua keambil!');
             const next = (a.collectItems || []).find((i) => !i.taken);
             if (next) {
               a.target = { x: next.x, z: next.z };
@@ -963,11 +963,11 @@ export class MissionManager {
           bus.emit('pickup', { kind: 'checkpoint' });
           if (a.raceIndex >= a.checkpoints.length) {
             const bonus = Math.round(Math.max(0, a.timeLeft) * 8);
-            if (bonus > 0) { this._pay(ctx, bonus, 'Bonus waktu balapan'); bus.emit('toast', `🏁 Finish! Bonus waktu +${formatMoney(bonus)}`); }
+            if (bonus > 0) { this._pay(ctx, bonus, 'Bonus waktu balapan'); bus.emit('toast', `Finish! Bonus waktu +${formatMoney(bonus)}`); }
             this._nextStage();
           } else {
             a.timeLeft += stage.checkpointBonus || 12;
-            bus.emit('toast', `🏁 Checkpoint ${a.raceIndex}/${a.checkpoints.length}! +${stage.checkpointBonus || 12} dtk`);
+            bus.emit('toast', `Checkpoint ${a.raceIndex}/${a.checkpoints.length}! +${stage.checkpointBonus || 12} dtk`);
             this._showCheckpoint();
           }
           // (stage race tunggal: bonus waktu dihitung saat finish stage)
@@ -979,14 +979,14 @@ export class MissionManager {
         if (wanted > 0) a.hadWanted = true;
         a.escapeGrace = Math.max(0, (a.escapeGrace || 0) - dt);
         if (a.escapeGrace <= 0 && a.hadWanted && wanted === 0) {
-          bus.emit('toast', '😎 Lolos dari polisi, bos! Bersih lagi.');
+          bus.emit('toast', 'Lolos dari polisi! Bersih lagi.');
           this._nextStage();
         } else if (!a.hadWanted && d < (stage.radius || 7)) {
-          bus.emit('toast', '😎 Aman, bos. Polisi kehilangan jejak.');
+          bus.emit('toast', 'Aman. Polisi kehilangan jejakmu.');
           this._nextStage();
         } else {
           this._objective(wanted > 0
-            ? `${stage.label || 'Kabur dari polisi!'} — wanted ${'★'.repeat(wanted)}, hilangin bintangmu!`
+            ? `${stage.label || 'Kabur dari polisi!'} — wanted ${''.repeat(wanted)}, hilangin bintangmu!`
             : (stage.label || 'Menuju titik aman'));
         }
         break;

@@ -2,7 +2,7 @@
 
 Game open-world 3D bergaya kota yang berjalan langsung di browser.
 
-**Main:** https://ayamzbalie.github.io/ayams-repository/vice-ayam-3d/
+**Main:** https://ayamzbalie.github.io/ayams-repository/vice-ayam-3d/?v=30
 
 ## Kontrol dasar
 

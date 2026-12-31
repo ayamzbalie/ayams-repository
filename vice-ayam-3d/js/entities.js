@@ -11,20 +11,21 @@ const SIDEWALK = 13.4;   // offset trotoar dari garis tengah jalan
 const PED_COUNT = 20;
 const TRAFFIC_COUNT = 10;
 const TRAFFIC_TYPES = ['muscle', 'suv', 'taxi', 'muscle', 'suv', 'hypercar', 'taxi', 'muscle'];
-const PASTEL = [0xb03a2e, 0x2e6b46, 0xd9a441, 0x8a6a4a, 0x31597f, 0xc65a1e, 0xe8ddc8, 0x5a6b4a, 0x7a3b2e, 0x4a4a52];
+const PASTEL = [0xd9481c, 0x14707e, 0xf0b429, 0xf4ecd8, 0x2e7d5b, 0x7fb3c8, 0xe08a6d, 0x5e9c8f, 0x9db38a, 0xe8c877];
 const SKIN = [0xf2c49b, 0xd99e6a, 0xa96b42, 0x7a4a2b, 0xffdbb8];
 const HAIR = [0x1c1410, 0x3a2415, 0x6b4423, 0xc9a24d, 0x222226, 0x8a8a92];
-const SHIRT = [0x3f6212, 0xb45309, 0xd9a441, 0xe8ddc8, 0x31597f, 0x7a3b2e, 0x5a4632, 0x2e6b46, 0x8a3324, 0x2b2b3a];
-const PANTS = [0x2b4a8f, 0x1c1c22, 0xd9c9a3, 0x5c3a21, 0x3a3f35, 0x31597f, 0x6b5a43];
+const SHIRT = [0xd9481c, 0x14707e, 0xf0b429, 0xf4ecd8, 0x2e7d5b, 0x7fb3c8, 0xe08a6d, 0x5e9c8f, 0x9db38a, 0x0d2b33];
+const PANTS = [0x0d2b33, 0xf4ecd8, 0x173f4a, 0x9db38a, 0x5e9c8f, 0xe8c877, 0x33393f];
 
-// outfit pemain: gaya jalanan klasik — jaket hijau, denim, cokelat, krem
+// Outfit pemain: bawaan jaket merah karang + celana tinta + sepatu krem,
+// terbaca jelas dari kamera belakang. Pilihan lain tetap dalam palet kota.
 const OUTFITS = [
-  { shirt: 0x3f6212, pants: 0x2b4a8f, shoes: 0xf2f2f2, hair: 0x1c1410, hat: 0, glasses: false },
-  { shirt: 0xb45309, pants: 0x5c3a21, shoes: 0xf2f2f2, hair: 0x3a2415, hat: 0x5a4632, glasses: false },
-  { shirt: 0x22222c, pants: 0x1c1c22, shoes: 0x111114, hair: 0x111114, hat: 0x111114, glasses: true },
-  { shirt: 0xd9a441, pants: 0x6b5a43, shoes: 0x8a5a2b, hair: 0xc9a24d, hat: 0xe8ddc8, glasses: false },
-  { shirt: 0x31597f, pants: 0x2b4a8f, shoes: 0xf2f2f2, hair: 0x1c1410, hat: 0, glasses: true },
-  { shirt: 0xf5f0e6, pants: 0xf5f0e6, shoes: 0x8a5a2b, hair: 0x1c1410, hat: 0xf5f0e6, glasses: false },
+  { shirt: 0xd9481c, pants: 0x0d2b33, shoes: 0xf4ecd8, hair: 0x1c1410, hat: 0, glasses: false },
+  { shirt: 0x14707e, pants: 0xf4ecd8, shoes: 0xd9481c, hair: 0x3a2415, hat: 0xf0b429, glasses: false },
+  { shirt: 0x0d2b33, pants: 0x173f4a, shoes: 0xf4ecd8, hair: 0x111114, hat: 0x0d2b33, glasses: true },
+  { shirt: 0xf0b429, pants: 0x2e7d5b, shoes: 0xf4ecd8, hair: 0xc9a24d, hat: 0xf4ecd8, glasses: false },
+  { shirt: 0x7fb3c8, pants: 0x0d2b33, shoes: 0xf4ecd8, hair: 0x1c1410, hat: 0, glasses: true },
+  { shirt: 0xf4ecd8, pants: 0x5e9c8f, shoes: 0xd9481c, hair: 0x1c1410, hat: 0xe8c877, glasses: false },
 ];
 
 // ---------- util sudut & vektor ----------
@@ -61,7 +62,7 @@ function makeHuman(opts = {}) {
     : mat(c);
   const mats = {
     skin: M(opts.skin ?? pick(SKIN)), shirt: M(opts.shirt ?? pick(SHIRT)),
-    pants: M(opts.pants ?? pick(PANTS)), shoes: M(opts.shoes ?? 0xffffff),
+    pants: M(opts.pants ?? pick(PANTS)), shoes: M(opts.shoes ?? 0xf4ecd8),
     hair: M(opts.hair ?? pick(HAIR)), hat: M(opts.hat || 0xffffff),
   };
   const shadow = !!opts.shadow;
@@ -75,7 +76,7 @@ function makeHuman(opts = {}) {
   box(hips, 0.2, 0.3, 0.02, mats.skin, 0, 0.42, 0.16, false);             // kaus dalam di balik jaket
   if (unique) { // detail pemain: garis jaket belakang + kerah, terbaca dari kamera belakang
     box(hips, 0.54, 0.1, 0.02, mats.pants, 0, 0.46, -0.16, false);
-    box(hips, 0.1, 0.5, 0.02, mats.pants, 0, 0.28, -0.16, false);
+    box(hips, 0.1, 0.5, 0.02, mats.shoes, 0, 0.28, -0.16, false); // garis krem di punggung jaket
     box(hips, 0.4, 0.08, 0.34, mats.pants, 0, 0.6, 0, false);
   }
 
@@ -85,7 +86,7 @@ function makeHuman(opts = {}) {
   box(head, 0.37, 0.13, 0.37, mats.hair, 0, 0.36, -0.02, shadow);         // rambut atas
   box(head, 0.37, 0.22, 0.08, mats.hair, 0, 0.24, -0.16, false);          // rambut belakang
   const glasses = new THREE.Group(); head.add(glasses);
-  box(glasses, 0.32, 0.09, 0.03, mat(0x101014), 0, 0.2, 0.18, false);
+  box(glasses, 0.32, 0.09, 0.03, mat(0x0d2b33), 0, 0.2, 0.18, false);
   glasses.visible = !!opts.glasses;
   const hat = new THREE.Group(); head.add(hat);
   box(hat, 0.4, 0.1, 0.4, mats.hat, 0, 0.44, 0, shadow);
@@ -573,7 +574,7 @@ export class EntityManager {
     const wasSwimming = p.swimming;
     if (inWater && p.pos.y <= CONFIG.waterLevel + 0.55) {
       if (!wasSwimming && p.velY < -3) {
-        this.particles.spawn(p.pos.x, 0.25, p.pos.z, { count: 26, color: 0xbfefff, speed: 2.4, up: 3.4, life: 0.8 });
+        this.particles.spawn(p.pos.x, 0.25, p.pos.z, { count: 26, color: 0xbfe3ea, speed: 2.4, up: 3.4, life: 0.8 });
         bus.emit('splash', { x: p.pos.x, z: p.pos.z });
       }
       p.swimming = true;
@@ -588,7 +589,7 @@ export class EntityManager {
         if (ag > 0.3 && ag < 1.9 && !this._isWater(ax, az)) {
           p.pos.x = ax; p.pos.z = az; p.pos.y = ag;
           p.swimming = false; p.onGround = true; this._landCd = 0.25;
-          this.particles.spawn(p.pos.x, ag + 0.2, p.pos.z, { count: 12, color: 0xbfefff, speed: 1.6, up: 2, life: 0.6 });
+          this.particles.spawn(p.pos.x, ag + 0.2, p.pos.z, { count: 12, color: 0xbfe3ea, speed: 1.6, up: 2, life: 0.6 });
         } else {
           p.velY = 4.4; p.swimming = false; this._landCd = 0.35;
         }
@@ -606,7 +607,7 @@ export class EntityManager {
           p.pos.y = ground;
           if (p.velY < -13) this.damagePlayer((-p.velY - 13) * 2.2); // jatuh keras
           p.velY = 0; p.onGround = true; this._landCd = 0.1;
-          this.particles.spawn(p.pos.x, ground + 0.12, p.pos.z, { count: 8, color: 0xd9c9a3, speed: 1.4, up: 0.8, life: 0.45 });
+          this.particles.spawn(p.pos.x, ground + 0.12, p.pos.z, { count: 8, color: 0xe8c877, speed: 1.4, up: 0.8, life: 0.45 });
         }
       } else {
         // mengikuti tanah (ramp, jembatan, pantai) dengan halus
@@ -876,8 +877,8 @@ export class EntityManager {
   // ---------- uang jatuh ----------
   _dropMoney(x, z, amount) {
     const g = new THREE.Group();
-    box(g, 0.42, 0.14, 0.26, mat(0x2e8f4e), 0, 0, 0);
-    box(g, 0.44, 0.15, 0.09, mat(0xf5e9c9), 0, 0, 0);
+    box(g, 0.42, 0.14, 0.26, mat(0x2e7d5b), 0, 0, 0);
+    box(g, 0.44, 0.15, 0.09, mat(0xf4ecd8), 0, 0, 0);
     g.position.set(x, this._ground(x, z) + 0.35, z);
     this.scene.add(g);
     this.pickups.push({ group: g, amount, timer: 30, baseY: g.position.y });
@@ -1340,7 +1341,7 @@ export class EntityManager {
       if (canShootVeh) playerVeh.damage(rand(2.5, 5));
       else this.damagePlayer(rand(4, 8));
     } else {
-      this.particles.spawn(tx, Math.max(0.2, ty - 0.6), tz, { count: 5, color: 0xd9c9a3, speed: 1.2, up: 1.4, life: 0.4 });
+      this.particles.spawn(tx, Math.max(0.2, ty - 0.6), tz, { count: 5, color: 0xe8c877, speed: 1.2, up: 1.4, life: 0.4 });
     }
   }
 
@@ -1487,7 +1488,7 @@ export class EntityManager {
 
   _updatePolice(dt) {
     this._managePolice(dt);
-    // roadblock berkala saat wanted>=3 dan pemain ngebut
+    // roadblock berkala saat wanted>=3 dan pemain melaju kencang
     this._roadblockTimer -= dt;
     const playerVeh = state.inVehicle;
     if (state.wanted >= 3 && playerVeh && Math.abs(playerVeh.speed || 0) > 9

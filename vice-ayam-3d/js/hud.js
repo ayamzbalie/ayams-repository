@@ -21,23 +21,23 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g,
   (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const MARKER_STYLE = {
-  mission:   { bg: '#e8b93c', fg: '#3a2400', glyph: '!' },
-  shop:      { bg: '#4a7a3a', fg: '#ffffff', glyph: '$' },
-  ammu:      { bg: '#4a7a3a', fg: '#ffffff', glyph: '✚' },
-  spray:     { bg: '#c65a1e', fg: '#ffffff', glyph: '✦' },
-  safehouse: { bg: '#7a9a4a', fg: '#1c2a10', glyph: '⌂' },
-  property:  { bg: '#7a9a4a', fg: '#1c2a10', glyph: '⌂' },
-  business:  { bg: '#8a6a3a', fg: '#ffffff', glyph: '$' },
-  hospital:  { bg: '#f5f0e6', fg: '#b03a2e', glyph: '✚' },
-  police:    { bg: '#31597f', fg: '#ffffff', glyph: '★' },
-  ayam:      { bg: '#e8b93c', fg: '#5a3a00', glyph: '🐥' },
-  race:      { bg: '#f5f0e6', fg: '#111111', glyph: '⚑' },
-  enemy:     { bg: '#b03a2e', fg: '#ffffff', glyph: '✕' },
-  target:    { bg: '#b03a2e', fg: '#ffffff', glyph: '◎' },
-  taxi:      { bg: '#e8c93c', fg: '#3a3200', glyph: 'T' },
+  mission:   { bg: '#f0b429', fg: '#3a2400', glyph: '!' },
+  shop:      { bg: '#2e7d5b', fg: '#ffffff', glyph: '$' },
+  ammu:      { bg: '#2e7d5b', fg: '#ffffff', glyph: 'A' },
+  spray:     { bg: '#d9481c', fg: '#ffffff', glyph: 'A' },
+  safehouse: { bg: '#5e9c8f', fg: '#1c2a10', glyph: '⌂' },
+  property:  { bg: '#5e9c8f', fg: '#1c2a10', glyph: '⌂' },
+  business:  { bg: '#0d2b33', fg: '#ffffff', glyph: '$' },
+  hospital:  { bg: '#f5f0e6', fg: '#c22f1d', glyph: 'A' },
+  police:    { bg: '#14707e', fg: '#ffffff', glyph: 'A' },
+  ayam:      { bg: '#f0b429', fg: '#5a3a00', glyph: 'A' },
+  race:      { bg: '#f5f0e6', fg: '#111111', glyph: 'A' },
+  enemy:     { bg: '#c22f1d', fg: '#ffffff', glyph: 'A' },
+  target:    { bg: '#c22f1d', fg: '#ffffff', glyph: '◎' },
+  taxi:      { bg: '#f0b429', fg: '#3a3200', glyph: 'T' },
   heli:      { bg: '#7a9a8a', fg: '#10201a', glyph: 'H' },
-  boat:      { bg: '#3a6b8a', fg: '#ffffff', glyph: '⚓' },
-  waypoint:  { bg: '#e8b93c', fg: '#3a2400', glyph: '◆' },
+  boat:      { bg: '#14707e', fg: '#ffffff', glyph: 'A' },
+  waypoint:  { bg: '#f0b429', fg: '#3a2400', glyph: '◆' },
 };
 // Nama distrik dari config/world dinetralkan ke nama generik Kota Ayam.
 const DISTRICT_NAMES = {
@@ -54,7 +54,7 @@ export function cleanDistrictName(nama) {
     .replace(/Ocean Beach/g, 'Pantai Timur').replace(/Starfish Island/g, 'Pulau Kecil');
 }
 const WEAPON_ICONS = {
-  fists: '👊', pistol: '🔫', smg: '💥', shotgun: '🎯', rifle: '🔭', rpg: '🚀',
+  fists: 'TN', pistol: 'P9', smg: 'SMG', shotgun: 'SG', rifle: 'RF', rpg: 'RPG',
 };
 
 export class HUD {
@@ -107,7 +107,7 @@ export class HUD {
     this._on('btn-quit-menu', () => (cb.onMenu || cb.onQuit) && (cb.onMenu || cb.onQuit)());
     this._on('btn-mute', (e) => {
       const muted = cb.onMute ? cb.onMute() : false;
-      e.currentTarget.textContent = muted ? '🔇  SUARA: MATI' : '🔊  SUARA: NYALA';
+      e.currentTarget.textContent = muted ? ' SUARA: MATI' : ' SUARA: MENYALA';
     });
     this._on('btn-closemap', () => this.toggleMap(false));
     this._on('btn-closeshop', () => { this._show(this.el.shop, false); cb.onCloseShop && cb.onCloseShop(); });
@@ -225,7 +225,7 @@ export class HUD {
     let html = '';
     items.forEach((item, i) => {
       const it = typeof item === 'string' ? { name: item } : (item || {});
-      const icon = it.icon || WEAPON_ICONS[it.id] || '🔫';
+      const icon = it.icon || WEAPON_ICONS[it.id] || '';
       const ammo = it.ammo === undefined || it.ammo === null ? ''
         : (it.ammo === Infinity ? '∞' : String(it.ammo));
       const cls = ['wheel-slot', i === sel ? 'selected' : '',
@@ -278,7 +278,7 @@ export class HUD {
       cache.wanted = wanted;
       let stars = '';
       for (let i = 0; i < 5; i++) {
-        stars += i < wanted ? '<span class="star-on">★</span>' : '<span>★</span>';
+        stars += i < wanted ? '<span class="star-on"></span>' : '<span></span>';
       }
       this.el.wanted.innerHTML = stars;
       this.el.wanted.classList.toggle('hot', wanted >= 3);
@@ -463,7 +463,7 @@ export class HUD {
   _drawPolice(g, sx, sy, r) {
     const flash = Math.floor(performance.now() / 280) % 2 === 0;
     g.beginPath(); g.arc(sx, sy, r, 0, Math.PI * 2);
-    g.fillStyle = flash ? '#c0392b' : '#31597f'; g.fill();
+    g.fillStyle = flash ? '#c0392b' : '#14707e'; g.fill();
     g.lineWidth = 2; g.strokeStyle = '#fff'; g.stroke();
     g.beginPath(); g.arc(sx, sy, r * 0.42, 0, Math.PI * 2);
     g.fillStyle = '#fff'; g.fill();
@@ -624,7 +624,7 @@ export class HUD {
     const wz = clamp(z, MAP_BOUNDS.minZ, MAP_BOUNDS.maxZ);
     this.waypoint = { x: wx, z: wz };
     if (this.cb.onWaypoint) this.cb.onWaypoint(wx, wz);
-    this.toast('📍 Waypoint dipasang, bos. Ikuti garis kuning di minimap!');
+    this.toast('Penanda dipasang. Ikuti garis kuning di minimap!');
     this._drawBigmap();
   }
 
@@ -794,6 +794,7 @@ export class TouchControls {
       const mag = Math.min(1, Math.hypot(dx, dy) / max);
       const scaled = mag < 0.12 ? 0 : (mag - 0.12) / 0.88;
       const ang = Math.atan2(dy, dx);
+      this.input.sprintEdge = scaled > 0.92;
       this.input.moveX = Math.cos(ang) * scaled;
       this.input.moveZ = Math.sin(ang) * scaled; // atas = negatif = maju
       if (this.knob) {
@@ -804,7 +805,7 @@ export class TouchControls {
     const end = (e) => {
       if (this._joyPointer !== e.pointerId) return;
       this._joyPointer = null;
-      this.input.moveX = 0; this.input.moveZ = 0;
+      this.input.moveX = 0; this.input.moveZ = 0; this.input.sprintEdge = false;
       if (this.knob) this.knob.style.transform = 'translate(-50%,-50%)';
     };
 
@@ -814,6 +815,35 @@ export class TouchControls {
       try { joy.setPointerCapture(e.pointerId); } catch (_) { /* abaikan */ }
       updateFromEvent(e);
     });
+    // Joystick melayang: sentuhan di paruh kiri layar (di luar tombol)
+    // memindahkan pangkal joystick ke titik sentuh, jadi jempol tidak
+    // perlu mencari posisi tetap. Lepas sentuhan = kembali ke posisi awal.
+    if (this.root) {
+      this.root.addEventListener('pointerdown', (e) => {
+        if (e.pointerType !== 'touch' || this._joyPointer !== null) return;
+        if (e.target !== this.root) return; // tombol/joystick menangani sendiri
+        if (e.clientX > innerWidth * 0.45 || e.clientY < innerHeight * 0.35) return;
+        const r = joy.getBoundingClientRect();
+        joy.style.left = `${e.clientX - r.width / 2}px`;
+        joy.style.top = `${e.clientY - r.height / 2}px`;
+        joy.style.bottom = 'auto';
+        this._joyPointer = e.pointerId;
+        try { this.root.setPointerCapture(e.pointerId); } catch (_) { /* abaikan */ }
+        updateFromEvent(e);
+      });
+      this.root.addEventListener('pointermove', (e) => {
+        if (this._joyPointer === e.pointerId && e.target === this.root) {
+          e.preventDefault(); updateFromEvent(e);
+        }
+      });
+      const joyEnd = (e) => {
+        if (this._joyPointer !== e.pointerId) return;
+        end(e);
+        joy.style.left = ''; joy.style.top = ''; joy.style.bottom = '';
+      };
+      this.root.addEventListener('pointerup', joyEnd);
+      this.root.addEventListener('pointercancel', joyEnd);
+    }
     joy.addEventListener('pointermove', (e) => {
       if (this._joyPointer === e.pointerId) { e.preventDefault(); updateFromEvent(e); }
     });

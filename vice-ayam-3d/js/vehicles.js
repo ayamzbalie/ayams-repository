@@ -9,25 +9,25 @@ const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const clamp01 = (v) => clamp(v, 0, 1);
 const ZERO_CTRL = { throttle: 0, steer: 0, brake: 0, handbrake: 0, nitro: 0, up: 0, down: 0, yaw: 0 };
 
-const PALETTE = [0xa61c1c, 0x274c77, 0xe8dcc3, 0x3a6b4f, 0x1c1c1e, 0xc7511f,
-  0x7a1f2b, 0x2e5f6e, 0xd9a441, 0x5c4a32, 0x8a8d91, 0x24382e, 0x6b2737, 0x37505c];
+const PALETTE = [0xd9481c, 0x14707e, 0xf0b429, 0xf4ecd8, 0x2e7d5b, 0x7fb3c8,
+  0xe08a6d, 0x5e9c8f, 0x9db38a, 0x0d2b33, 0xe8c877, 0xfbf7ec]; // palet kota pesisir
 // Nama tampil generik per tipe (menimpa nama config agar tema konsisten).
 const DISPLAY_NAMES = {
   hypercar: 'Sport GT V8', muscle: 'Muscle V8 Klasik', suv: 'SUV Keluarga',
   moto: 'Motor Sport 900', police: 'Mobil Polisi Kota', swat: 'Truk SWAT',
   taxi: 'Taksi Kota Kuning', heli: 'Heli Wisata', boat: 'Speedboat Pantai',
 };
-// Warna cat dari luar (config/traffic/spray) dijinakkan ke rona klasik:
-// saturasi & terang dibatasi, ungu/magenta digeser ke merah marun.
+// Warna cat dari luar (config/traffic/spray) dijaga tetap dalam palet:
+// saturasi dibatasi seperlunya, ungu/magenta digeser ke merah karang.
 const _hslTmp = {};
 function classicColor(color) {
   const c = new THREE.Color(color);
   c.getHSL(_hslTmp);
   let h = _hslTmp.h;
-  if (h > 0.72 && h < 0.97) h = 0.985; // ungu/pink -> merah
+  if (h > 0.72 && h < 0.97) h = 0.045; // ungu/pink -> merah karang
   const neutral = _hslTmp.s < 0.12; // putih/krem/hitam/abu tetap apa adanya
-  const lMax = neutral ? 0.92 : 0.52, lMin = neutral ? 0.08 : 0.2;
-  c.setHSL(h, Math.min(_hslTmp.s, 0.52), Math.min(lMax, Math.max(lMin, _hslTmp.l)));
+  const lMax = neutral ? 0.94 : 0.82, lMin = neutral ? 0.08 : 0.18; // krem & biru pudar tetap terang
+  c.setHSL(h, Math.min(_hslTmp.s, 0.78), Math.min(lMax, Math.max(lMin, _hslTmp.l)));
   return c.getHex();
 }
 
@@ -46,15 +46,15 @@ const DIMS = {
 
 // Fallback bila VEHICLE_DEFS di config belum lengkap untuk suatu tipe.
 const FALLBACK_DEFS = {
-  hypercar: { name: 'Ayam GT Hyper', kind: 'car', maxSpeed: 64, accel: 24, brake: 30, handling: 1.15, grip: 0.95, health: 130, color: 0xd7263d, price: 250000 },
-  muscle:   { name: 'Muscle V8 Klasik', kind: 'car', maxSpeed: 50, accel: 19, brake: 24, handling: 0.85, grip: 0.75, health: 170, color: 0xc7511f, price: 45000 },
-  suv:      { name: 'SUV Keluarga', kind: 'car', maxSpeed: 43, accel: 15, brake: 22, handling: 0.8, grip: 0.85, health: 220, color: 0x3a6b4f, price: 38000 },
-  moto:     { name: 'Motor Sport 900', kind: 'moto', maxSpeed: 58, accel: 23, brake: 26, handling: 1.25, grip: 0.8, health: 80, color: 0xa61c1c, price: 18000 },
-  police:   { name: 'Mobil Polisi Kota', kind: 'car', maxSpeed: 54, accel: 20, brake: 27, handling: 1.0, grip: 0.9, health: 190, color: 0xf4f1de, price: 0 },
-  swat:     { name: 'Truk SWAT', kind: 'car', maxSpeed: 37, accel: 12, brake: 20, handling: 0.65, grip: 0.9, health: 420, color: 0x1d2733, price: 0 },
-  taxi:     { name: 'Taksi Kota Kuning', kind: 'car', maxSpeed: 42, accel: 15, brake: 23, handling: 0.9, grip: 0.85, health: 150, color: 0xffc53d, price: 12000 },
-  heli:     { name: 'Heli Wisata', kind: 'heli', maxSpeed: 56, accel: 17, brake: 14, handling: 1.0, grip: 0.8, health: 260, color: 0xa63a2e, price: 400000 },
-  boat:     { name: 'Speedboat Pantai', kind: 'boat', maxSpeed: 31, accel: 11, brake: 8, handling: 0.85, grip: 0.7, health: 170, color: 0xf4f1de, price: 60000 },
+  hypercar: { name: 'Ayam GT Hyper', kind: 'car', maxSpeed: 64, accel: 24, brake: 30, handling: 1.15, grip: 0.95, health: 130, color: 0xd9481c, price: 250000 },
+  muscle:   { name: 'Muscle V8 Klasik', kind: 'car', maxSpeed: 50, accel: 19, brake: 24, handling: 0.85, grip: 0.75, health: 170, color: 0xe08a6d, price: 45000 },
+  suv:      { name: 'SUV Keluarga', kind: 'car', maxSpeed: 43, accel: 15, brake: 22, handling: 0.8, grip: 0.85, health: 220, color: 0x2e7d5b, price: 38000 },
+  moto:     { name: 'Motor Sport 900', kind: 'moto', maxSpeed: 58, accel: 23, brake: 26, handling: 1.25, grip: 0.8, health: 80, color: 0xf0b429, price: 18000 },
+  police:   { name: 'Mobil Polisi Kota', kind: 'car', maxSpeed: 54, accel: 20, brake: 27, handling: 1.0, grip: 0.9, health: 190, color: 0xf4ecd8, price: 0 },
+  swat:     { name: 'Truk SWAT', kind: 'car', maxSpeed: 37, accel: 12, brake: 20, handling: 0.65, grip: 0.9, health: 420, color: 0x0d2b33, price: 0 },
+  taxi:     { name: 'Taksi Kota Kuning', kind: 'car', maxSpeed: 42, accel: 15, brake: 23, handling: 0.9, grip: 0.85, health: 150, color: 0xf0b429, price: 12000 },
+  heli:     { name: 'Heli Wisata', kind: 'heli', maxSpeed: 56, accel: 17, brake: 14, handling: 1.0, grip: 0.8, health: 260, color: 0x14707e, price: 400000 },
+  boat:     { name: 'Speedboat Pantai', kind: 'boat', maxSpeed: 31, accel: 11, brake: 8, handling: 0.85, grip: 0.7, health: 170, color: 0xf4ecd8, price: 60000 },
 };
 
 // Normalisasi def dari config: terima maxSpeed m/s atau km/h, accel m/s^2 atau
@@ -97,15 +97,15 @@ function stdMat(color, rough = 0.6, metal = 0.1) {
   return m;
 }
 const MAT = {
-  black: () => stdMat(0x14161a, 0.85, 0.15),
-  trim: () => stdMat(0x23262c, 0.7, 0.25),
-  chrome: () => stdMat(0xd7dee8, 0.28, 0.85),
-  tire: () => stdMat(0x101012, 0.96, 0.0),
-  cream: () => stdMat(0xf2ead8, 0.75, 0.0),
-  redSeat: () => stdMat(0x9d2235, 0.8, 0.0),
-  orange: () => stdMat(0xff7b00, 0.6, 0.05),
-  plate: () => stdMat(0xf8f8f2, 0.5, 0.05),
-  darkMetal: () => stdMat(0x2c313a, 0.45, 0.7),
+  black: () => stdMat(0x0d2b33, 0.85, 0.15),
+  trim: () => stdMat(0x173f4a, 0.7, 0.25),
+  chrome: () => stdMat(0xd8e6e8, 0.28, 0.85),
+  tire: () => stdMat(0x1c2126, 0.96, 0.0),
+  cream: () => stdMat(0xf4ecd8, 0.75, 0.0),
+  redSeat: () => stdMat(0xd9481c, 0.8, 0.0),
+  orange: () => stdMat(0xd9481c, 0.6, 0.05), // aksen merah karang
+  plate: () => stdMat(0xfbf7ec, 0.5, 0.05),
+  darkMetal: () => stdMat(0x2a454e, 0.45, 0.7),
 };
 const _unitBox = new THREE.BoxGeometry(1, 1, 1); _unitBox.userData.shared = true;
 const _unitSphere = new THREE.SphereGeometry(0.5, 14, 10); _unitSphere.userData.shared = true;
@@ -120,19 +120,19 @@ function cylGeo(rTop, rBot, len, seg) {
 function box(parent, w, h, d, x, y, z, mat, rx = 0, ry = 0, rz = 0) {
   const m = new THREE.Mesh(_unitBox, mat);
   m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
-  m.castShadow = true; m.receiveShadow = true;
+  m.castShadow = Math.max(w, h, d) >= 1.1; m.receiveShadow = true; // trim kecil tanpa bayangan
   parent.add(m); return m;
 }
 function cyl(parent, rTop, rBot, len, x, y, z, mat, rx = 0, ry = 0, rz = 0, seg = 14) {
   const m = new THREE.Mesh(cylGeo(rTop, rBot, len, seg), mat);
   m.position.set(x, y, z); m.rotation.set(rx, ry, rz);
-  m.castShadow = true; m.receiveShadow = true;
+  m.castShadow = len >= 1.1 && rTop >= 0.18; m.receiveShadow = true;
   parent.add(m); return m;
 }
 function sph(parent, sx, sy, sz, x, y, z, mat) {
   const m = new THREE.Mesh(_unitSphere, mat);
   m.scale.set(sx, sy, sz); m.position.set(x, y, z);
-  m.castShadow = true; m.receiveShadow = true;
+  m.castShadow = Math.max(sx, sy, sz) >= 0.8; m.receiveShadow = true;
   parent.add(m); return m;
 }
 // Tabung di antara dua titik (fork, rel, skid, bull bar, sangkar, dll).
@@ -143,7 +143,7 @@ function tube(parent, ax, ay, az, bx, by, bz, r, mat) {
   const m = new THREE.Mesh(cylGeo(r, r, len, 10), mat);
   m.position.copy(a).add(b).multiplyScalar(0.5);
   m.quaternion.setFromUnitVectors(_up, dir.normalize());
-  m.castShadow = true;
+  m.castShadow = false; // tabung ramping: bayangannya tidak terbaca
   parent.add(m); return m;
 }
 // Profil samping [x=maju(+Z), y=atas] di-extrude selebar `width` -> bodi mobil.
@@ -182,7 +182,7 @@ function extrudeTop(parent, points, height, yBase, mat, bevel = 0.08) {
 // Tekstur label prosedural (POLICE / TAXI / SWAT / papan nama), di-cache per teks+warna.
 const _labelTexCache = new Map();
 const _sharedTextures = new Set(); // tekstur bersama: jangan di-dispose saat kendaraan dihapus
-function labelTexture(text, bg, fg, w = 512, h = 128) {
+function labelTexture(text, bg, fg, w = 256, h = 64) {
   const key = `${text}|${bg}|${fg}|${w}x${h}`;
   const cached = _labelTexCache.get(key);
   if (cached) return cached;
@@ -193,7 +193,7 @@ function labelTexture(text, bg, fg, w = 512, h = 128) {
   g.font = `900 ${Math.floor(h * 0.62)}px Arial, sans-serif`;
   g.fillText(text, w / 2, h / 2 + 2);
   const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 2;
   _labelTexCache.set(key, tex);
   _sharedTextures.add(tex);
   return tex;
@@ -202,17 +202,24 @@ function checkerTexture() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 32;
   const g = c.getContext('2d');
   for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) {
-    g.fillStyle = (i + j) % 2 ? '#111' : '#f5f5f5';
+    g.fillStyle = (i + j) % 2 ? '#0d2b33' : '#f4ecd8';
     g.fillRect(i * 16, j * 16, 16, 16);
   }
   const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.RepeatWrapping; tex.anisotropy = 2;
   return tex;
 }
 let _checkerTex = null;
+let _checkerMat = null;
+const _labelMatCache = new Map();
 function sideLabel(parent, text, bg, fg, x, y, z, w, h) {
   const tex = labelTexture(text, bg, fg);
-  const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.1 });
+  const key = `${text}|${bg}|${fg}`;
+  let mat = _labelMatCache.get(key);
+  if (!mat) {
+    mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, metalness: 0.1 });
+    _labelMatCache.set(key, mat);
+  }
   for (const s of [1, -1]) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
     p.position.set(s * x, y, z);
@@ -228,7 +235,7 @@ function makeWheel(parent, x, z, r, width, steerable, rear) {
   pivot.position.set(x, r, z);
   const spin = new THREE.Group();
   pivot.add(spin);
-  cyl(spin, r, r, width, 0, 0, 0, MAT.tire(), 0, 0, Math.PI / 2, 16);
+  cyl(spin, r, r, width, 0, 0, 0, MAT.tire(), 0, 0, Math.PI / 2, 16).castShadow = true; // ban tetap berbayang
   cyl(spin, r * 0.58, r * 0.58, width + 0.03, 0, 0, 0, MAT.darkMetal(), 0, 0, Math.PI / 2, 12);
   for (let i = 0; i < 3; i++) {
     box(spin, width + 0.05, r * 1.5, r * 0.3, 0, 0, 0, MAT.chrome(), (i * Math.PI) / 3, 0, 0);
@@ -302,7 +309,7 @@ function lightbar(parent, parts, y, z, w = 1.25) {
   box(parent, w, 0.09, 0.34, 0, y, z, MAT.black());
   box(parent, w * 0.46, 0.15, 0.3, -w * 0.25, y + 0.1, z, parts.sirenRed);
   box(parent, w * 0.46, 0.15, 0.3, w * 0.25, y + 0.1, z, parts.sirenBlue);
-  const light = new THREE.PointLight(0xff2233, 0, 30, 1.8);
+  const light = new THREE.PointLight(0xd9481c, 0, 30, 1.8);
   light.position.set(0, y + 0.45, z);
   light.visible = false; // hanya sirine terdekat yang dinyalakan di update()
   parent.add(light);
@@ -401,11 +408,15 @@ function buildSedan(root, ctx) {
 function buildPolice(root, ctx) {
   const { parts, dims } = ctx;
   buildSedan(root, ctx);
-  const navy = stdMat(0x14213d, 0.5, 0.3);
-  box(root, 1.72, 0.05, 1.55, 0, 0.94, 1.62, navy, -0.045, 0, 0); // kap navy
-  box(root, 1.72, 0.05, 0.95, 0, 0.93, -2.0, navy, 0.04, 0, 0); // bagasi navy
-  for (const s of [1, -1]) box(root, 0.04, 0.34, 2.5, s * (dims.W / 2 - 0.005), 0.55, -0.1, navy); // panel pintu navy
-  sideLabel(root, 'POLICE', '#f4f1de', '#14213d', dims.W / 2 + 0.03, 0.58, -0.1, 1.9, 0.34);
+  const tinta = stdMat(0x0d2b33, 0.5, 0.3);
+  const karang = stdMat(0xd9481c, 0.5, 0.2);
+  box(root, 1.72, 0.05, 1.55, 0, 0.94, 1.62, tinta, -0.045, 0, 0); // kap tinta di atas bodi krem
+  box(root, 1.72, 0.05, 0.95, 0, 0.93, -2.0, tinta, 0.04, 0, 0); // bagasi tinta
+  for (const s of [1, -1]) {
+    box(root, 0.04, 0.34, 2.5, s * (dims.W / 2 - 0.005), 0.55, -0.1, tinta); // panel pintu tinta
+    box(root, 0.045, 0.09, 3.6, s * (dims.W / 2 - 0.002), 0.34, -0.1, karang); // strip karang sepanjang sisi
+  }
+  sideLabel(root, 'POLICE', '#f4ecd8', '#0d2b33', dims.W / 2 + 0.03, 0.58, -0.1, 1.9, 0.34);
   lightbar(root, parts, 1.52, -0.28, 1.3);
   // push bumper + spotlight spion
   tube(root, -0.6, 0.3, 2.66, -0.6, 0.78, 2.66, 0.04, MAT.black());
@@ -422,16 +433,17 @@ function buildTaxi(root, ctx) {
   const { parts, dims } = ctx;
   buildSedan(root, ctx);
   if (!_checkerTex) _checkerTex = checkerTexture();
-  const checkerMat = new THREE.MeshStandardMaterial({ map: _checkerTex, roughness: 0.6, metalness: 0.05 });
+  if (!_checkerMat) _checkerMat = new THREE.MeshStandardMaterial({ map: _checkerTex, roughness: 0.6, metalness: 0.05 });
+  const checkerMat = _checkerMat;
   for (const s of [1, -1]) {
     const p = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.24), checkerMat);
     p.position.set(s * (dims.W / 2 + 0.012), 0.42, -0.05);
     p.rotation.y = s > 0 ? Math.PI / 2 : -Math.PI / 2;
     root.add(p);
   }
-  sideLabel(root, 'TAKSI KOTA', '#ffc53d', '#191919', dims.W / 2 + 0.02, 0.72, -0.1, 1.8, 0.3);
+  sideLabel(root, 'TAKSI KOTA', '#f0b429', '#0d2b33', dims.W / 2 + 0.02, 0.72, -0.1, 1.8, 0.3);
   // papan TAXI menyala di atap
-  const signTex = labelTexture('TAXI', '#fff6d8', '#191919', 256, 96);
+  const signTex = labelTexture('TAXI', '#f4ecd8', '#0d2b33', 256, 96);
   parts.signMat = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffe9a8, emissiveMap: signTex, emissiveIntensity: 0.55, roughness: 0.5 });
   box(root, 0.95, 0.34, 0.4, 0, 1.66, -0.28, MAT.black());
   for (const s of [1, -1]) {
@@ -465,7 +477,7 @@ function buildSwat(root, ctx) {
     box(root, 0.05, 1.15, 0.05, s * 1.24, 1.45, -0.35, MAT.black());
     box(root, 0.3, 0.5, 0.06, s * 0.95, 0.42, -3.24, MAT.black()); // mudflap
   }
-  sideLabel(root, 'SWAT', '#1d2733', '#f4f1de', 1.26, 1.62, -1.5, 2.3, 0.52);
+  sideLabel(root, 'SWAT', '#0d2b33', '#f4ecd8', 1.26, 1.62, -1.5, 2.3, 0.52);
   box(root, 0.05, 1.8, 0.06, 0, 1.7, -3.22, MAT.black()); // seam pintu belakang
   box(root, 0.5, 0.4, 0.06, -0.6, 2.25, -3.22, glass);
   box(root, 0.5, 0.4, 0.06, 0.6, 2.25, -3.22, glass);
@@ -548,7 +560,7 @@ function buildHeli(root, ctx) {
     cyl(root, 0.14, 0.17, 0.62, s * 0.68, 2.42, -0.25, MAT.darkMetal(), Math.PI / 2, 0, 0, 12); // exhaust turbin
     box(root, 0.05, 0.62, 0.95, s * 0.93, 1.72, 0.75, glass); // jendela samping
     box(root, 0.04, 1.0, 0.04, s * 0.94, 1.5, 0.18, MAT.black()); // seam pintu
-    box(root, 0.05, 0.3, 2.6, s * 0.9, 1.18, 0.45, police ? stdMat(0x14213d, 0.5, 0.3) : MAT.cream()); // stripe
+    box(root, 0.05, 0.3, 2.6, s * 0.9, 1.18, 0.45, police ? stdMat(0xd9481c, 0.5, 0.2) : MAT.cream()); // stripe
     // skid + strut
     tube(root, s * 0.88, 0.16, 2.05, s * 0.88, 0.16, -1.15, 0.055, MAT.darkMetal());
     tube(root, s * 0.88, 0.16, 2.05, s * 0.88, 0.34, 2.42, 0.05, MAT.darkMetal());
@@ -556,7 +568,7 @@ function buildHeli(root, ctx) {
     tube(root, s * 0.88, 0.16, -0.7, s * 0.62, 0.85, -0.55, 0.04, MAT.darkMetal());
   }
   if (police) {
-    sideLabel(root, 'POLICE', '#f4f1de', '#14213d', 0.97, 1.55, 0.35, 1.7, 0.36);
+    sideLabel(root, 'POLICE', '#f4ecd8', '#0d2b33', 0.97, 1.55, 0.35, 1.7, 0.36);
     lightbar(root, parts, 2.78, 0.9, 0.95);
   }
   sph(root, 0.42, 0.42, 0.42, 0, 0.92, 2.15, MAT.black()); // sensor chin
@@ -605,7 +617,7 @@ function buildBoat(root, ctx) {
   extrudeTop(root, deckOutline, 0.14, 0.42, MAT.cream(), 0.05); // dek
   box(root, 1.72, 0.16, 2.7, 0, 0.56, -0.85, MAT.trim()); // lantai kokpit
   for (const s of [1, -1]) {
-    box(root, 0.06, 0.3, 4.6, s * 1.1, 0.34, -0.35, police ? stdMat(0x14213d, 0.5, 0.3) : MAT.orange()); // stripe lambung
+    box(root, 0.06, 0.3, 4.6, s * 1.1, 0.34, -0.35, police ? stdMat(0xd9481c, 0.5, 0.2) : MAT.orange()); // stripe lambung
     // kursi depan + sandaran
     box(root, 0.58, 0.16, 0.55, s * 0.44, 0.78, -0.55, MAT.redSeat());
     box(root, 0.58, 0.62, 0.14, s * 0.44, 1.08, -0.86, MAT.redSeat(), -0.12, 0, 0);
@@ -630,7 +642,7 @@ function buildBoat(root, ctx) {
   tube(root, 0.9, 0.95, 0.78, 0.9, 1.42, 0.48, 0.03, MAT.chrome());
   tube(root, -0.9, 1.42, 0.48, 0.9, 1.42, 0.48, 0.03, MAT.chrome());
   if (police) {
-    sideLabel(root, 'POLICE', '#f4f1de', '#14213d', 1.17, 0.18, -0.6, 1.9, 0.34);
+    sideLabel(root, 'POLICE', '#f4ecd8', '#0d2b33', 1.17, 0.18, -0.6, 1.9, 0.34);
     lightbar(root, parts, 1.52, 0.5, 1.0);
   }
   // pelampung, tangki, cleat
@@ -638,7 +650,7 @@ function buildBoat(root, ctx) {
   ring.position.set(-0.82, 1.0, -1.7); ring.rotation.y = Math.PI / 2;
   ring.castShadow = true;
   root.add(ring);
-  cyl(root, 0.17, 0.17, 0.42, -0.68, 0.82, -2.5, stdMat(0xd7263d, 0.6, 0.1), 0, 0, 0, 14);
+  cyl(root, 0.17, 0.17, 0.42, -0.68, 0.82, -2.5, stdMat(0xd9481c, 0.6, 0.1), 0, 0, 0, 14);
   for (const s of [1, -1]) box(root, 0.22, 0.05, 0.07, s * 0.55, 0.6, 2.35, MAT.chrome());
   // mesin tempel + baling-baling
   box(root, 0.52, 0.72, 0.42, 0, 0.72, -3.28, MAT.black());
@@ -667,8 +679,8 @@ function buildModel(type, opts, paintMat, glassMat) {
     tailMat: new THREE.MeshStandardMaterial({ color: 0x7a0d16, emissive: 0xff1a2c, emissiveIntensity: 0.6, roughness: 0.35 }),
     revMat: new THREE.MeshStandardMaterial({ color: 0xe8e8e8, emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.35 }),
     indMat: new THREE.MeshStandardMaterial({ color: 0x8a4a00, emissive: 0xff9500, emissiveIntensity: 0.35, roughness: 0.4 }),
-    sirenRed: new THREE.MeshStandardMaterial({ color: 0x7a0d16, emissive: 0xff1a2c, emissiveIntensity: 0.4, roughness: 0.3 }),
-    sirenBlue: new THREE.MeshStandardMaterial({ color: 0x0d2a7a, emissive: 0x2266ff, emissiveIntensity: 0.4, roughness: 0.3 }),
+    sirenRed: new THREE.MeshStandardMaterial({ color: 0x8a2c10, emissive: 0xd9481c, emissiveIntensity: 0.5, roughness: 0.3 }),
+    sirenBlue: new THREE.MeshStandardMaterial({ color: 0x0d3a44, emissive: 0x14707e, emissiveIntensity: 0.6, roughness: 0.3 }),
     navRed: new THREE.MeshStandardMaterial({ color: 0x550000, emissive: 0xff2222, emissiveIntensity: 0.8 }),
     navGreen: new THREE.MeshStandardMaterial({ color: 0x004400, emissive: 0x22ff66, emissiveIntensity: 0.8 }),
   };
@@ -901,16 +913,16 @@ export class VehicleManager {
     const norm = normalizeDef(type);
     let color = opts.color;
     if (color === undefined || color === null) {
-      if (type === 'police' || (type === 'heli' && opts.police) || (type === 'boat' && opts.police)) color = 0xf4f1de;
-      else if (type === 'taxi') color = 0xffc53d;
-      else if (type === 'swat') color = 0x1d2733;
+      if (type === 'police' || (type === 'heli' && opts.police) || (type === 'boat' && opts.police)) color = 0xf4ecd8;
+      else if (type === 'taxi') color = 0xf0b429;
+      else if (type === 'swat') color = 0x0d2b33;
       else if (opts.parked && norm.raw.color !== undefined && Math.random() < 0.4) color = norm.raw.color;
       else color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
     }
     const special = type === 'police' || type === 'taxi' || type === 'swat' || opts.police;
     const colorHex = special ? new THREE.Color(color).getHex() : classicColor(color);
     const paintMat = this._paintMaterial(colorHex);
-    const glassMat = new THREE.MeshStandardMaterial({ color: 0x101a26, roughness: 0.12, metalness: 0.85 });
+    const glassMat = new THREE.MeshStandardMaterial({ color: 0x14424e, roughness: 0.12, metalness: 0.85 });
     const { root, parts } = buildModel(type, opts, paintMat, glassMat);
 
     const group = new THREE.Group();
@@ -1010,7 +1022,7 @@ export class VehicleManager {
     veh.dead = false; veh.exploded = false; veh.dying = false;
     veh.flatTires = false; veh.fallen = false;
     veh.nitroFuel = 100; veh._wreckTimer = 0;
-    veh._glassMat.color.setHex(0x101a26);
+    veh._glassMat.color.setHex(0x14424e);
     veh._tilt.rotation.set(0, 0, 0);
     this._setColor(veh, veh.color);
   }
@@ -1551,7 +1563,7 @@ export class VehicleManager {
       const hStern = waveH(veh.pos.x - fx * 2.6, veh.pos.z - fz * 2.6);
       const hSide = waveH(veh.pos.x + sx * 1.4, veh.pos.z + sz * 1.4);
       const hSide2 = waveH(veh.pos.x - sx * 1.4, veh.pos.z - sz * 1.4);
-      const planing = clamp01(Math.abs(vf) / norm.maxSpeed) * -0.055; // haluan naik saat ngebut
+      const planing = clamp01(Math.abs(vf) / norm.maxSpeed) * -0.055; // haluan naik saat melaju kencang
       veh._pitch = lerp(veh._pitch, Math.atan2(hStern - hBow, 5.2) * 0.8 + planing - throttle * 0.02, 1 - Math.exp(-4 * dt));
       veh._roll = lerp(veh._roll, Math.atan2(hSide - hSide2, 2.8) * 0.7 - steer * clamp01(Math.abs(vf) / 20) * 0.16, 1 - Math.exp(-4 * dt));
     } else {
@@ -1721,7 +1733,7 @@ export class VehicleManager {
         this._smokePuff(engineX, engineY, engineZ, 0.4, 2.1, rand(1.1, 2.2), rand(0.1, 0.32));
       }
     }
-    // asap knalpot tipis saat gas di kecepatan rendah + percikan nitro
+    // asap knalpot tipis saat akselerasi kecepatan rendah + percikan nitro
     if (veh.driver && !veh.exploded && veh.kind !== 'heli' && (c.throttle || 0) > 0.35 && Math.abs(veh.speed) < 9) {
       if (Math.random() < dt * 5) {
         for (const e of parts.exhausts) {
@@ -1845,7 +1857,7 @@ export class VehicleManager {
       if (veh === nearestSiren) {
         light.visible = true;
         light.intensity = 52;
-        light.color.setHex(veh._sirenPhase ? 0xff2233 : 0x2266ff);
+        light.color.setHex(veh._sirenPhase ? 0xd9481c : 0x14707e);
       } else {
         light.intensity = 0;
         light.visible = false;

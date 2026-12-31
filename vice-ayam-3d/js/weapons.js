@@ -143,7 +143,7 @@ export class WeaponManager {
     if (!Number.isFinite(idx) || idx < 0 || idx >= this.defs.length) return false;
     const d = this.defs[idx];
     if (!this.owned[d.id]) {
-      if (this.toastTimer <= 0) { bus.emit('toast', `${d.name} belum punya, bos. Mampir toko senjata dulu!`); this.toastTimer = 1.2; }
+      if (this.toastTimer <= 0) { bus.emit('toast', `${d.name} belum dimiliki. Beli di toko senjata dulu.`); this.toastTimer = 1.2; }
       return false;
     }
     if (idx === this.current) return true;
@@ -184,7 +184,7 @@ export class WeaponManager {
     if (d.melee || this.reloading > 0) return false;
     if ((this.magAmmo[d.id] || 0) >= d.mag) return false;
     if (this.reserveAmmo(d.id) <= 0) {
-      if (this.toastTimer <= 0) { bus.emit('toast', `Peluru ${d.name} habis total, bos!`); this.toastTimer = 1.5; }
+      if (this.toastTimer <= 0) { bus.emit('toast', `Peluru ${d.name} habis total!`); this.toastTimer = 1.5; }
       return false;
     }
     this.reloading = d.reloadSec || 1.2;
@@ -681,7 +681,7 @@ export class WeaponManager {
     // Drive-by: hanya pistol & SMG dari kendaraan.
     if (this.inVehicle && !(d.id === 'pistol' || d.id === 'smg')) {
       if (this.toastTimer <= 0) {
-        bus.emit('toast', 'Drive-by cuma bisa pakai Pistol / SMG, bos!');
+        bus.emit('toast', 'Drive-by cuma bisa pakai Pistol / SMG!');
         this.toastTimer = 1.6;
       }
       return;
@@ -727,7 +727,7 @@ export class WeaponManager {
     if ((this.magAmmo[d.id] || 0) <= 0) {
       if (this.reserveAmmo(d.id) > 0) this.reload();
       else if (this.ammo[d.id] <= 0) {
-        bus.emit('toast', `${d.name} kehabisan peluru, bos!`);
+        bus.emit('toast', `${d.name} kehabisan peluru!`);
         this.switchTo(0);
       }
     }

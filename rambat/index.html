@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rambat — Papan Sinyal Pemeriksaan Inkremental</title>
+<meta name="description" content="Ubah satu modul dan lihat gelombang pemeriksaan tipe hanya merambat ke modul yang bergantung padanya. Mesin Go berjalan lokal lewat WebAssembly.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231d2a30'/%3E%3Ccircle cx='16' cy='9' r='4' fill='%23b3372a'/%3E%3Ccircle cx='16' cy='23' r='4' fill='%233e7a4e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<header class="nameboard">
+  <div class="nameboard-inner">
+    <div>
+      <h1>RAMBAT</h1>
+      <p>Papan sinyal pemeriksaan inkremental</p>
+    </div>
+    <div class="board-note">
+      <span class="lamp lamp-green" aria-hidden="true"></span>
+      <span id="engineState">Menyalakan mesin Go…</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <p>Codebase besar tidak perlu diperiksa ulang seluruhnya setiap ada edit.
+    Di papan ini setiap modul adalah stasiun dan setiap panggilan fungsi adalah rel.
+    Ubah satu modul, tekan <strong>Cek ulang</strong>, lalu lihat lampu mana saja yang menyala:
+    hanya modul yang berubah dan yang bergantung pada tanda tangannya.</p>
+  </section>
+
+  <section class="controls" aria-label="Kendali pemeriksaan">
+    <div class="control-group" role="group" aria-label="Pilih codebase contoh">
+      <span class="control-label">Codebase</span>
+      <div id="presetBar" class="preset-bar"></div>
+    </div>
+    <div class="control-group">
+      <span class="control-label">Edit cepat</span>
+      <div id="quickBar" class="quick-bar"></div>
+    </div>
+    <div class="control-actions">
+      <button id="checkBtn" class="btn btn-main" type="button">Cek ulang</button>
+      <button id="resetBtn" class="btn" type="button">Reset cache</button>
+    </div>
+  </section>
+
+  <section class="board" aria-label="Diagram dependensi modul">
+    <div class="board-head">
+      <h2>Diagram jalur</h2>
+      <ul class="legend">
+        <li><span class="lamp lamp-amber" aria-hidden="true"></span>dicek ulang</li>
+        <li><span class="lamp lamp-green" aria-hidden="true"></span>dari cache</li>
+        <li><span class="lamp lamp-red" aria-hidden="true"></span>ada diagnostik</li>
+      </ul>
+    </div>
+    <div class="board-scroll">
+      <svg id="graph" role="img" aria-label="Graf dependensi antar modul"></svg>
+    </div>
+    <div class="odometers" aria-live="polite">
+      <div class="odo"><span class="odo-num" id="odoRechecked">–</span><span class="odo-cap">modul dicek ulang</span></div>
+      <div class="odo"><span class="odo-num" id="odoCached">–</span><span class="odo-cap">modul dari cache</span></div>
+      <div class="odo"><span class="odo-num" id="odoSaved">–</span><span class="odo-cap">kerja yang dihemat</span></div>
+      <div class="odo"><span class="odo-num" id="odoErrors">–</span><span class="odo-cap">diagnostik</span></div>
+    </div>
+    <p class="wave-line" id="waveLine">Gelombang pertama memeriksa semua modul. Setelah itu, cache mulai bekerja.</p>
+  </section>
+
+  <section aria-label="Modul yang bisa disunting">
+    <div class="section-head">
+      <h2>Modul</h2>
+      <p>Bahasa mininya: <code>fn nama(a: int) -&gt; bool { return panggilan(a) }</code> — tipe yang dikenal <code>int</code>, <code>text</code>, <code>bool</code>.</p>
+    </div>
+    <div id="modules" class="modules"></div>
+  </section>
+
+  <section class="telegram" aria-label="Diagnostik">
+    <h2>Slip diagnostik</h2>
+    <div id="diagnostics"></div>
+  </section>
+
+  <section class="rules" aria-label="Aturan invalidasi">
+    <h2>Kenapa lampu itu yang menyala</h2>
+    <ol>
+      <li><strong>Isi berubah, tanda tangan sama.</strong> Mengubah badan fungsi hanya memeriksa modul itu sendiri. Modul pemanggil tidak peduli isi badan, mereka hanya peduli janji tanda tangannya.</li>
+      <li><strong>Tanda tangan berubah.</strong> Menambah parameter atau mengganti tipe kembali menginvalidasi semua pemanggil, lalu pemanggil dari pemanggil, berantai mengikuti rel terbalik.</li>
+      <li><strong>Tidak tersentuh gelombang.</strong> Modul di jalur lain memakai hasil pemeriksaan sebelumnya dari cache, lengkap dengan diagnostik lamanya.</li>
+    </ol>
+    <p class="rules-note">Sidik jari di tiap modul dihitung dari tanda tangannya saja (FNV-1a, 8 digit hex).
+    Kalau sidik jarinya tidak berubah, rel di belakangnya tidak ikut menyala.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Rambat berjalan sepenuhnya di browser: parser, pemeriksa tipe, graf dependensi, dan cache ditulis dalam Go lalu dikompilasi ke WebAssembly.</p>
+</footer>
+
+<script src="assets/wasm_exec.js"></script>
+<script src="assets/presets.js"></script>
+<script src="assets/graph.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

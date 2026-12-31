@@ -30,3 +30,29 @@ func TestSecondCheckUsesCache(t *testing.T) {
 	}
 }
 
+func TestBodyOnlyEditDoesNotInvalidateDependents(t *testing.T) {
+	e := NewEngine()
+	e.Check(sample())
+	mods := sample()
+	mods[0].Source = "fn hargaDasar(jumlah: int) -> int { return 7 }\nfn pajak(total: int) -> int { return total }"
+	r := e.Check(mods)
+	if r.Rechecked != 1 {
+		t.Fatalf("edit badan saja harus memeriksa 1 modul, dapat %d (%v)", r.Rechecked, r.Wave)
+	}
+}
+
+func TestSignatureEditPropagatesTransitively(t *testing.T) {
+	e := NewEngine()
+	e.Check(sample())
+	mods := sample()
+	mods[0].Source = "fn hargaDasar(jumlah: int, diskon: int) -> int { return jumlah }\nfn pajak(total: int) -> int { return total }"
+	r := e.Check(mods)
+	// harga berubah tanda tangan -> keranjang dan kasir ikut; label tidak.
+	if r.Rechecked != 3 {
+		t.Fatalf("edit tanda tangan harus merambat ke 3 modul, dapat %d (%v)", r.Rechecked, r.Wave)
+	}
+	if r.Errors == 0 {
+		t.Fatal("panggilan lama dengan argumen kurang harus jadi diagnostik")
+	}
+}
+

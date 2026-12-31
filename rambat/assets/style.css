@@ -44,6 +44,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 .btn[aria-pressed="true"]{background:var(--ink);color:var(--plate-text)}
 .btn-main{background:var(--red);border-color:#7e241a;color:#fff;box-shadow:2px 2px 0 #7e241a}
 .btn-main:hover{box-shadow:3px 3px 0 #7e241a}
+.btn:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
 .control-actions{display:flex;gap:10px;margin-left:auto}
 
 /* Papan diagram */

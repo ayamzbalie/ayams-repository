@@ -120,3 +120,7 @@ footer{padding:30px 20px 44px;color:var(--ink-soft);font-size:.9rem;line-height:
   .board-scroll{padding:6px 2px 0}
   #graph{min-width:620px}
 }
+@media (prefers-reduced-motion:reduce){
+  .station.wave .station-lamp{animation:none}
+  .btn:hover,.btn:active{transform:none}
+}

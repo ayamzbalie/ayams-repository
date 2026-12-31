@@ -226,3 +226,42 @@ func (p *parser) parseExpr() (expr, bool) {
 	}
 }
 
+// collectCalls mencatat nama fungsi yang dipanggil, tanpa duplikat berurutan.
+func collectCalls(e expr, out *[]string) {
+	if e.kind != "call" {
+		return
+	}
+	seen := false
+	for _, n := range *out {
+		if n == e.name {
+			seen = true
+		}
+	}
+	if !seen {
+		*out = append(*out, e.name)
+	}
+	for _, a := range e.args {
+		collectCalls(a, out)
+	}
+}
+
+// signatureText merangkai tanda tangan semua fungsi dalam modul.
+// Isi badan fungsi tidak ikut: mengubah badan saja tidak menginvalidasi
+// modul lain, dan itulah inti pemeriksaan inkremental.
+func signatureText(decls []decl) string {
+	var b strings.Builder
+	for _, d := range decls {
+		b.WriteString(d.name)
+		b.WriteString("(")
+		for i, prm := range d.params {
+			if i > 0 {
+				b.WriteString(",")
+			}
+			b.WriteString(prm.typ)
+		}
+		b.WriteString(")->")
+		b.WriteString(d.ret)
+		b.WriteString(";")
+	}
+	return b.String()
+}

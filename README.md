@@ -77,6 +77,7 @@ Stack tiap proyek disesuaikan dengan topiknya, antara lain:
 | Ninja Saga | JavaScript, Canvas |
 | Flappy Ayam | JavaScript, Canvas |
 | Ayam Vision | TensorFlow.js, COCO-SSD |
+| Rambat | Go, WebAssembly |
 | Jendela | C, WebAssembly |
 | PixelForge | TypeScript, Canvas |
 | SignalBrief | Python, Pyodide |

@@ -46,3 +46,27 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
 .btn-main:hover{box-shadow:3px 3px 0 #7e241a}
 .control-actions{display:flex;gap:10px;margin-left:auto}
 
+/* Papan diagram */
+.board{margin-top:26px;background:var(--board);border:3px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 rgba(29,42,48,.18);overflow:hidden}
+.board-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 20px 4px}
+.board-head h2{margin:0;font-size:1.5rem;letter-spacing:.04em}
+.legend{display:flex;gap:18px;list-style:none;margin:0;padding:0;font-size:.85rem;color:var(--ink-soft)}
+.legend li{display:flex;align-items:center;gap:7px}
+.board-scroll{overflow-x:auto;padding:6px 10px 0}
+#graph{display:block;width:100%;height:auto;min-width:0}
+.edge{fill:none;stroke:#9b8a5f;stroke-width:3}
+.edge.hot{stroke:var(--amber)}
+.station-plate{fill:#fffdf4;stroke:var(--ink);stroke-width:2.5}
+.station-name{font-family:ui-monospace,monospace;font-size:17px;font-weight:700;fill:var(--ink)}
+.station-fns{font-family:ui-monospace,monospace;font-size:12.5px;fill:var(--ink-soft)}
+.station-lamp{stroke:var(--ink);stroke-width:2.5}
+@keyframes lampPulse{0%{r:9}40%{r:15}100%{r:9}}
+.station.wave .station-lamp{animation:lampPulse .7s ease-in-out}
+.odometers{display:grid;grid-template-columns:repeat(4,1fr);border-top:2px solid var(--line)}
+.odo{padding:16px 10px 14px;text-align:center;border-right:1px solid var(--line)}
+.odo:last-child{border-right:0}
+.odo-num{display:block;font-family:ui-monospace,monospace;font-size:2rem;font-weight:700;line-height:1}
+.odo-cap{display:block;margin-top:6px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.wave-line{margin:0;padding:14px 20px 18px;border-top:1px dashed var(--line);color:var(--ink-soft);font-size:.95rem;line-height:1.55}
+.wave-line strong{color:var(--ink)}
+

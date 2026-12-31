@@ -64,5 +64,36 @@ fn tampilPeringatan(id: int) -> text { return pesanPeringatan(id) }` },
         find: "fn suhuMentah(id: int)",
         replace: "fn suhuMentah(id: int, jam: int)" },
     ],
-  }
+  },
+  {
+    id: "akun",
+    label: "Akun",
+    modules: [
+      { name: "sandi", source:
+`fn hashSandi(sandi: text) -> text { return sandi }
+fn sandiKuat(sandi: text) -> bool { return true }` },
+      { name: "sesi", source:
+`fn buatToken(nama: text) -> text { return hashSandi(nama) }
+fn sesiValid(token: text) -> bool { return true }` },
+      { name: "profil", source:
+`fn namaTampil(nama: text) -> text { return nama }
+fn lencana(nama: text) -> text { return namaTampil(nama) }` },
+      { name: "izin", source:
+`fn bolehMasuk(token: text) -> bool { return sesiValid(token) }
+fn bolehUbah(token: text) -> bool { return bolehMasuk(token) }` },
+      { name: "halaman", source:
+`fn kepalaHalaman(nama: text) -> text { return lencana(nama) }
+fn gerbang(token: text) -> bool { return bolehUbah(token) }` },
+      { name: "audit", source:
+`fn catatMasuk(nama: text) -> text { return buatToken(nama) }` },
+    ],
+    quickEdits: [
+      { label: "Ubah badan hashSandi", module: "sandi",
+        find: "fn hashSandi(sandi: text) -> text { return sandi }",
+        replace: "fn hashSandi(sandi: text) -> text { return \"x\" }" },
+      { label: "Ganti tipe kembali sesiValid", module: "sesi",
+        find: "fn sesiValid(token: text) -> bool",
+        replace: "fn sesiValid(token: text) -> text" },
+    ],
+  },
 ];

@@ -1126,7 +1126,7 @@ export class EntityManager {
       bus.emit('wanted', state.wanted);
       if (before === 0 && state.wanted > 0) bus.emit('toast', 'Polisi mengejarmu! Kabur atau sembunyi!');
       if (state.wanted >= 3 && before < 3) bus.emit('toast', 'Polisi mulai menembak! Hati-hati!');
-      if (state.wanted >= 5 && before < 5) bus.emit('toast', 'HELI POLISI DATANG! Kamu buronan nomor satu!');
+      if (state.wanted >= 5 && before < 5) bus.emit('toast', 'Helikopter polisi datang.');
     }
   }
   setWanted(n) {
@@ -1278,7 +1278,7 @@ export class EntityManager {
     g.rotation.y = wrapAngle(veh.heading + Math.PI / 2);
     this.scene.add(g);
     this.spikes.push({ group: g, x: cx, z: cz, timer: 34, armed: true });
-    bus.emit('toast', 'ROADBLOCK di depan! Ada spike strip, awas banmu!');
+    bus.emit('toast', 'Ada roadblock di depan. Hati-hati spike strip.');
   }
 
   _updateSpikes(dt) {
@@ -1291,7 +1291,7 @@ export class EntityManager {
         spike.armed = false;
         veh.flatTires = true;
         bus.emit('spike', { x: spike.x, z: spike.z });
-        bus.emit('toast', 'BAN KENA SPIKE STRIP! Handling ancur, cari Pay\'n\'Spray!');
+        bus.emit('toast', 'Ban kena spike strip. Cari bengkel cat terdekat.');
         this.particles.spawn(veh.pos.x, veh.pos.y + 0.4, veh.pos.z,
           { count: 18, color: 0xffd76a, speed: 3, up: 2, life: 0.5 });
       }
@@ -1550,7 +1550,7 @@ export class EntityManager {
       this.bustedMeter = clamp(this.bustedMeter + dt * 0.34 * pressure * (0.8 + state.wanted * 0.12), 0, 1);
       if (this.bustedMeter > 0.45 && !this._bustedWarned) {
         this._bustedWarned = true;
-        bus.emit('toast', 'Polisi mau menangkapmu! KABUR SEKARANG!');
+        bus.emit('toast', 'Polisi mau menangkapmu. Kabur sekarang.');
       }
     } else {
       this.bustedMeter = Math.max(0, this.bustedMeter - dt * 0.45);

@@ -98,7 +98,7 @@ export class Economy {
     }
     this._changeMoney(-def.price, `Beli properti ${def.name}`);
     this.save.properties.push(id);
-    bus.emit('toast', `${def.name} resmi jadi milikmu! Safehouse baru kebuka.`);
+    bus.emit('toast', `${def.name} jadi milikmu. Safehouse baru terbuka.`);
     bus.emit('propertyBought', def);
     bus.emit('save');
     return true;
@@ -114,7 +114,7 @@ export class Economy {
     }
     this._changeMoney(-def.price, `Beli bisnis ${def.name}`);
     this.save.businesses.push(id);
-    bus.emit('toast', `${def.name} dibeli! Cuan pasif ${formatMoney(def.incomePerMin)}/menit mulai ngalir.`);
+    bus.emit('toast', `${def.name} dibeli. Pendapatan ${formatMoney(def.incomePerMin)}/menit mulai masuk.`);
     bus.emit('businessBought', def);
     bus.emit('save');
     return true;

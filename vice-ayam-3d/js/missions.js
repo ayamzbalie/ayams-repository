@@ -340,7 +340,7 @@ export class MissionManager {
     this.startCooldown = 3;
     const total = this.save.missionsDone.length;
     const all = (MISSION_DEFS || []).length;
-    if (all && total >= all) bus.emit('toast', 'SEMUA MISI STORY BERES! Kamu raja kota sekarang!');
+    if (all && total >= all) bus.emit('toast', 'Semua misi utama selesai.');
   }
 
   _fail(reason) {
@@ -619,7 +619,7 @@ export class MissionManager {
     if (!ctx.inVehicle || ctx.vehicleType !== 'taxi') { this._fail('Kamu keluar dari taksi.'); return; }
     a.timeLeft -= dt;
     if (a.timeLeft <= 0) {
-      bus.emit('toast', '⏰ Penumpang keburu kabur! Cari yang lain.');
+      bus.emit('toast', 'Penumpang pergi. Cari penumpang lain.');
       this._removePassenger();
       a.level = Math.max(1, a.level - 1);
       this._spawnPassenger(ctx);
@@ -762,7 +762,7 @@ export class MissionManager {
     if (!ctx.inVehicle) { this._fail('Kamu keluar dari mobil polisi.'); return; }
     a.timeLeft -= dt;
     if (a.timeLeft <= 0) {
-      bus.emit('toast', '⏰ Target lolos. Radio memberi target baru.');
+      bus.emit('toast', 'Target lolos. Radio memberi target baru.');
       this._releaseCriminal();
       a.level = Math.max(1, a.level - 1);
       this._spawnCriminal(ctx);
@@ -850,7 +850,7 @@ export class MissionManager {
           bus.emit('slowmo', 0.35, 1.4);
           if (state) state.slowmo = 0.35;
           this.slowmoTimer = 1.4;
-          bus.emit('toast', 'STUNT JUMP! Melayang!');
+          bus.emit('toast', 'Stunt jump. Melayang.');
         }
       }
       this._airTime += dt;
@@ -871,10 +871,10 @@ export class MissionManager {
           bus.emit('toast', `Stunt jump ${total}/${(STUNT_JUMPS || []).length} berhasil! Jarak ${Math.round(dist)}m +${formatMoney(reward)}`);
           if (total >= (STUNT_JUMPS || []).length) {
             this._pay(ctx, 5000, 'Semua Stunt Jump');
-            bus.emit('toast', 'Semua stunt jump beres! Bonus $5,000!');
+            bus.emit('toast', 'Semua stunt jump selesai. Bonus $5,000.');
           }
         } else {
-          bus.emit('toast', `Stunt lagi! Jarak ${Math.round(dist)}m. Goks!`);
+          bus.emit('toast', `Stunt lagi. Jarak ${Math.round(dist)}m.`);
         }
       }
       this._airTime = 0;

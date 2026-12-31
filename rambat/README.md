@@ -17,3 +17,30 @@ pemeriksaan hanya merambat ke modul yang benar-benar bergantung padanya.
 - Antarmuka menggambar graf sebagai diagram jalur rumah wesel dan menyalakan
   lampu sinyal mengikuti urutan gelombang.
 
+## Menjalankan lokal
+
+```sh
+# uji mesin
+go test ./core/
+
+# bangun WebAssembly
+GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o assets/rambat.wasm .
+cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" assets/wasm_exec.js
+
+# sajikan folder ini
+python3 -m http.server 8000
+```
+
+Lalu buka `http://localhost:8000/rambat/` dari akar repositori, atau
+`http://localhost:8000/` bila server dijalankan di folder ini.
+
+## Struktur
+
+- `core/parse.go` — tokenizer dan parser bahasa mini
+- `core/check.go` — tabel simbol dan pemeriksa tipe
+- `core/graph.go` — rel dependensi dan urutan topologis
+- `core/engine.go` — cache dan aturan invalidasi inkremental
+- `core/main_wasm.go` — jembatan `rambatCheck` / `rambatReset` ke JavaScript
+- `assets/presets.js` — tiga codebase contoh dan edit cepatnya
+- `assets/graph.js` — gambar diagram jalur SVG
+- `assets/app.js` — kendali antarmuka dan laporan gelombang

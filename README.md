@@ -36,6 +36,7 @@ Semua proyek di bawah ini bisa langsung dibuka di browser:
 - [Ninja Saga](https://ayamzbalie.github.io/ayams-repository/ninja-saga-browser-game/) — game RPG ninja bergaya klasik.
 - [Flappy Ayam](https://ayamzbalie.github.io/ayams-repository/flappy-ayam/) — game arcade sederhana.
 - [Ayam Vision](https://ayamzbalie.github.io/ayams-repository/ayam-vision/) — deteksi objek langsung dari kamera perangkat.
+- [Rambat](https://ayamzbalie.github.io/ayams-repository/rambat/) — papan sinyal pemeriksaan tipe inkremental: edit satu modul, gelombang cek hanya merambat ke dependensinya.
 - [Jendela](https://ayamzbalie.github.io/ayams-repository/jendela/) — mesin browser mini: bedah HTML menjadi DOM, gaya, kotak layout, dan query selector.
 - [PixelForge](https://ayamzbalie.github.io/ayams-repository/pixel-forge/) — studio sprite 2D prosedural ber-seed dengan animasi, editor piksel, dan ekspor sprite sheet.
 - [SignalBrief](https://ayamzbalie.github.io/ayams-repository/signal-brief/) — radar berita yang menyisihkan duplikat dan mengelompokkan topik menjadi briefing.
@@ -76,6 +77,7 @@ Stack tiap proyek disesuaikan dengan topiknya, antara lain:
 | Ninja Saga | JavaScript, Canvas |
 | Flappy Ayam | JavaScript, Canvas |
 | Ayam Vision | TensorFlow.js, COCO-SSD |
+| Rambat | Go, WebAssembly |
 | Jendela | C, WebAssembly |
 | PixelForge | TypeScript, Canvas |
 | SignalBrief | Python, Pyodide |

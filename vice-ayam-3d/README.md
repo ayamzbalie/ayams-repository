@@ -18,7 +18,7 @@ Game open-world 3D bergaya kota yang berjalan langsung di browser.
 
 ## Teknologi
 
-Three.js untuk rendering 3D, dengan modul JavaScript tanpa proses build.
+Three.js 0.160.0 (MIT, tersimpan lokal di `vendor/` agar game tidak bergantung CDN) untuk rendering 3D, dengan modul JavaScript tanpa proses build. Kualitas render adaptif: resolusi dan shadow menyesuaikan FPS perangkat.
 
 ## Menjalankan secara lokal
 

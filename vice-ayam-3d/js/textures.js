@@ -305,13 +305,15 @@ function concreteTexture() {
 // Varian: bata merah, beton krem, bata cokelat, stucco terakota,
 // kantor beton abu-krem, motel stucco hangat.
 // ------------------------------------------------------------
+// Palet kota pesisir cerah: krem, sage, biru pudar, terakota, pasir, zaitun
+// — bukan cokelat semua, biar tiap blok punya identitas dari jauh.
 const BUILDING_STYLES = [
-  { base: '#96543e', trim: '#e0cba6', glass: '#2e3a42', cols: 6, rows: 8,  lit: 0.34, brick: true },
-  { base: '#b0966e', trim: '#8a5f3d', glass: '#37444c', cols: 7, rows: 9,  lit: 0.36, brick: false },
-  { base: '#7c5741', trim: '#d8c2a0', glass: '#2c3438', cols: 6, rows: 8,  lit: 0.38, brick: true },
-  { base: '#b57a52', trim: '#ecd9b8', glass: '#3a4046', cols: 7, rows: 9,  lit: 0.34, brick: false },
-  { base: '#98907c', trim: '#6e6252', glass: '#42525e', cols: 9, rows: 10, lit: 0.32, brick: false },
-  { base: '#ba8a5c', trim: '#9c4433', glass: '#3d4448', cols: 7, rows: 8,  lit: 0.40, brick: false },
+  { base: '#c8b28a', trim: '#f2e3c2', glass: '#33505e', cols: 6, rows: 8,  lit: 0.34, brick: false },
+  { base: '#8fa382', trim: '#e6e2c8', glass: '#2e4448', cols: 7, rows: 9,  lit: 0.36, brick: false },
+  { base: '#a65a40', trim: '#ecd2ac', glass: '#2c3a42', cols: 6, rows: 8,  lit: 0.38, brick: true },
+  { base: '#7d97a8', trim: '#e8e4d2', glass: '#2a3c4a', cols: 8, rows: 10, lit: 0.32, brick: false },
+  { base: '#d9c49a', trim: '#9c6b42', glass: '#3a4a52', cols: 9, rows: 10, lit: 0.32, brick: false },
+  { base: '#b98a5e', trim: '#f0dcba', glass: '#35424a', cols: 7, rows: 8,  lit: 0.40, brick: true },
 ];
 
 function buildingPair(style, seed) {

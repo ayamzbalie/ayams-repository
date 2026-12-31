@@ -146,8 +146,8 @@ kbd{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
 .armor-row{opacity:.95}
 @keyframes hp-pulse{from{filter:brightness(.75)}to{filter:brightness(1.5)}}
 
-#objective{position:absolute;top:calc(16px + var(--safe-t));left:50%;transform:translateX(-50%);
-  max-width:min(620px,72vw);text-align:center;padding:10px 22px;border-radius:14px;
+#objective{position:absolute;top:calc(16px + var(--safe-t));left:calc(50% - 84px);transform:translateX(-50%);
+  max-width:min(560px,calc(100vw - 430px));min-width:0;text-align:center;padding:10px 22px;border-radius:14px;
   font-weight:800;font-size:clamp(.9rem,2.4vw,1.08rem);letter-spacing:.03em;line-height:1.35;
   color:#fff;background:linear-gradient(90deg,rgba(198,90,30,.34),var(--glass) 30%,var(--glass) 70%,rgba(127,174,76,.34));
   border:1px solid rgba(232,185,60,.65);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -417,7 +417,11 @@ button.shop-item:hover,button.wardrobe-item:hover{transform:translateX(4px);
 /* ---------- Responsif ---------- */
 @media (max-width:640px){
   .howto-grid{grid-template-columns:1fr}
-  #objective{max-width:58vw;font-size:.85rem;padding:8px 13px}
+  #objective{top:calc(172px + var(--safe-t));left:calc(10px + var(--safe-l));right:calc(10px + var(--safe-r));
+    transform:none;max-width:none;font-size:.82rem;padding:7px 12px}
+  #money{font-size:1.35rem}
+  #minimap-wrap{width:104px}
+  #vitals{top:calc(24px + var(--safe-t) + 104px);width:132px}
   #weapon-box{min-width:108px;padding:6px 12px}
   #ammo{font-size:1.15rem}
   #dialog{bottom:calc(178px + var(--safe-b))}
@@ -433,7 +437,7 @@ button.shop-item:hover,button.wardrobe-item:hover{transform:translateX(4px);
   .game-logo.big{font-size:3.2rem}
   .menu-tagline{margin:8px auto 16px}
   .menu-buttons{flex-direction:row;max-width:620px}
-  .menu-buttons .btn-neon{padding:12px 14px;font-size:.98rem}
+  .menu-buttons .btn-neon{flex:1 1 0;min-width:0;padding:12px 10px;font-size:.92rem;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #joy{width:112px;height:112px;bottom:calc(18px + var(--safe-b))}
   .touch-actions{width:170px;height:170px;bottom:calc(14px + var(--safe-b))}
   .t-btn{width:50px;height:50px}.t-btn.big{width:66px;height:66px}

@@ -222,6 +222,18 @@ export const MISSION_DEFS = [
       { type: 'deliver', label: 'Antar hasil heist ke vila Perumahan Elit', x: 640, z: -80, timeLimit: 300 },
     ],
   },
+  {
+    id: 'konvoi-pesisir', title: 'Konvoi Pesisir',
+    desc: 'Rombongan tamu klub mau diantar keliling kota sebelum tengah malam. Jemput di pantai, putari downtown, tutup di pelabuhan.',
+    reward: 6500, x: 360, z: 120,
+    stages: [
+      { type: 'goto',    label: 'Jemput rombongan di jalan pantai', x: 360, z: 120 },
+      { type: 'collect', label: 'Naikkan tamu VIP di depan motel', x: 360, z: -120, timeLimit: 120 },
+      { type: 'race',    label: 'Checkpoint — avenue downtown', x: 0, z: -120, timeLimit: 90 },
+      { type: 'race',    label: 'Checkpoint — depan Studio Game', x: 0, z: 120, timeLimit: 90 },
+      { type: 'deliver', label: 'Antar rombongan ke gerbang pelabuhan', x: 360, z: 360, timeLimit: 150 },
+    ],
+  },
 ];
 
 // ------------------------------------------------------------

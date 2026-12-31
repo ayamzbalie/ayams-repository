@@ -220,7 +220,7 @@ function refreshContinueButton() {
   if (!btn) return;
   const has = safe('hasSave', () => hasSave());
   btn.disabled = !has;
-  btn.textContent = has ? '↻  LANJUTKAN' : '↻  LANJUTKAN — Belum ada save';
+  btn.textContent = has ? '↻  LANJUTKAN' : '↻  LANJUTKAN';
   btn.title = has ? 'Lanjut dari save terakhir' : 'Belum ada save — mulai dari GAS MAIN dulu';
 }
 
@@ -966,7 +966,78 @@ function loop(now) {
   }
   if (n === 4) acc = 0;
   if (renderer && scene && camera) renderer.render(scene, camera);
+  adaptQuality(frame);
+  cullFarStatic(frame);
 }
+
+// Culling jarak untuk mesh statis kota: yang jauh di luar radius pandang
+// efektif dimatikan (visible=false) supaya draw call turun drastis di HP.
+// InstancedMesh berbentang kota (bounding besar) tidak pernah dimatikan.
+let _cullList = null, _cullT = 0;
+function cullFarStatic(frame) {
+  if (!world || !world.root || state.mode !== 'playing') return;
+  _cullT -= frame;
+  if (_cullT > 0) return;
+  _cullT = 0.5;
+  if (!_cullList) {
+    _cullList = [];
+    const v = new THREE.Vector3();
+    world.root.updateWorldMatrix(true, true);
+    world.root.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh) return;
+      if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+      const r = o.geometry.boundingSphere ? o.geometry.boundingSphere.radius : 0;
+      if (r > 90) return; // bentang besar: biarkan frustum culling bekerja
+      o.getWorldPosition(v);
+      _cullList.push({ o, x: v.x, z: v.z, r });
+    });
+  }
+  const p = state.inVehicle ? state.inVehicle.pos : entities.player.pos;
+  const R = isTouch ? 330 : 430;
+  for (const it of _cullList) {
+    const dx = it.x - p.x, dz = it.z - p.z;
+    const lim = R + it.r;
+    it.o.visible = (dx * dx + dz * dz) < lim * lim;
+  }
+}
+
+// Kualitas adaptif (pola umum three.js: cap pixel ratio + shadow tier).
+// FPS rata-rata jendela 2 dtk; turun tier bila <28, naik bila >55 stabil.
+const _q = { tier: isTouch ? 1 : 2, acc: 0, frames: 0, cool: 0 };
+const _qTiers = [
+  { pr: 0.75, shadow: 0 },    // hemat: tanpa shadow map
+  { pr: 1.0, shadow: 512 },
+  { pr: 1.25, shadow: 1024 },
+  { pr: 1.5, shadow: 1024 },
+];
+function applyQuality() {
+  if (!renderer) return;
+  const t = _qTiers[_q.tier];
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, t.pr));
+  renderer.setSize(innerWidth, innerHeight);
+  const wantShadow = t.shadow > 0;
+  if (renderer.shadowMap.enabled !== wantShadow) {
+    renderer.shadowMap.enabled = wantShadow;
+    scene.traverse((o) => { if (o.material) o.material.needsUpdate = true; });
+  }
+  if (sun && wantShadow && sun.shadow.mapSize.x !== t.shadow) {
+    sun.shadow.mapSize.set(t.shadow, t.shadow);
+    if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
+  }
+}
+function adaptQuality(frame) {
+  if (!renderer || state.mode === 'menu') return;
+  _q.acc += frame; _q.frames++; _q.cool -= frame;
+  if (_q.acc < 2 || _q.cool > 0) return;
+  const fps = _q.frames / _q.acc;
+  _q.acc = 0; _q.frames = 0;
+  const maxTier = isTouch ? 2 : 3;
+  if (fps < 28 && _q.tier > 0) { _q.tier--; _q.cool = 4; applyQuality(); }
+  else if (fps > 55 && _q.tier < maxTier) { _q.tier++; _q.cool = 6; applyQuality(); }
+}
+// Hook QA ringan: posisi pemain + statistik render untuk verifikasi.
+window.__vicePos = () => entities ? { x: +entities.player.pos.x.toFixed(2), z: +entities.player.pos.z.toFixed(2), mode: state.mode } : null;
+window.__viceStats = () => renderer ? { calls: renderer.info.render.calls, tris: renderer.info.render.triangles, tier: _q.tier, pr: renderer.getPixelRatio() } : null;
 
 init().catch((err) => {
   console.error(err);

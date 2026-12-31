@@ -73,6 +73,11 @@ function makeHuman(opts = {}) {
   const torso = box(hips, 0.52, 0.58, 0.3, mats.shirt, 0, 0.29, 0, shadow);
   box(hips, 0.54, 0.09, 0.32, mats.pants, 0, 0.02, 0, shadow);            // pinggang celana
   box(hips, 0.2, 0.3, 0.02, mats.skin, 0, 0.42, 0.16, false);             // kaus dalam di balik jaket
+  if (unique) { // detail pemain: garis jaket belakang + kerah, terbaca dari kamera belakang
+    box(hips, 0.54, 0.1, 0.02, mats.pants, 0, 0.46, -0.16, false);
+    box(hips, 0.1, 0.5, 0.02, mats.pants, 0, 0.28, -0.16, false);
+    box(hips, 0.4, 0.08, 0.34, mats.pants, 0, 0.6, 0, false);
+  }
 
   // kepala: wajah +Z, rambut, mata, kacamata, topi
   const head = new THREE.Group(); head.position.y = 0.62; hips.add(head);

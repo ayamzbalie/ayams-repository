@@ -75,3 +75,154 @@ func isIdentPart(c byte) bool {
 	return isIdentStart(c) || (c >= '0' && c <= '9')
 }
 
+// parser menelusuri token satu modul.
+type parser struct {
+	toks []token
+	pos  int
+	mod  string
+	diag []Diagnostic
+}
+
+func (p *parser) peek() token {
+	if p.pos >= len(p.toks) {
+		line := 1
+		if len(p.toks) > 0 {
+			line = p.toks[len(p.toks)-1].line
+		}
+		return token{"", line}
+	}
+	return p.toks[p.pos]
+}
+
+func (p *parser) next() token {
+	t := p.peek()
+	if p.pos < len(p.toks) {
+		p.pos++
+	}
+	return t
+}
+
+func (p *parser) expect(want string) bool {
+	got := p.next()
+	if got.text != want {
+		p.diag = append(p.diag, Diagnostic{p.mod, got.line,
+			fmt.Sprintf("diharapkan %q, ketemu %q", want, got.text)})
+		return false
+	}
+	return true
+}
+
+// parseModule membaca seluruh deklarasi fungsi dalam satu modul.
+func parseModule(name, source string) parsedModule {
+	pm := parsedModule{name: name, source: source}
+	p := &parser{toks: tokenize(source), mod: name}
+	for p.pos < len(p.toks) {
+		if p.peek().text != "fn" {
+			t := p.next()
+			p.diag = append(p.diag, Diagnostic{name, t.line,
+				fmt.Sprintf("token %q di luar deklarasi fungsi", t.text)})
+			continue
+		}
+		if d, ok := p.parseDecl(); ok {
+			d.module = name
+			pm.decls = append(pm.decls, d)
+			collectCalls(d.body, &pm.calls)
+		}
+	}
+	pm.diags = p.diag
+	pm.hash = fingerprint(source)
+	pm.sigHash = fingerprint(signatureText(pm.decls))
+	return pm
+}
+
+// parseDecl membaca satu deklarasi: fn nama(a: int) -> bool { return ... }
+func (p *parser) parseDecl() (decl, bool) {
+	start := p.next() // "fn"
+	d := decl{line: start.line}
+	nameTok := p.next()
+	if nameTok.text == "" || !isIdentStart(nameTok.text[0]) {
+		p.diag = append(p.diag, Diagnostic{p.mod, nameTok.line, "nama fungsi tidak valid"})
+		return d, false
+	}
+	d.name = nameTok.text
+	if !p.expect("(") {
+		return d, false
+	}
+	for p.peek().text != ")" && p.peek().text != "" {
+		pn := p.next()
+		if !p.expect(":") {
+			return d, false
+		}
+		pt := p.next()
+		if !validTypes[pt.text] {
+			p.diag = append(p.diag, Diagnostic{p.mod, pt.line,
+				fmt.Sprintf("tipe %q tidak dikenal (int, text, bool)", pt.text)})
+		}
+		d.params = append(d.params, param{pn.text, pt.text})
+		if p.peek().text == "," {
+			p.next()
+		}
+	}
+	if !p.expect(")") || !p.expect("->") {
+		return d, false
+	}
+	ret := p.next()
+	if !validTypes[ret.text] {
+		p.diag = append(p.diag, Diagnostic{p.mod, ret.line,
+			fmt.Sprintf("tipe kembali %q tidak dikenal (int, text, bool)", ret.text)})
+	}
+	d.ret = ret.text
+	if !p.expect("{") || !p.expect("return") {
+		return d, false
+	}
+	body, ok := p.parseExpr()
+	if !ok {
+		return d, false
+	}
+	d.body = body
+	if !p.expect("}") {
+		return d, false
+	}
+	return d, true
+}
+
+// parseExpr membaca panggilan, variabel, atau literal.
+func (p *parser) parseExpr() (expr, bool) {
+	t := p.next()
+	switch {
+	case t.text == "":
+		p.diag = append(p.diag, Diagnostic{p.mod, t.line, "return kosong"})
+		return expr{}, false
+	case t.text[0] == '"' || t.text[0] == '\'':
+		return expr{kind: "text", line: t.line}, true
+	case t.text[0] >= '0' && t.text[0] <= '9':
+		return expr{kind: "int", line: t.line}, true
+	case t.text == "true" || t.text == "false":
+		return expr{kind: "bool", line: t.line}, true
+	case isIdentStart(t.text[0]):
+		if p.peek().text != "(" {
+			return expr{kind: "var", name: t.text, line: t.line}, true
+		}
+		p.next() // "("
+		e := expr{kind: "call", name: t.text, line: t.line}
+		for p.peek().text != ")" && p.peek().text != "" {
+			arg, ok := p.parseExpr()
+			if !ok {
+				return e, false
+			}
+			e.args = append(e.args, arg)
+			if p.peek().text == "," {
+				p.next()
+			}
+		}
+		if !p.expect(")") {
+			return e, false
+		}
+		return e, true
+	default:
+		p.diag = append(p.diag, Diagnostic{p.mod, t.line,
+			fmt.Sprintf("ekspresi %q tidak dikenal", t.text)})
+		return expr{}, false
+	}
+}
+

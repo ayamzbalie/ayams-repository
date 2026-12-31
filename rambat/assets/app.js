@@ -123,3 +123,62 @@
     showReport(report);
   }
 
+  function showReport(report) {
+    window.RambatGraph.draw(graphEl, report);
+    document.getElementById("odoRechecked").textContent = report.rechecked;
+    document.getElementById("odoCached").textContent = report.cached;
+    document.getElementById("odoSaved").textContent = report.savedPct + "%";
+    document.getElementById("odoErrors").textContent = report.errors;
+
+    if (report.rechecked === 0) {
+      waveLine.innerHTML = "Tidak ada yang berubah: <strong>semua " + report.total +
+        " modul</strong> memakai hasil cache. Inilah putaran termurah.";
+    } else if (report.cached === 0) {
+      waveLine.innerHTML = "Gelombang memeriksa <strong>semua " + report.total +
+        " modul</strong> (" + report.wave.join(" → ") + "). Putaran berikutnya baru terasa hematnya.";
+    } else {
+      waveLine.innerHTML = "Gelombang menyusuri <strong>" + report.wave.join(" → ") +
+        "</strong>. " + report.cached + " modul lain tidak tersentuh dan memakai cache.";
+    }
+
+    report.modules.forEach(function (m) {
+      var card = document.getElementById("module-" + m.name);
+      if (!card) return;
+      card.classList.remove("dirty");
+      var lamp = card.querySelector(".lamp");
+      lamp.className = "lamp " + (m.diagnostics.length ? "lamp-red" : m.rechecked ? "lamp-amber" : "lamp-green");
+      card.querySelector(".fp").textContent = "sidik jari " + m.fingerprint;
+      var foot = card.querySelector(".module-foot");
+      foot.innerHTML = "";
+      var b = document.createElement("b");
+      b.textContent = m.rechecked ? "Dicek ulang" : "Dari cache";
+      foot.appendChild(b);
+      foot.appendChild(document.createTextNode(" — " + m.reason +
+        (m.dependsOn && m.dependsOn.length ? ". Bergantung pada " + m.dependsOn.join(", ") + "." : ". Tidak bergantung pada modul lain.")));
+    });
+
+    var all = [];
+    report.modules.forEach(function (m) {
+      (m.diagnostics || []).forEach(function (d) { all.push(d); });
+    });
+    diagEl.innerHTML = "";
+    if (!all.length) {
+      var ok = document.createElement("p");
+      ok.className = "ok";
+      ok.textContent = "Bersih. Tidak ada diagnostik pada " + report.total + " modul.";
+      diagEl.appendChild(ok);
+    } else {
+      var ul = document.createElement("ul");
+      all.forEach(function (d) {
+        var li = document.createElement("li");
+        var where = document.createElement("span");
+        where.className = "where";
+        where.textContent = d.module + ":" + d.line + " ";
+        li.appendChild(where);
+        li.appendChild(document.createTextNode(d.message));
+        ul.appendChild(li);
+      });
+      diagEl.appendChild(ul);
+    }
+  }
+

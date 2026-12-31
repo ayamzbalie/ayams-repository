@@ -86,3 +86,40 @@
     });
   }
 
+  function applyQuickEdit(edit) {
+    var target = modules.filter(function (m) { return m.name === edit.module; })[0];
+    if (!target) return;
+    if (target.source.indexOf(edit.find) === -1) {
+      waveLine.innerHTML = "Edit cepat itu sudah diterapkan. Pilih codebase lagi untuk mengulang dari awal, atau sunting modulnya manual.";
+      return;
+    }
+    target.source = target.source.replace(edit.find, edit.replace);
+    var card = document.getElementById("module-" + edit.module);
+    if (card) {
+      card.querySelector("textarea").value = target.source;
+      card.classList.add("dirty");
+    }
+    runCheck();
+  }
+
+  function loadPreset(preset) {
+    current = preset;
+    modules = cloneModules(preset);
+    if (window.rambatReset) window.rambatReset();
+    renderPresetBar();
+    renderQuickBar();
+    renderModules();
+    runCheck();
+  }
+
+  function runCheck() {
+    if (!window.rambatCheck) return;
+    var report = JSON.parse(window.rambatCheck(JSON.stringify(modules)));
+    if (report.error) {
+      waveLine.textContent = "Mesin menolak laporan: " + report.error;
+      return;
+    }
+    lastReport = report;
+    showReport(report);
+  }
+

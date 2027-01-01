@@ -233,3 +233,26 @@ window.addEventListener("resize", () => {
 
 init();
 
+
+$("downloadBtn").addEventListener("click", () => {
+  if (!state.report) return;
+  const payload = {
+    label: state.label,
+    sampleRate: 16000,
+    duration: state.report.duration,
+    segments: state.report.segments,
+    pitchHz: state.report.pitchHz,
+    rmsDb: state.report.rmsDb,
+    peak: state.report.peak,
+    silence: state.report.silence,
+    frames: state.report.frames,
+    quant: state.report.quant,
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `bisik-${state.label.replace(/[^a-z0-9]+/gi, "-")}.json`;
+  link.click();
+  URL.revokeObjectURL(url);
+});

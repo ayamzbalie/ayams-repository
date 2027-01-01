@@ -396,9 +396,9 @@
         <p class="lede"><strong>Kumpulan proyek web</strong>, langsung dibuka di browser — tanpa instal.</p>
       </div>
       <div class="stats reveal" aria-label="Ringkasan katalog">
-        <div class="stat"><b>17</b><span>proyek</span></div>
+        <div class="stat"><b>18</b><span>proyek</span></div>
         <div class="stat"><b>03</b><span>game</span></div>
-        <div class="stat"><b>14</b><span>tools &amp; AI</span></div>
+        <div class="stat"><b>15</b><span>tools &amp; AI</span></div>
       </div>
     </div>
   </section>
@@ -413,9 +413,9 @@
       </div>
       <div class="toolbar-row">
         <div class="filters" role="group" aria-label="Saring proyek berdasarkan kategori">
-          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">17</span></button>
+          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">18</span></button>
           <button type="button" data-filter="game" aria-pressed="false">Game<span class="n">3</span></button>
-          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">13</span></button>
+          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">14</span></button>
           <button type="button" data-filter="ai" aria-pressed="false">AI<span class="n">1</span></button>
         </div>
         <label class="sort">Urutkan
@@ -838,6 +838,42 @@
         </div>
       </a>
 
+
+      <!-- BISIK -->
+      <a class="card reveal" data-cat="tools" href="bisik/" data-date="2027-01-01" data-name="Bisik" data-full="Rekam atau unggah suara lalu bedah pipeline pengenal suara mungil di perangkat: segmen VAD, spektrogram 24 pita mel, nada dasar, kuantisasi bobot INT2 sampai INT8, dan pencocokan kata dengan DTW. Mesin Rust berjalan lokal di browser lewat WebAssembly."
+         aria-label="Buka Bisik, lab suara mungil di perangkat">
+        <div class="art">
+          <span class="badge"><span class="dot"></span>On-Device ASR Lab</span>
+          <span class="num" aria-hidden="true">18</span>
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi gelombang suara di kertas grafik dengan kurung segmen dan spektrogram mel">
+            <rect width="800" height="500" fill="#f4ecd8"/>
+            <g stroke="#d8cba6" stroke-width="2">
+              <path d="M0 100h800M0 200h800M0 300h800M0 400h800"/>
+              <path d="M100 0v500M200 0v500M300 0v500M400 0v500M500 0v500M600 0v500M700 0v500"/>
+            </g>
+            <text x="70" y="86" font-family="Georgia,serif" font-size="54" fill="#1e2a32">Bisik</text>
+            <path d="M190 108h430" stroke="#b3372a" stroke-width="5" stroke-linecap="round"/>
+            <path d="M190 108v16M620 108v16" stroke="#b3372a" stroke-width="5" stroke-linecap="round"/>
+            <path d="M70 210h60l14-44 18 96 18-140 18 118 14-58 14 28h40l14-52 18 110 18-128 18 104 14-46 14 12h190" fill="none" stroke="#14507a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+            <g>
+              <rect x="150" y="300" width="500" height="120" fill="#e9dcbc" stroke="#1e2a32" stroke-width="4"/>
+              <rect x="230" y="356" width="340" height="64" fill="#1e2a32"/>
+              <rect x="230" y="330" width="340" height="30" fill="#b3372a"/>
+              <rect x="230" y="306" width="340" height="26" fill="#c98a12"/>
+              <rect x="392" y="300" width="16" height="120" fill="#f4ecd8" opacity="0.55"/>
+            </g>
+            <text x="400" y="462" text-anchor="middle" font-family="ui-monospace,monospace" font-size="21" fill="#4c5a60">24 pita mel · INT4 33,4 MiB · DTW</text>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta"><span class="tag">Rust</span><span class="tag">WebAssembly</span></div>
+          <h3>Bisik <span class="serif">— Lab Suara Mungil</span></h3>
+          <p class="desc">Bedah ucapanmu: segmen, pita mel, kuantisasi INT4, cocok kata.</p>
+          <div class="foot"><span class="open">Coba sekarang
+            <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+            <span class="hint">rekam · unggah · DTW</span></div>
+        </div>
+      </a>
 
       <!-- RAMBAT -->
       <a class="card reveal" data-cat="tools" href="rambat/" data-date="2026-12-31" data-name="Rambat" data-full="Ubah satu modul dan lihat gelombang pemeriksaan tipe hanya merambat ke modul yang bergantung pada tanda tangannya: parser bahasa mini, graf dependensi, cache sidik jari, dan diagnostik per baris. Mesin Go berjalan lokal di browser lewat WebAssembly."
@@ -1369,7 +1405,7 @@
     function show(card){
       var tags=Array.prototype.map.call(card.querySelectorAll(".tag"),function(t){return t.textContent;});
       var extra={"VICE AYAM 3D":["5 Distrik","Misi Heist"],"Ninja Saga":["Pet System","Talent & Secret Jutsu"],
-        "PixelForge":["Sprite Sheet","Atlas JSON"],"SignalBrief":["SimHash","Briefing Markdown"],"OptiForge":["Gap Greedy","Held-Karp"],"SkillSentry":["Skor Risiko","Temuan per Baris"],"SwarmDeck":["Failover","Gantt"],"ReplayForge":["Shrink Trace","Token"],"SpecSmith":["Skor Kualitas"],"Ayam Vision":["80 Jenis Objek"],"TokenScope":["Budget"]}[card.dataset.name]||[];
+        "Bisik":["INT4","DTW"],"PixelForge":["Sprite Sheet","Atlas JSON"],"SignalBrief":["SimHash","Briefing Markdown"],"OptiForge":["Gap Greedy","Held-Karp"],"SkillSentry":["Skor Risiko","Temuan per Baris"],"SwarmDeck":["Failover","Gantt"],"ReplayForge":["Shrink Trace","Token"],"SpecSmith":["Skor Kualitas"],"Ayam Vision":["80 Jenis Objek"],"TokenScope":["Budget"]}[card.dataset.name]||[];
       tags=tags.concat(extra);
       pv.innerHTML="";
       var h=document.createElement("h4");h.textContent=card.dataset.name;pv.appendChild(h);

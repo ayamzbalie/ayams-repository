@@ -25,7 +25,10 @@ Terima kasih sudah tertarik berkontribusi.
 - Pastikan status mesin di halaman menunjukkan siap dan interaksi utama
   benar-benar menghasilkan keluaran, bukan hanya halaman yang termuat.
 - Bila proyek menyediakan uji inti (misalnya `node tests/test_core.mjs`),
-  jalankan sebelum membuka pull request.
+  jalankan sebelum membuka pull request. Contohnya Bisik:
+  `cargo test --manifest-path bisik/core/Cargo.toml --release` untuk
+  mesin Rust-nya dan `node bisik/tests/smoke.mjs` untuk berkas WASM
+  yang benar-benar disajikan ke browser.
 
 ## Memverifikasi proyek Pyodide
 

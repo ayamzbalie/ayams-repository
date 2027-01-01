@@ -70,3 +70,61 @@ label.round-btn { cursor: pointer; }
   color: var(--ink-soft);
 }
 
+/* Lembar ukur utama. */
+.sheet { margin-top: 30px; }
+.sheet-head { max-width: 720px; }
+.sheet-head h2 { font-size: 30px; margin: 0 0 6px; }
+.sheet-head p { margin: 0 0 18px; color: var(--ink-soft); }
+
+.scope {
+  margin: 0 0 14px;
+  border: 1.5px solid var(--ink);
+  background:
+    linear-gradient(rgba(20, 80, 122, 0.10) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, rgba(20, 80, 122, 0.10) 1px, transparent 1px) 0 0 / 48px 100%,
+    var(--paper-soft);
+  box-shadow: 5px 5px 0 rgba(30, 42, 50, 0.14);
+}
+
+.scope canvas { display: block; width: 100%; }
+.scope figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.measure {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 18px 0 0;
+  border-top: 2px solid var(--ink);
+}
+
+.measure div {
+  padding: 10px 14px 12px 0;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+
+.measure dt, .quant-numbers dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-soft);
+}
+
+.measure dd, .quant-numbers dd {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+

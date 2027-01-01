@@ -1,0 +1,17 @@
+[package]
+name = "bisik-core"
+version = "0.1.0"
+edition = "2021"
+description = "Mesin DSP untuk lab pengenalan suara mungil di perangkat: FFT, mel, VAD, kuantisasi, dan DTW."
+license = "MIT"
+
+[lib]
+name = "bisik_core"
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

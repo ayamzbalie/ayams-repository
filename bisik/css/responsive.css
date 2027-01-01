@@ -1,0 +1,25 @@
+@media (max-width: 760px) {
+  .masthead-inner { flex-direction: column; align-items: flex-start; gap: 18px; }
+  .stamp { transform: rotate(-1deg); }
+  .deck-actions { margin-left: 0; }
+  .measure { grid-template-columns: repeat(2, 1fr); }
+  .quant { grid-template-columns: 1fr; gap: 24px; }
+  .word-rows li { grid-template-columns: 84px 1fr 74px; }
+  .word-state { display: none; }
+}
+
+@media (max-width: 430px) {
+  main, .masthead-inner { width: calc(100% - 24px); }
+  .standfirst { font-size: 15.5px; }
+  .tape { flex: 1 1 0; min-width: 0; padding: 8px 10px 7px; }
+  .deck-words { width: 100%; }
+  .tape-name { font-size: 23px; }
+  .tape-note { font-size: 10px; }
+  .round-btn { padding: 8px 12px; font-size: 13px; }
+  .sheet-head h2, .quant h2 { font-size: 25px; }
+  .measure dd { font-size: 20px; }
+  .quant-numbers dd { font-size: 25px; }
+  .size-row { grid-template-columns: 44px 1fr 74px; }
+  .word-name { font-size: 22px; }
+  .verdict { font-size: 18px; }
+}

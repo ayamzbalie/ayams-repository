@@ -116,3 +116,120 @@ async function init() {
   loadWord(0, 11, "Mesin siap. Kata contoh “halo” langsung dianalisis di perangkatmu.");
   refreshWordRows();
 }
+
+document.querySelectorAll(".tape").forEach((tape) => {
+  tape.addEventListener("click", () => {
+    if (!state.engine) return;
+    loadWord(Number(tape.dataset.word), state.seed);
+  });
+});
+
+$("variantBtn").addEventListener("click", () => {
+  if (!state.engine) return;
+  loadWord(state.word, state.seed + 1, `Varian suara lain untuk “${WORDS[state.word]}”: nada dan tempo digeser.`);
+});
+
+$("bitSlider").addEventListener("input", (event) => {
+  state.bits = Number(event.target.value);
+  if (state.engine && state.samples.length) analyzeCurrent();
+});
+
+$("playBtn").addEventListener("click", async () => {
+  if (!state.samples.length || state.playing) return;
+  state.playing = true;
+  const duration = state.report.duration;
+  const started = performance.now();
+  const tick = () => {
+    if (!state.playing) return;
+    const elapsed = (performance.now() - started) / 1000;
+    drawAll(elapsed);
+    if (elapsed < duration) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+  await playSamples(state.samples, () => {
+    state.playing = false;
+    drawAll();
+  });
+});
+
+$("recordBtn").addEventListener("click", async () => {
+  if (!state.engine) return;
+  const button = $("recordBtn");
+  button.classList.add("is-recording");
+  $("recordLabel").textContent = "Merekam…";
+  try {
+    const samples = await recordMicrophone(3, (left) => {
+      $("recordLabel").textContent = `Merekam ${Math.ceil(left)}…`;
+    });
+    state.samples = samples;
+    state.label = "rekamanmu";
+    document.querySelectorAll(".tape").forEach((t) => t.classList.remove("is-active"));
+    analyzeCurrent("Rekaman 3 detik selesai dan dianalisis lokal. Tidak ada yang diunggah.");
+  } catch (error) {
+    setStatus(`Mikrofon tidak bisa dipakai (${error.name || "galat"}). Izinkan akses mikrofon, atau pakai kata contoh dan unggahan.`);
+  } finally {
+    button.classList.remove("is-recording");
+    $("recordLabel").textContent = "Rekam 3 dtk";
+  }
+});
+
+$("fileInput").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file || !state.engine) return;
+  try {
+    state.samples = await decodeFile(file);
+    state.label = file.name.replace(/\.[^.]+$/, "").slice(0, 28) || "unggahan";
+    document.querySelectorAll(".tape").forEach((t) => t.classList.remove("is-active"));
+    analyzeCurrent(`Berkas “${file.name}” didekode dan dianalisis lokal (maksimal 8 detik pertama).`);
+  } catch {
+    setStatus("Berkas itu tidak bisa didekode browser. Coba WAV, MP3, atau M4A lain.");
+  }
+  event.target.value = "";
+});
+
+$("trainBtn").addEventListener("click", () => {
+  if (!state.engine) return;
+  const keepSamples = state.samples;
+  const keepLabel = state.label;
+  for (let slot = 0; slot < WORDS.length; slot++) {
+    const example = state.engine.synth(slot, 5);
+    state.engine.analyze(example, state.bits);
+    state.engine.enroll(slot);
+  }
+  state.samples = keepSamples;
+  state.label = keepLabel;
+  analyzeCurrent("Tiga kata contoh tersimpan. Sekarang uji dengan varian lain atau suaramu.");
+  refreshWordRows();
+});
+
+$("matchBtn").addEventListener("click", () => {
+  if (!state.engine) return;
+  const result = state.engine.match();
+  const rows = document.querySelectorAll("#wordRows li");
+  const known = result.distances.filter((d) => d !== null);
+  if (!known.length) {
+    $("verdictLine").textContent = "Belum ada contoh tersimpan. Tekan “Latih 3 kata contoh” dulu.";
+    return;
+  }
+  const max = Math.max(...known);
+  rows.forEach((row, slot) => {
+    const distance = result.distances[slot];
+    row.classList.toggle("is-best", slot === result.best);
+    row.querySelector(".word-dist").textContent =
+      distance === null ? "–" : fmt(distance, 3);
+    row.querySelector(".word-bar i").style.width =
+      distance === null ? "0" : `${Math.max(4, (1 - distance / (max * 1.15)) * 100)}%`;
+  });
+  $("verdictLine").textContent =
+    `Paling mirip: “${WORDS[result.best]}” (jarak DTW ${fmt(result.distances[result.best], 3)}, ` +
+    `selisih keyakinan ${fmt(result.confidence * 100, 0)}%).`;
+});
+
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => drawAll(), 120);
+});
+
+init();
+

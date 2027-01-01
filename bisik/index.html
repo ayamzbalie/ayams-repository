@@ -59,3 +59,28 @@
     <p class="deck-status" id="statusLine" role="status">Menyiapkan mesin&hellip;</p>
   </section>
 
+  <section class="sheet" aria-label="Gelombang dan spektrogram">
+    <div class="sheet-head">
+      <h2 id="utteranceTitle">Gelombang &ldquo;halo&rdquo;</h2>
+      <p>Kurung merah adalah segmen yang dianggap suara oleh detektor energi. Di bawahnya, 24 pita mel dari 80 Hz sampai 7,6 kHz, dihitung tiap 10 ms.</p>
+    </div>
+    <figure class="scope">
+      <canvas id="waveCanvas" height="190" aria-label="Grafik gelombang suara"></canvas>
+      <figcaption><span>amplitudo</span><span id="waveScale">0,0 dtk</span></figcaption>
+    </figure>
+    <figure class="scope scope-mel">
+      <canvas id="melCanvas" height="220" aria-label="Spektrogram mel"></canvas>
+      <figcaption><span>pita mel 24 (atas) &rarr; 1 (bawah)</span><span>log-energi</span></figcaption>
+    </figure>
+    <dl class="measure" id="measureGrid">
+      <div><dt>Durasi</dt><dd id="mDuration">–</dd></div>
+      <div><dt>Segmen suara</dt><dd id="mSegments">–</dd></div>
+      <div><dt>Nada dasar</dt><dd id="mPitch">–</dd></div>
+      <div><dt>Level RMS</dt><dd id="mRms">–</dd></div>
+      <div><dt>Puncak</dt><dd id="mPeak">–</dd></div>
+      <div><dt>Senyap</dt><dd id="mSilence">–</dd></div>
+      <div><dt>Frame mel</dt><dd id="mFrames">–</dd></div>
+      <div><dt>Lintasan nol</dt><dd id="mZcr">–</dd></div>
+    </dl>
+  </section>
+

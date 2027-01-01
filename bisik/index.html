@@ -84,3 +84,48 @@
     </dl>
   </section>
 
+  <section class="quant" aria-label="Kuantisasi bobot model">
+    <div class="quant-copy">
+      <h2>Seberapa kecil modelnya bisa dipadatkan?</h2>
+      <p>Model acuan di sini 70 juta parameter. Geser lebar bitnya dan lihat ukurannya menyusut, sementara galat kuantisasi fitur mel ucapanmu diukur langsung oleh mesin Rust.</p>
+      <label class="bit-control" for="bitSlider">
+        <span>Lebar bobot</span>
+        <input type="range" id="bitSlider" min="2" max="8" step="1" value="4">
+        <strong id="bitLabel">INT4</strong>
+      </label>
+      <div class="size-bars" id="sizeBars" aria-hidden="true"></div>
+    </div>
+    <dl class="quant-numbers">
+      <div><dt>Ukuran bobot</dt><dd id="qSize">–</dd></div>
+      <div><dt>Tingkat nilai</dt><dd id="qLevels">–</dd></div>
+      <div><dt>SNR fitur</dt><dd id="qSnr">–</dd></div>
+      <div><dt>Galat rerata fitur</dt><dd id="qMae">–</dd></div>
+    </dl>
+  </section>
+
+  <section class="match" aria-label="Pencocokan kata">
+    <div class="sheet-head">
+      <h2>Ajari tiga kata, lalu uji</h2>
+      <p>Tombol latih menyimpan contoh sintetis untuk tiap kata. Setelah itu putar varian lain, rekam suaramu, atau unggah audio, lalu cocokkan: jarak DTW terkecil menang. Ini pencocokan pola klasik, bukan model bahasa.</p>
+    </div>
+    <div class="match-actions">
+      <button type="button" id="trainBtn" class="ink-btn">Latih 3 kata contoh</button>
+      <button type="button" id="matchBtn" class="ink-btn ink-btn-red">Cocokkan ucapan ini</button>
+    </div>
+    <ol class="word-rows" id="wordRows">
+      <li data-slot="0"><span class="word-name">halo</span><span class="word-state">belum ada contoh</span><span class="word-bar"><i></i></span><span class="word-dist">–</span></li>
+      <li data-slot="1"><span class="word-name">buka</span><span class="word-state">belum ada contoh</span><span class="word-bar"><i></i></span><span class="word-dist">–</span></li>
+      <li data-slot="2"><span class="word-name">tutup</span><span class="word-state">belum ada contoh</span><span class="word-bar"><i></i></span><span class="word-dist">–</span></li>
+    </ol>
+    <p class="verdict" id="verdictLine">Belum ada pencocokan.</p>
+  </section>
+
+  <footer class="colophon">
+    <p>Kata contoh dibuat dengan sintesis formant di Rust, bukan rekaman manusia. Rekaman dan unggahanmu diproses di tab ini saja dan hilang saat halaman ditutup.</p>
+    <p><a href="../">Kembali ke katalog</a></p>
+  </footer>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

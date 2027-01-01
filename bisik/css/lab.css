@@ -1,0 +1,214 @@
+/* Dek sumber suara: label kaset untuk kata, tombol bundar untuk aksi. */
+.deck {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.deck-words { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.tape {
+  appearance: none;
+  border: 1.5px solid var(--ink);
+  background: var(--paper-soft);
+  color: var(--ink);
+  padding: 10px 20px 8px;
+  min-width: 128px;
+  text-align: left;
+  box-shadow: 3px 3px 0 rgba(30, 42, 50, 0.18);
+  transition: transform 120ms ease, background 120ms ease;
+}
+
+.tape:hover { transform: translateY(-2px); }
+.tape.is-active { background: var(--ink); color: var(--paper-soft); }
+.tape-name { display: block; font-family: var(--serif); font-size: 28px; line-height: 1.1; }
+.tape-note { display: block; font-family: var(--mono); font-size: 11px; opacity: 0.75; }
+
+.deck-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.round-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--scope);
+  color: var(--scope);
+  background: transparent;
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.round-btn svg { width: 18px; height: 18px; flex: none; }
+.round-btn:hover { background: var(--scope); color: var(--paper-soft); }
+.round-btn.is-recording { border-color: var(--pencil); color: var(--pencil); }
+label.round-btn { cursor: pointer; }
+
+.text-btn {
+  border: none;
+  background: none;
+  color: var(--pencil);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 8px 2px;
+}
+
+.deck-status {
+  width: 100%;
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* Lembar ukur utama. */
+.sheet { margin-top: 30px; }
+.sheet-head { max-width: 720px; }
+.sheet-head h2 { font-size: 30px; margin: 0 0 6px; }
+.sheet-head p { margin: 0 0 18px; color: var(--ink-soft); }
+
+.scope {
+  margin: 0 0 14px;
+  border: 1.5px solid var(--ink);
+  background:
+    linear-gradient(rgba(20, 80, 122, 0.10) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, rgba(20, 80, 122, 0.10) 1px, transparent 1px) 0 0 / 48px 100%,
+    var(--paper-soft);
+  box-shadow: 5px 5px 0 rgba(30, 42, 50, 0.14);
+}
+
+.scope canvas { display: block; width: 100%; }
+.scope figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 12px;
+  border-top: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-soft);
+}
+
+.measure {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0;
+  margin: 18px 0 0;
+  border-top: 2px solid var(--ink);
+}
+
+.measure div {
+  padding: 10px 14px 12px 0;
+  border-bottom: 1px solid var(--rule);
+  min-width: 0;
+}
+
+.measure dt, .quant-numbers dt {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--ink-soft);
+}
+
+.measure dd, .quant-numbers dd {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Kuantisasi: angka besar di kanan, batang ukuran di kiri. */
+.quant {
+  margin-top: 52px;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 36px;
+  border-top: 3px double var(--ink);
+  padding-top: 26px;
+}
+
+.quant h2 { font-size: 30px; margin: 0 0 8px; }
+.quant-copy p { color: var(--ink-soft); margin: 0 0 20px; max-width: 540px; }
+
+.bit-control {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--mono);
+  font-size: 13px;
+  margin-bottom: 22px;
+}
+
+.bit-control input { flex: 1; min-width: 0; accent-color: var(--pencil); }
+.bit-control strong { font-size: 20px; color: var(--pencil); min-width: 58px; }
+
+.size-bars { display: grid; gap: 7px; font-family: var(--mono); font-size: 12px; }
+.size-row { display: grid; grid-template-columns: 52px 1fr 86px; align-items: center; gap: 10px; }
+.size-track { height: 14px; border: 1px solid var(--ink); background: var(--paper-soft); }
+.size-fill { height: 100%; background: var(--scope); transition: width 200ms ease; }
+.size-row.is-current .size-fill { background: var(--pencil); }
+.size-row.is-current { font-weight: 700; }
+
+.quant-numbers {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px 22px;
+  align-content: start;
+}
+
+.quant-numbers dd { font-size: 30px; color: var(--scope); }
+
+/* Pencocokan kata. */
+.match { margin-top: 52px; border-top: 3px double var(--ink); padding-top: 26px; }
+
+.match-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+
+.ink-btn {
+  border: 1.5px solid var(--ink);
+  background: var(--paper-soft);
+  color: var(--ink);
+  padding: 10px 18px;
+  font-weight: 700;
+  box-shadow: 3px 3px 0 rgba(30, 42, 50, 0.2);
+}
+
+.ink-btn:hover { transform: translateY(-1px); }
+.ink-btn-red { background: var(--pencil); border-color: var(--pencil); color: #fff7e8; }
+
+.word-rows { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+
+.word-rows li {
+  display: grid;
+  grid-template-columns: 110px 170px 1fr 90px;
+  align-items: center;
+  gap: 16px;
+  padding: 13px 4px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.word-rows li.is-best { background: rgba(62, 122, 78, 0.12); }
+.word-name { font-family: var(--serif); font-size: 26px; }
+.word-state { font-family: var(--mono); font-size: 12px; color: var(--ink-soft); }
+.word-bar { height: 12px; border: 1px solid var(--ink); background: var(--paper-soft); }
+.word-bar i { display: block; height: 100%; width: 0; background: var(--kunyit); transition: width 350ms ease; }
+li.is-best .word-bar i { background: var(--signal); }
+.word-dist { font-family: var(--mono); font-weight: 700; text-align: right; }
+
+.verdict {
+  font-family: var(--serif);
+  font-size: 21px;
+  margin: 18px 0 0;
+  min-height: 32px;
+}

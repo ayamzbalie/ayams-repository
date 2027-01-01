@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bisik — Lab Suara Mungil di Perangkat</title>
+<meta name="description" content="Bedah ucapan langsung di browser: gelombang, spektrogram mel, segmen suara, kuantisasi INT4, dan pencocokan kata dengan DTW. Mesin Rust berjalan lokal lewat WebAssembly.">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/lab.css">
+<link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <div>
+      <h1>Bisik</h1>
+      <p class="standfirst">Lab suara mungil di perangkat. Ucapkan, rekam, atau putar kata contoh, lalu lihat bagaimana mesin pengenal suara kecil membaca gelombangmu: segmen, pita mel, sampai harga yang dibayar saat bobot model dipadatkan ke 4 bit.</p>
+    </div>
+    <div class="stamp" aria-label="Ringkasan teknis">
+      <span>Rust &rarr; WebAssembly</span>
+      <span>16 kHz mono</span>
+      <span>audio tidak dikirim ke mana pun</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="deck" aria-label="Sumber suara">
+    <div class="deck-words" role="group" aria-label="Kata contoh sintetis">
+      <button type="button" class="tape is-active" data-word="0">
+        <span class="tape-name">halo</span>
+        <span class="tape-note">vokal a &rarr; o</span>
+      </button>
+      <button type="button" class="tape" data-word="1">
+        <span class="tape-name">buka</span>
+        <span class="tape-note">letupan b, u &rarr; a</span>
+      </button>
+      <button type="button" class="tape" data-word="2">
+        <span class="tape-name">tutup</span>
+        <span class="tape-note">letupan t, u rapat</span>
+      </button>
+    </div>
+    <div class="deck-actions">
+      <button type="button" id="playBtn" class="round-btn" aria-label="Putar suara saat ini">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+        <span>Putar</span>
+      </button>
+      <button type="button" id="recordBtn" class="round-btn" aria-label="Rekam dari mikrofon selama tiga detik">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>
+        <span id="recordLabel">Rekam 3 dtk</span>
+      </button>
+      <label class="round-btn" for="fileInput">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1.5 1.5 0 0 0 1.5 1.5h13A1.5 1.5 0 0 0 20 19v-3"/></svg>
+        <span>Unggah audio</span>
+      </label>
+      <input type="file" id="fileInput" accept="audio/*" hidden>
+      <button type="button" id="variantBtn" class="text-btn">Varian suara lain</button>
+    </div>
+    <p class="deck-status" id="statusLine" role="status">Menyiapkan mesin&hellip;</p>
+  </section>
+
+  <section class="sheet" aria-label="Gelombang dan spektrogram">
+    <div class="sheet-head">
+      <h2 id="utteranceTitle">Gelombang &ldquo;halo&rdquo;</h2>
+      <p>Kurung merah adalah segmen yang dianggap suara oleh detektor energi. Di bawahnya, 24 pita mel dari 80 Hz sampai 7,6 kHz, dihitung tiap 10 ms.</p>
+    </div>
+    <figure class="scope">
+      <canvas id="waveCanvas" height="190" aria-label="Grafik gelombang suara"></canvas>
+      <figcaption><span>amplitudo</span><span id="waveScale">0,0 dtk</span></figcaption>
+    </figure>
+    <figure class="scope scope-mel">
+      <canvas id="melCanvas" height="220" aria-label="Spektrogram mel"></canvas>
+      <figcaption><span>pita mel 24 (atas) &rarr; 1 (bawah)</span><span>log-energi</span></figcaption>
+    </figure>
+    <dl class="measure" id="measureGrid">
+      <div><dt>Durasi</dt><dd id="mDuration">–</dd></div>
+      <div><dt>Segmen suara</dt><dd id="mSegments">–</dd></div>
+      <div><dt>Nada dasar</dt><dd id="mPitch">–</dd></div>
+      <div><dt>Level RMS</dt><dd id="mRms">–</dd></div>
+      <div><dt>Puncak</dt><dd id="mPeak">–</dd></div>
+      <div><dt>Senyap</dt><dd id="mSilence">–</dd></div>
+      <div><dt>Frame mel</dt><dd id="mFrames">–</dd></div>
+      <div><dt>Lintasan nol</dt><dd id="mZcr">–</dd></div>
+    </dl>
+  </section>
+
+  <section class="quant" aria-label="Kuantisasi bobot model">
+    <div class="quant-copy">
+      <h2>Seberapa kecil modelnya bisa dipadatkan?</h2>
+      <p>Model acuan di sini 70 juta parameter. Geser lebar bitnya dan lihat ukurannya menyusut, sementara galat kuantisasi fitur mel ucapanmu diukur langsung oleh mesin Rust.</p>
+      <label class="bit-control" for="bitSlider">
+        <span>Lebar bobot</span>
+        <input type="range" id="bitSlider" min="2" max="8" step="1" value="4">
+        <strong id="bitLabel">INT4</strong>
+      </label>
+      <div class="size-bars" id="sizeBars" aria-hidden="true"></div>
+    </div>
+    <dl class="quant-numbers">
+      <div><dt>Ukuran bobot</dt><dd id="qSize">–</dd></div>
+      <div><dt>Tingkat nilai</dt><dd id="qLevels">–</dd></div>
+      <div><dt>SNR fitur</dt><dd id="qSnr">–</dd></div>
+      <div><dt>Galat rerata fitur</dt><dd id="qMae">–</dd></div>
+    </dl>
+  </section>
+
+  <section class="match" aria-label="Pencocokan kata">
+    <div class="sheet-head">
+      <h2>Ajari tiga kata, lalu uji</h2>
+      <p>Tombol latih menyimpan contoh sintetis untuk tiap kata. Setelah itu putar varian lain, rekam suaramu, atau unggah audio, lalu cocokkan: jarak DTW terkecil menang. Ini pencocokan pola klasik, bukan model bahasa.</p>
+    </div>
+    <div class="match-actions">
+      <button type="button" id="trainBtn" class="ink-btn">Latih 3 kata contoh</button>
+      <button type="button" id="matchBtn" class="ink-btn ink-btn-red">Cocokkan ucapan ini</button>
+    </div>
+    <ol class="word-rows" id="wordRows">
+      <li data-slot="0"><span class="word-name">halo</span><span class="word-state">belum ada contoh</span><span class="word-bar"><i></i></span><span class="word-dist">–</span></li>
+      <li data-slot="1"><span class="word-name">buka</span><span class="word-state">belum ada contoh</span><span class="word-bar"><i></i></span><span class="word-dist">–</span></li>
+      <li data-slot="2"><span class="word-name">tutup</span><span class="word-state">belum ada contoh</span><span class="word-bar"><i></i></span><span class="word-dist">–</span></li>
+    </ol>
+    <p class="verdict" id="verdictLine">Belum ada pencocokan.</p>
+  </section>
+
+  <footer class="colophon">
+    <p>Kata contoh dibuat dengan sintesis formant di Rust, bukan rekaman manusia. Rekaman dan unggahanmu diproses di tab ini saja dan hilang saat halaman ditutup.</p>
+    <p><a href="../">Kembali ke katalog</a></p>
+  </footer>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

@@ -2,6 +2,7 @@
 window.SISIP_BRIDGE = (() => {
   let pyodide = null;
   let simulateJson = null;
+  let generateProgram = null;
 
   async function init(onStatus) {
     onStatus("Memuat inti Python (Pyodide)…");
@@ -13,6 +14,7 @@ window.SISIP_BRIDGE = (() => {
     const source = await response.text();
     pyodide.runPython(source);
     simulateJson = pyodide.globals.get("simulate_json");
+    generateProgram = pyodide.globals.get("generate_program");
     onStatus("Inti Python siap.");
   }
 
@@ -21,5 +23,10 @@ window.SISIP_BRIDGE = (() => {
     return JSON.parse(simulateJson(code, JSON.stringify(config)));
   }
 
-  return { init, simulate };
+  function generate(seed) {
+    if (!generateProgram) throw new Error("Inti Python belum siap");
+    return generateProgram(seed);
+  }
+
+  return { init, simulate, generate };
 })();

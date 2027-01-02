@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Sisip — simulator pipeline CPU out-of-order interaktif: rename register, reservation station, ROB, prediksi cabang, dan retire berurutan, dihitung inti Python di browser.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<title>Sisip — Simulator CPU Out-of-Order</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/die.css">
+<link rel="stylesheet" href="css/panels.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="10" width="28" height="28" rx="3"/><path d="M18 10V4M24 10V4M30 10V4M18 44v-6M24 44v-6M30 44v-6M10 18H4M10 24H4M10 30H4M44 18h-6M44 24h-6M44 30h-6"/><rect x="18" y="18" width="12" height="12" class="core"/></svg>
+    <div>
+      <h1>SISIP</h1>
+      <p>Instruksi boleh menyela urutan eksekusi. Pensiunnya tetap antre.</p>
+    </div>
+  </div>
+  <div class="readout" aria-label="Pembacaan siklus">
+    <div><span>Siklus</span><strong id="cycleNow">0</strong></div>
+    <div><span>IPC</span><strong id="ipcNow">0,00</strong></div>
+    <div><span>Pensiun</span><strong id="retiredNow">0</strong></div>
+  </div>
+</header>
+
+<main>
+  <section class="die" aria-label="Die CPU">
+    <div class="pins pins-top" aria-hidden="true"></div>
+    <div class="die-grid">
+      <section class="block" data-block="fetch">
+        <h2>Fetch</h2><p class="block-note">antre dari memori instruksi</p>
+        <div class="slots" id="fetchSlots"></div>
+      </section>
+      <section class="block" data-block="rob">
+        <h2>Rename + ROB</h2><p class="block-note">register fisik, urutan dijaga di sini</p>
+        <div class="slots rob-slots" id="robSlots"></div>
+        <div class="regmap" id="regMap" aria-label="Peta register arsitektur ke fisik"></div>
+      </section>
+      <section class="block" data-block="rs">
+        <h2>Reservation Station</h2><p class="block-note">menunggu operand, bukan menunggu giliran</p>
+        <div class="slots" id="rsSlots"></div>
+      </section>
+      <section class="block" data-block="exec">
+        <h2>Unit Eksekusi</h2><p class="block-note">ALU 1 siklus · MUL 3 · LOAD 4/12</p>
+        <div class="slots" id="execSlots"></div>
+      </section>
+      <section class="block" data-block="retire">
+        <h2>Retire</h2><p class="block-note">keluar berurutan, hasil jadi resmi</p>
+        <div class="slots" id="retireSlots"></div>
+      </section>
+    </div>
+    <div class="pins pins-bottom" aria-hidden="true"></div>
+  </section>
+
+  <section class="transport" aria-label="Kontrol siklus">
+    <button id="btnReset" type="button" title="Kembali ke siklus 0">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M5.5 11a8 8 0 1 1-.6 5"/></svg>Ulang</button>
+    <button id="btnStepBack" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mundur</button>
+    <button id="btnPlay" type="button" class="primary">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>Jalankan</span></button>
+    <button id="btnStep" type="button">Satu siklus
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <label class="scrub">Siklus
+      <input id="scrub" type="range" min="0" max="0" value="0" step="1">
+    </label>
+    <label>Kecepatan
+      <select id="speed">
+        <option value="1400">lambat</option>
+        <option value="800" selected>sedang</option>
+        <option value="350">cepat</option>
+      </select>
+    </label>
+    <p id="status" role="status">Memuat inti Python…</p>
+  </section>
+
+  <section class="metrics" aria-label="Metrik">
+    <div><span>Total siklus</span><strong id="mCycles">–</strong><small id="mCyclesNote"></small></div>
+    <div><span>IPC akhir</span><strong id="mIpc">–</strong><small id="mIpcNote"></small></div>
+    <div><span>vs in-order</span><strong id="mSpeedup">–</strong><small id="mSpeedupNote"></small></div>
+    <div><span>Siklus macet</span><strong id="mStall">–</strong><small id="mStallNote"></small></div>
+    <div><span>Salah prediksi</span><strong id="mFlush">–</strong><small id="mFlushNote"></small></div>
+  </section>
+
+  <section class="workbench">
+    <div class="editor-pane">
+      <div class="pane-head">
+        <h2>Program assembly mini</h2>
+        <div class="presets" id="presets" role="group" aria-label="Contoh program"></div>
+      </div>
+      <label class="sr-only" for="code">Kode assembly</label>
+      <textarea id="code" spellcheck="false" rows="12"></textarea>
+      <p class="hint">ADD/SUB/AND/OR/XOR rd, ra, rb · ADDI rd, ra, imm · MUL rd, ra, rb ·
+        LOAD rd, [ra+imm] · STORE [ra+imm], rb · BEQ/BNE ra, rb, label · NOP.
+        Register r0 selalu nol. Komentar diawali #.</p>
+      <p id="codeError" class="error" role="alert" hidden></p>
+      <div class="config" aria-label="Konfigurasi mesin">
+        <label>Lebar fetch <input id="cfgFetch" type="number" min="1" max="4" value="2"></label>
+        <label>Lebar retire <input id="cfgRetire" type="number" min="1" max="4" value="2"></label>
+        <label>Slot ROB <input id="cfgRob" type="number" min="4" max="32" value="12"></label>
+        <label>Slot RS <input id="cfgRs" type="number" min="2" max="16" value="6"></label>
+        <label>Prediktor
+          <select id="cfgPred">
+            <option value="2bit" selected>2-bit</option>
+            <option value="taken">selalu lompat</option>
+            <option value="nottaken">tidak pernah lompat</option>
+          </select>
+        </label>
+        <label class="check"><input id="cfgCacheMiss" type="checkbox"> LOAD pertama tiap alamat cache miss (12 siklus)</label>
+      </div>
+      <button id="btnRun" type="button" class="primary wide">Hitung ulang simulasi</button>
+    </div>
+
+    <div class="side-pane">
+      <div class="challenge" id="challengeBox">
+        <h2>Tantangan</h2>
+        <p id="challengeText"></p>
+        <p id="challengeState" class="challenge-state"></p>
+      </div>
+      <div class="events-pane">
+        <h2>Kejadian siklus ini</h2>
+        <ul id="events"></ul>
+      </div>
+      <div class="export-pane">
+        <h2>Ekspor jejak</h2>
+        <button id="btnJson" type="button">Unduh JSON</button>
+        <button id="btnCsv" type="button">Unduh CSV</button>
+        <button id="btnCopy" type="button">Salin ringkasan</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="gantt-pane">
+    <div class="pane-head">
+      <h2>Diagram waktu per instruksi</h2>
+      <p class="legend">
+        <span class="sw fetch"></span>fetch <span class="sw wait"></span>menunggu
+        <span class="sw exec"></span>eksekusi <span class="sw done"></span>selesai, antre retire
+        <span class="sw flush"></span>terbuang
+      </p>
+    </div>
+    <div class="gantt-scroll"><div id="gantt"></div></div>
+  </section>
+
+  <section class="explain">
+    <h2>Kenapa hasilnya bisa menyela, tapi pensiunnya tidak</h2>
+    <p>Saat instruksi di-rename, register tujuan arsitektur (mis. <code>r1</code>) dipetakan ke
+      register fisik baru. Instruksi berikutnya yang menulis <code>r1</code> lagi mendapat register
+      fisik lain, jadi ketergantungan nama (WAW/WAR) hilang; yang tersisa hanya ketergantungan
+      data sejati (RAW). Di reservation station, instruksi berangkat begitu operandnya siap —
+      instruksi lambat seperti LOAD 12 siklus tidak menahan ADD independen di belakangnya.</p>
+    <p>ROB (reorder buffer) mencatat urutan program. Hasil eksekusi boleh selesai duluan,
+      tetapi baru resmi saat semua instruksi sebelumnya pensiun. Kalau prediksi cabang meleset,
+      semua instruksi spekulatif setelah cabang dibuang dari ROB dan fetch mulai lagi dari
+      alamat yang benar — itulah biaya salah prediksi yang terlihat merah di diagram.</p>
+  </section>
+</main>
+
+<footer>Sisip · Inti simulasi Python berjalan lokal di browser lewat Pyodide. Program dan konfigurasi tersimpan hanya di perangkat ini.</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="js/presets.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/render.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

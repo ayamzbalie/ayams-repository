@@ -66,6 +66,9 @@ button.wide{width:100%;justify-content:center;padding:12px}
   .workbench{grid-template-columns:1fr}
 }
 @media (max-width:560px){
+  .transport button{padding:8px 10px;font-size:.86rem}
+  .config label{flex:1 1 42%}
+  .config input[type="number"]{width:56px}
   .transport #status{margin-left:0;flex-basis:100%}
   .metrics{grid-template-columns:1fr 1fr}
   .metrics strong{font-size:1.35rem}

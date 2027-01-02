@@ -83,7 +83,23 @@ window.SISIP_RENDER = (() => {
     $("mFlushNote").textContent = `${m.flushed} instruksi spekulatif dibuang`;
   }
 
-  function gantt(result) {
+  function finalState(result) {
+    const box = $("finalRegs");
+    box.replaceChildren();
+    Object.entries(result.final_registers).forEach(([reg, value]) => {
+      if (!value) return;
+      const span = document.createElement("span");
+      span.innerHTML = `${reg} = <b>${value}</b>`;
+      box.appendChild(span);
+    });
+    if (!box.children.length) box.textContent = "Semua register nol.";
+    const mem = Object.entries(result.memory);
+    $("finalMem").textContent = mem.length
+      ? "Memori tertulis: " + mem.map(([a, v]) => `mem[${a}] = ${v}`).join(", ")
+      : "Tidak ada STORE yang pensiun.";
+  }
+
+  function gantt(result, onSelect) {
     const box = $("gantt");
     box.replaceChildren();
     const total = Math.max(1, result.metrics.cycles);
@@ -130,9 +146,18 @@ window.SISIP_RENDER = (() => {
       now.style.left = "0%";
       track.appendChild(now);
       row.append(label, track);
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      const select = () => {
+        box.querySelectorAll(".g-row.selected").forEach((el) => el.classList.remove("selected"));
+        row.classList.add("selected");
+        if (onSelect) onSelect(t);
+      };
+      row.addEventListener("click", select);
+      row.addEventListener("keydown", (e) => { if (e.key === "Enter") select(); });
       box.appendChild(row);
     });
   }
 
-  return { snapshot, metrics, gantt, fmt };
+  return { snapshot, metrics, gantt, finalState, fmt };
 })();

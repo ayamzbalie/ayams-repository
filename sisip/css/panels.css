@@ -76,3 +76,11 @@ button.wide{width:100%;justify-content:center;padding:12px}
   .g-axis{margin-left:118px}
   .g-track{min-width:340px}
 }
+
+.final-regs{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.final-regs span{font-family:var(--mono);font-size:.78rem;border:1px solid var(--etch);border-radius:3px;padding:3px 7px;color:var(--muted)}
+.final-regs b{color:var(--signal)}
+.g-row{cursor:pointer;border-radius:2px}
+.g-row:hover{background:#1b2836}
+.g-row.selected{background:#2b1e12}
+#ganttDetail{font-family:var(--mono);color:var(--muted)}

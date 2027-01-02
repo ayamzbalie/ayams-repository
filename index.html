@@ -396,7 +396,7 @@
         <p class="lede"><strong>Kumpulan proyek web</strong>, langsung dibuka di browser — tanpa instal.</p>
       </div>
       <div class="stats reveal" aria-label="Ringkasan katalog">
-        <div class="stat"><b>18</b><span>proyek</span></div>
+        <div class="stat"><b>19</b><span>proyek</span></div>
         <div class="stat"><b>03</b><span>game</span></div>
         <div class="stat"><b>15</b><span>tools &amp; AI</span></div>
       </div>
@@ -413,9 +413,9 @@
       </div>
       <div class="toolbar-row">
         <div class="filters" role="group" aria-label="Saring proyek berdasarkan kategori">
-          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">18</span></button>
+          <button type="button" data-filter="semua" aria-pressed="true">Semua<span class="n">19</span></button>
           <button type="button" data-filter="game" aria-pressed="false">Game<span class="n">3</span></button>
-          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">14</span></button>
+          <button type="button" data-filter="tools" aria-pressed="false">Tools<span class="n">15</span></button>
           <button type="button" data-filter="ai" aria-pressed="false">AI<span class="n">1</span></button>
         </div>
         <label class="sort">Urutkan
@@ -838,6 +838,48 @@
         </div>
       </a>
 
+
+      <!-- SISIP -->
+      <a class="card reveal" data-cat="tools" href="sisip/" data-date="2027-01-02" data-name="Sisip" data-full="Tulis assembly mini lalu langkahi siklus CPU out-of-order: rename register fisik, reservation station, ROB, prediksi cabang 2-bit dengan flush spekulatif, cache miss LOAD, dan diagram waktu per instruksi. Inti Python berjalan lokal di browser lewat Pyodide."
+         aria-label="Buka Sisip, simulator CPU out-of-order">
+        <div class="art">
+          <span class="badge"><span class="dot"></span>Out-of-Order CPU</span>
+          <span class="num" aria-hidden="true">19</span>
+          <svg viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi die silikon gelap dengan blok fungsi dan jalur tembaga">
+            <rect width="800" height="500" fill="#0d141b"/>
+            <g fill="#d08345" opacity="0.7">
+              <rect x="60" y="18" width="26" height="34"/><rect x="150" y="18" width="26" height="34"/><rect x="240" y="18" width="26" height="34"/><rect x="330" y="18" width="26" height="34"/><rect x="420" y="18" width="26" height="34"/><rect x="510" y="18" width="26" height="34"/><rect x="600" y="18" width="26" height="34"/><rect x="690" y="18" width="26" height="34"/>
+              <rect x="60" y="448" width="26" height="34"/><rect x="150" y="448" width="26" height="34"/><rect x="240" y="448" width="26" height="34"/><rect x="330" y="448" width="26" height="34"/><rect x="420" y="448" width="26" height="34"/><rect x="510" y="448" width="26" height="34"/><rect x="600" y="448" width="26" height="34"/><rect x="690" y="448" width="26" height="34"/>
+            </g>
+            <text x="70" y="122" font-family="ui-monospace,monospace" font-size="52" font-weight="bold" letter-spacing="16" fill="#e8eef2">SISIP</text>
+            <g font-family="ui-monospace,monospace" font-size="19" fill="#93a5b1">
+              <rect x="70" y="160" width="150" height="120" fill="#16202a" stroke="#2a3947" stroke-width="3"/>
+              <text x="90" y="196" fill="#d08345">FETCH</text>
+              <rect x="250" y="160" width="180" height="120" fill="#16202a" stroke="#35c4b5" stroke-width="3"/>
+              <text x="270" y="196" fill="#d08345">RENAME+ROB</text>
+              <rect x="460" y="160" width="270" height="120" fill="#16202a" stroke="#2a3947" stroke-width="3"/>
+              <text x="480" y="196" fill="#d08345">RESERVATION STATION</text>
+              <rect x="250" y="310" width="180" height="90" fill="#2b1e12" stroke="#d08345" stroke-width="3"/>
+              <text x="270" y="346" fill="#d08345">ALU · MUL · MEM</text>
+              <rect x="460" y="310" width="270" height="90" fill="#122a28" stroke="#35c4b5" stroke-width="3"/>
+              <text x="480" y="346" fill="#35c4b5">RETIRE BERURUTAN</text>
+            </g>
+            <g fill="none" stroke="#d08345" stroke-width="5">
+              <path d="M220 220h30M430 220h30M340 280v30M430 355h30"/>
+            </g>
+            <circle cx="340" cy="220" r="10" fill="#35c4b5"/>
+            <text x="400" y="432" text-anchor="middle" font-family="ui-monospace,monospace" font-size="21" fill="#93a5b1">rename · ROB · prediksi 2-bit · IPC</text>
+          </svg>
+        </div>
+        <div class="body">
+          <div class="meta"><span class="tag">Python</span><span class="tag">Pyodide</span></div>
+          <h3>Sisip <span class="serif">— CPU Out-of-Order</span></h3>
+          <p class="desc">Instruksi menyela eksekusi, pensiun tetap antre di ROB.</p>
+          <div class="foot"><span class="open">Coba sekarang
+            <span class="arr"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+            <span class="hint">rename · flush · Gantt</span></div>
+        </div>
+      </a>
 
       <!-- BISIK -->
       <a class="card reveal" data-cat="tools" href="bisik/" data-date="2027-01-01" data-name="Bisik" data-full="Rekam atau unggah suara lalu bedah pipeline pengenal suara mungil di perangkat: segmen VAD, spektrogram 24 pita mel, nada dasar, kuantisasi bobot INT2 sampai INT8, dan pencocokan kata dengan DTW. Mesin Rust berjalan lokal di browser lewat WebAssembly."

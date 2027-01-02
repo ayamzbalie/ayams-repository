@@ -88,6 +88,37 @@
     el.classList.toggle("ok", ok);
   }
 
+  function compare() {
+    const base = config();
+    const variants = [
+      ["Sekarang", {}],
+      ["Prediktor selalu lompat", { predictor: "taken" }],
+      ["Prediktor tidak pernah", { predictor: "nottaken" }],
+      ["Cache miss " + (base.cache_miss ? "mati" : "nyala"), { cache_miss: !base.cache_miss }],
+      ["ROB 24 · RS 12", { rob_size: 24, rs_size: 12 }],
+      ["Fetch/retire 4", { fetch_width: 4, retire_width: 4 }],
+      ["Fetch/retire 1", { fetch_width: 1, retire_width: 1 }],
+    ];
+    const rows = variants.map(([name, patch]) => {
+      const out = window.SISIP_BRIDGE.simulate($("code").value, { ...base, ...patch });
+      return { name, metrics: out.metrics };
+    }).filter((r) => r.metrics);
+    const best = Math.min(...rows.map((r) => r.metrics.cycles));
+    const tbody = $("compareTable").querySelector("tbody");
+    tbody.replaceChildren();
+    rows.forEach(({ name, metrics }) => {
+      const tr = document.createElement("tr");
+      if (metrics.cycles === best) tr.className = "best";
+      [name, metrics.cycles, window.SISIP_RENDER.fmt(metrics.ipc), metrics.mispredicts]
+        .forEach((value) => {
+          const td = document.createElement("td");
+          td.textContent = value;
+          tr.appendChild(td);
+        });
+      tbody.appendChild(tr);
+    });
+  }
+
   function run() {
     stop();
     const out = window.SISIP_BRIDGE.simulate($("code").value, config());
@@ -115,6 +146,7 @@
       if (t.retire !== null && t.retire !== undefined) { stop(); setCycle(t.retire); }
     });
     challengeState();
+    compare();
     setCycle(0);
     save();
   }

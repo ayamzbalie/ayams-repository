@@ -35,7 +35,8 @@
 .config input[type="number"]{width:64px}
 .config .check{flex-basis:100%}
 .config input[type="checkbox"]{accent-color:var(--copper);width:17px;height:17px}
-button.wide{width:100%;justify-content:center;padding:12px}
+.run-row{display:flex;gap:8px}
+.run-row .primary{flex:1;justify-content:center;padding:12px}
 .challenge p{color:var(--muted);line-height:1.55;margin:8px 0 0}
 .challenge-state{font-family:var(--mono);color:var(--wait)!important}
 .challenge-state.ok{color:var(--signal)!important}

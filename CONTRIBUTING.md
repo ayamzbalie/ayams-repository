@@ -42,7 +42,10 @@ Terima kasih sudah tertarik berkontribusi.
   runtime Pyodide secara lokal hanya untuk pengujian dan jangan commit
   salinan itu; halaman terbit tetap memuat dari CDN.
 - Jalankan uji inti Python proyek bila tersedia (misalnya
-  `python3 tests/test_radar.py`) sebelum membuka pull request.
+  `python3 tests/test_radar.py`) sebelum membuka pull request. Contohnya
+  Sisip: `python3 sisip/tests/run_all.py` menjalankan uji parser, mesin,
+  generator, dan properti acak melawan interpreter fungsional tanpa perlu
+  pytest.
 
 ## Checklist kartu katalog
 

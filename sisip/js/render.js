@@ -41,15 +41,16 @@ window.SISIP_RENDER = (() => {
     $("cycleNow").textContent = snap.cycle;
     $("ipcNow").textContent = fmt(snap.ipc);
     $("retiredNow").textContent = snap.retired_count;
-    fillSlots("fetchSlots", snap.fetch, 4, "—");
-    fillSlots("robSlots", snap.rob, snap.rob_capacity, "slot ROB kosong");
-    fillSlots("rsSlots", snap.rs, snap.rs_capacity, "slot RS kosong");
+    fillSlots("fetchSlots", snap.fetch, 0, "antre fetch kosong");
+    fillSlots("robSlots", snap.rob, snap.rob_capacity, "kosong");
+    fillSlots("rsSlots", snap.rs, snap.rs_capacity, "kosong");
     fillSlots("execSlots", snap.exec, 0, "—");
-    fillSlots("retireSlots", snap.retired_recent.slice().reverse(), 4, "belum ada yang pensiun");
+    fillSlots("retireSlots", snap.retired_recent.slice().reverse(), 0, "belum ada yang pensiun");
     const regMap = $("regMap");
     regMap.replaceChildren();
     snap.regmap.forEach(({ arch, phys }) => {
       const span = document.createElement("span");
+      if (phys === "p0") span.className = "unmapped";
       span.innerHTML = `${arch}→<b>${phys}</b>`;
       regMap.appendChild(span);
     });

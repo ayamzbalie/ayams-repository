@@ -156,6 +156,11 @@
 
   function bind() {
     $("btnRun").addEventListener("click", run);
+    $("btnRandom").addEventListener("click", () => {
+      const seed = Math.floor(Math.random() * 100000);
+      $("code").value = window.SISIP_BRIDGE.generate(seed);
+      run();
+    });
     $("btnStep").addEventListener("click", () => { stop(); setCycle(cycle + 1); });
     $("btnStepBack").addEventListener("click", () => { stop(); setCycle(cycle - 1); });
     $("btnReset").addEventListener("click", () => { stop(); setCycle(0); });

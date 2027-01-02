@@ -21,7 +21,8 @@ python3 -m http.server 8000
 ## Uji inti
 
 ```sh
-python3 -m pytest sisip/tests -q
+python3 sisip/tests/run_all.py
+# atau: python3 -m pytest sisip/tests -q
 ```
 
 ## Bahasa assembly

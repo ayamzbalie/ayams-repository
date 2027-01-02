@@ -561,3 +561,32 @@ def simulate_json(source, config_json="{}"):
         return json.dumps(simulate(source, config))
     except ParseError as exc:
         return json.dumps({"error": str(exc)})
+
+
+def generate_program(seed):
+    """Program acak deterministik dari seed: campuran rantai independen,
+    MUL, dan LOAD supaya pola ILP-nya berubah tiap seed."""
+    import random
+
+    rng = random.Random(int(seed))
+    lines = [f"# Program acak seed {int(seed)}"]
+    regs = [f"r{i}" for i in range(1, 9)]
+    for reg in regs[:4]:
+        lines.append(f"ADDI {reg}, r0, {rng.randint(1, 9)}")
+    lines.append(f"ADDI r9, r0, {rng.choice([8, 16, 24, 32])}")
+    for _ in range(rng.randint(8, 13)):
+        kind = rng.random()
+        dest = rng.choice(regs)
+        a, b = rng.choice(regs), rng.choice(regs)
+        if kind < 0.45:
+            lines.append(f"{rng.choice(['ADD', 'SUB', 'XOR', 'OR'])} {dest}, {a}, {b}")
+        elif kind < 0.65:
+            lines.append(f"MUL {dest}, {a}, {b}")
+        elif kind < 0.85:
+            lines.append(f"LOAD {dest}, [r9+{rng.choice([0, 4, 8, 12])}]")
+        else:
+            lines.append(f"ADDI {dest}, {a}, {rng.randint(-5, 9)}")
+    lines.append("ADD r10, r1, r2")
+    lines.append("ADD r11, r3, r4")
+    lines.append("ADD r12, r10, r11")
+    return "\n".join(lines) + "\n"

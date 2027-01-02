@@ -102,7 +102,18 @@
     result = out;
     $("scrub").max = result.snapshots.length - 1;
     window.SISIP_RENDER.metrics(result);
-    window.SISIP_RENDER.gantt(result);
+    window.SISIP_RENDER.finalState(result);
+    window.SISIP_RENDER.gantt(result, (t) => {
+      const part = (name, v) => (v === null || v === undefined ? null : `${name} ${v}`);
+      const journey = [part("fetch", t.fetch), part("dispatch", t.dispatch),
+        part("issue", t.issue), part("selesai", t.finish), part("retire", t.retire)]
+        .filter(Boolean).join(" → ");
+      $("ganttDetail").textContent =
+        `#${t.seq} ${t.text}: ${journey}` +
+        (t.flushed ? " · dibuang karena salah prediksi" : "") +
+        (t.result !== null && t.result !== undefined ? ` · hasil ${t.result}` : "");
+      if (t.retire !== null && t.retire !== undefined) { stop(); setCycle(t.retire); }
+    });
     challengeState();
     setCycle(0);
     save();
